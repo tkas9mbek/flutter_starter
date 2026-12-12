@@ -4,6 +4,12 @@ All notable changes to starter_uikit will be documented in this file.
 
 ## [3.3.0] - Unreleased
 
+### Added
+- `PaginatedListView` and `SliverPaginatedListView` take an `exception` and render a retry row for a failed load-more
+
+### Changed
+- `MultiBlocRefreshIndicator` delegates to `refreshBlocs()` and no longer hangs on a bloc closed mid-refresh
+
 ## [3.2.0] - 2026-10-21
 
 Adds `AppForm` and makes tiles, tabs and buttons hold up at large text sizes. No breaking changes.

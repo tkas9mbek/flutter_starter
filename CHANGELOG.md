@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 
 ## [3.3.0] - Unreleased
 
+### Added
+- App renamed **Starter Notebook** with a new notebook logo (app icons, launch images and `assets/external/logo.png`); the Dart package stays `starter`
+- Dev menu sheet with Environment, Theme, Language, Text scale (applied on release, not persisted), Request log and UI Kit Examples rows
+- `starter_test_support` package: `MockJsonApi` serves raw JSON through a real `DioApiClient` and records requests (`reply`, `fail`, `replyInTurn`, `hold`); the shared fake HTTP adapter moved there
+- Architecture specs in `test/architecture/` with shrink-only allowlists: feature boundaries, ui-to-data imports, repository and bloc dependencies, and every `Api*DataSource` having a `Mock*` twin
+- `utils/coverage.sh` counts files no test imports (probe test) and reads `utils/coverage_exclude.txt`; `utils/slowest_tests.dart` reports slow tests and slow-to-load files; `utils/lint_report.dart` groups analyzer and `custom_lint` output
+- ARB key and placeholder parity test for the app, `starter_toolkit` and `starter_uikit`
+
+### Changed
+- Analyzer excludes `**/*.gr.dart`
+
 ## [3.2.0] - 2026-10-21
 
 ### Added

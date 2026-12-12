@@ -4,6 +4,15 @@ All notable changes to starter_toolkit will be documented in this file.
 
 ## [3.3.0] - Unreleased
 
+### Added
+- `refreshBlocs()` — raises `refreshing` on every bloc, awaits the refresh and always clears the flags, also when a bloc is closed mid-refresh
+- `PaginatedData.remove`, `removeWhere`, `update` and `map`
+
+### Fixed
+- `AuthRefreshInterceptor` shares one refresh between concurrent 401s instead of refreshing once per queued request
+- `RefreshableBloc.refreshing` no longer throws after `dispose()`
+- `PaginatedData.fromApi` reads `perPage` from the page limit
+
 ## [3.2.0] - 2026-10-21
 
 Version aligned with the app (`3.2.0`); no code changes in this package.

@@ -4,6 +4,10 @@ All notable changes to request_logger will be documented in this file.
 
 ## [0.2.0] - Unreleased
 
+### Changed
+- Redaction matches names case-insensitively, ignoring `-` and `_`, by exact name or suffix (`password`, `token`, `secret`, `apiKey`, `otp`, `pin`), at any map and list depth; JSON and form-urlencoded string bodies are parsed; bearer and JWT fragments in text are masked; secrets in the URL query are hidden on request, response and error
+- Configured through `LogRedaction` (`LogRedaction.standard()` by default); the `hiddenHeaders` / `hiddenFields` constructor parameters still work
+
 ## [0.1.0] - 2026-10-08
 
 First release, shipped with app `3.1.0`.
