@@ -2,6 +2,8 @@
 
 All notable changes to request_logger will be documented in this file.
 
+## [0.2.0] - Unreleased
+
 ## [0.1.0] - 2026-10-08
 
 First release, shipped with app `3.1.0`.

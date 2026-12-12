@@ -2,6 +2,8 @@
 
 All notable changes to starter_toolkit will be documented in this file.
 
+## [3.3.0] - Unreleased
+
 ## [3.2.0] - 2026-10-21
 
 Version aligned with the app (`3.2.0`); no code changes in this package.

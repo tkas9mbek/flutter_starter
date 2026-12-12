@@ -2,6 +2,8 @@
 
 All notable changes to starter_lints will be documented in this file.
 
+## [3.3.0] - Unreleased
+
 ## [3.0.0] - 2026-07-08
 
 ### Changed
