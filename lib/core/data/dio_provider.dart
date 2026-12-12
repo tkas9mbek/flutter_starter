@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:starter/core/global/core_consts.dart';
 import 'package:starter_toolkit/data/interceptor/app_error_interceptor.dart';
 import 'package:starter_toolkit/data/interceptor/auth_refresh_interceptor.dart';
+import 'package:starter_toolkit/data/interceptor/cleartext_interceptor.dart';
 
 class DioProvider {
   DioProvider({this.authInterceptor, this.tryRefreshToken, this.logout});
@@ -24,6 +25,8 @@ class DioProvider {
     );
     final dio = Dio(baseOptions);
     final dioWithoutAuthInterceptor = Dio(baseOptions);
+
+    dio.interceptors.add(const CleartextInterceptor());
 
     if (useToken && authInterceptor != null) {
       dio.interceptors.add(authInterceptor!);
