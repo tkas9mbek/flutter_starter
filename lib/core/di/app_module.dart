@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:starter/core/global/global_variables.dart';
 
 typedef Unregister = Future<void> Function();
@@ -14,6 +15,7 @@ abstract class AppModule {
   List<Unregister> get unregisterCallbacks => const [];
 
   /// Template method: runs [unregisterCallbacks], then [register].
+  @nonVirtual
   Future<void> registerDependencies() async {
     for (final unregister in unregisterCallbacks) {
       await unregister();

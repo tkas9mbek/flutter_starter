@@ -1,5 +1,11 @@
+import 'dart:async';
+
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:starter/core/global/core_consts.dart';
+import 'package:starter/core/global/global_variables.dart';
+import 'package:starter/core/router/app_router.dart';
+import 'package:starter/features/application/environment/model/app_environment.dart';
 import 'package:starter/l10n/generated/l10n.dart';
 import 'package:starter_uikit/resources/resources.dart';
 import 'package:starter_uikit/widgets/misc/app_list_tile.dart';
@@ -38,6 +44,14 @@ class AboutSettingsSection extends StatelessWidget {
             ),
           ),
         ),
+        // Dev-only, so the label stays English like the dev menu.
+        if (getIt<AppEnvironment>().showBanner) ...[
+          AppListTile(
+            icon: UiSvgIcons.documentGlyph,
+            title: 'Patterns',
+            onTap: () => unawaited(context.router.push(const PatternsRoute())),
+          ),
+        ],
       ],
     );
   }

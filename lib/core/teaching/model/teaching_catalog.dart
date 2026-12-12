@@ -1,0 +1,138 @@
+import 'package:starter/core/router/app_router.dart';
+import 'package:starter/core/teaching/model/teaching.dart';
+import 'package:starter/core/teaching/model/teaching_screen.dart';
+import 'package:starter/core/teaching/model/teaching_topic.dart';
+
+/// Every pattern the app teaches; Why sheets and the Patterns screen read only this list.
+abstract final class TeachingCatalog {
+  static const all = <Teaching>[..._branching, ..._composition, ..._navigation];
+
+  static List<Teaching> forScreen(TeachingScreen screen) =>
+      all.where((teaching) => teaching.screens.contains(screen)).toList();
+
+  /// Topics that have at least one teaching, in declaration order.
+  static List<TeachingTopic> get topics => TeachingTopic.values
+      .where((topic) => all.any((teaching) => teaching.topic == topic))
+      .toList();
+
+  static List<Teaching> forTopic(TeachingTopic topic) =>
+      all.where((teaching) => teaching.topic == topic).toList();
+}
+
+// Top-level lists keep the class small as each step adds its entries.
+const _branching = <Teaching>[
+  Teaching(
+    id: 'inline-if',
+    pattern: 'Inline if / ternary',
+    summary:
+        'Two simple values that change one style get a plain ternary. '
+        'A type for them would add code without removing a switch.',
+    topic: TeachingTopic.branching,
+    ruleIds: ['POLY-2'],
+    sources: ['lib/features/task/ui/list/widget/task_status_pill.dart'],
+    screens: {},
+    route: CalendarRoute(),
+  ),
+  Teaching(
+    id: 'sealed-switch',
+    pattern: 'Sealed class + one exhaustive switch',
+    summary:
+        'A closed set drawn in one place is switched once, with no default '
+        'arm. A new case breaks the build until it is drawn.',
+    topic: TeachingTopic.branching,
+    ruleIds: ['POLY-2', 'POLY-7', 'BLOC-7'],
+    sources: [
+      'lib/features/task/ui/calendar/widget/calendar_status_body.dart',
+      'lib/features/application/root/screen/authenticated_wrapper.dart',
+    ],
+    screens: {},
+    route: CalendarRoute(),
+  ),
+];
+
+const _composition = <Teaching>[
+  Teaching(
+    id: 'di-strategy',
+    pattern: 'Strategy chosen in DI',
+    summary:
+        'Behavior that varies by environment is an abstract type the module '
+        'injects. The repository never asks which data source it got.',
+    topic: TeachingTopic.composition,
+    ruleIds: ['POLY-8', 'A5', 'M10'],
+    sources: [
+      'lib/features/task/configs/task_module.dart',
+      'lib/core/di/mock_or_prod.dart',
+    ],
+    screens: {},
+  ),
+  Teaching(
+    id: 'executor-decorator',
+    pattern: 'Decorator (executor chain)',
+    summary:
+        'Error mapping and retry wrap the raw executor in the module, one '
+        'layer each. Reads get retry, writes do not.',
+    topic: TeachingTopic.composition,
+    ruleIds: ['POLY-9', 'ARCH-9'],
+    sources: [
+      'lib/features/profile/configs/profile_module.dart',
+      'packages/starter_toolkit/lib/data/repository_executor/repository_executor_decorator.dart',
+    ],
+    screens: {},
+  ),
+  Teaching(
+    id: 'refreshable-mixin',
+    pattern: 'Mixin (RefreshableBloc)',
+    summary:
+        'Pull-to-refresh plumbing is mixed into each BLoC that needs it. '
+        'There is no base BLoC class to inherit from.',
+    topic: TeachingTopic.composition,
+    ruleIds: ['POLY-9'],
+    sources: [
+      'packages/starter_toolkit/lib/utils/bloc/refreshable_bloc.dart',
+      'lib/features/task/ui/list/bloc/tasks_list_bloc.dart',
+    ],
+    screens: {},
+    route: TasksListRoute(),
+  ),
+  Teaching(
+    id: 'null-object',
+    pattern: 'Null Object',
+    summary:
+        'MockNetworkBehavior.instant() is a real collaborator that never '
+        'waits and never fails, so twins never check for null.',
+    topic: TeachingTopic.composition,
+    ruleIds: ['POLY-9', 'M5'],
+    sources: [
+      'packages/starter_toolkit/lib/data/mock/mock_network_behavior.dart',
+    ],
+    screens: {},
+  ),
+  Teaching(
+    id: 'template-method',
+    pattern: 'Template method (@nonVirtual)',
+    summary:
+        'AppModule.registerDependencies fixes the order: unregister, then '
+        'register. Modules fill in the steps and cannot change the order.',
+    topic: TeachingTopic.composition,
+    ruleIds: ['POLY-9', 'POLY-10'],
+    sources: ['lib/core/di/app_module.dart'],
+    screens: {},
+  ),
+];
+
+const _navigation = <Teaching>[
+  Teaching(
+    id: 'route-on-model',
+    pattern: 'Route on the model',
+    summary:
+        'Each teaching carries its live-example route, so the sheet opens it '
+        'without a switch. A null route means there is nothing to open.',
+    topic: TeachingTopic.navigation,
+    ruleIds: ['POLY-1'],
+    sources: [
+      'lib/core/teaching/model/teaching.dart',
+      'lib/core/teaching/ui/sheet/widget/teaching_card.dart',
+    ],
+    screens: {TeachingScreen.patterns},
+  ),
+];

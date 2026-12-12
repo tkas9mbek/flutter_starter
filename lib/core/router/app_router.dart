@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:starter/core/teaching/ui/patterns/screen/patterns_screen.dart';
 import 'package:starter/features/application/root/screen/authenticated_wrapper.dart';
 import 'package:starter/features/application/root/screen/root_screen.dart';
 import 'package:starter/features/auth/ui/login/screen/login_screen.dart';
@@ -26,6 +27,8 @@ class AppRouter extends RootStackRouter {
     AutoRoute(page: LoginRoute.page, initial: true),
     AutoRoute(page: RegistrationRoute.page, path: '/register'),
     AutoRoute(page: OtpRoute.page, path: '/otp'),
+    // Root copy opens before sign-in; the AuthenticatedRouter copy lets a live example return to it.
+    AutoRoute(page: PatternsRoute.page, path: '/patterns'),
     AutoRoute(
       page: AuthenticatedRouter.page,
       path: '/authenticated',
@@ -43,6 +46,7 @@ class AppRouter extends RootStackRouter {
         AutoRoute(page: TaskCreateRoute.page, path: 'task/create'),
         AutoRoute(page: TaskDetailsRoute.page, path: 'task/:taskId'),
         AutoRoute(page: TasksSearchRoute.page, path: 'search'),
+        AutoRoute(page: PatternsRoute.page, path: 'patterns'),
       ],
     ),
   ];

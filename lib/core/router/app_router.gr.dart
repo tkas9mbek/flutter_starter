@@ -103,6 +103,22 @@ class OtpRouteArgs {
 }
 
 /// generated route for
+/// [PatternsScreen]
+class PatternsRoute extends PageRouteInfo<void> {
+  const PatternsRoute({List<PageRouteInfo>? children})
+    : super(PatternsRoute.name, initialChildren: children);
+
+  static const String name = 'PatternsRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const PatternsScreen();
+    },
+  );
+}
+
+/// generated route for
 /// [ProfileScreen]
 class ProfileRoute extends PageRouteInfo<void> {
   const ProfileRoute({List<PageRouteInfo>? children})

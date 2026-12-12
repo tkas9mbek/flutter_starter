@@ -2,7 +2,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:starter/core/global/core_consts.dart';
+import 'package:starter/core/global/global_variables.dart';
 import 'package:starter/core/global/storage_keys.dart';
+import 'package:starter/features/application/environment/model/app_environment.dart';
 import 'package:starter/features/settings/data/local_settings_data_source.dart';
 import 'package:starter/features/settings/domain/settings_repository.dart';
 import 'package:starter/features/settings/model/language_option.dart';
@@ -20,7 +22,18 @@ import '../../../support/pump.dart';
 void main() {
   late SettingsRepository repository;
 
+  Future<void> useEnvironment(AppEnvironment environment) async {
+    if (getIt.isRegistered<AppEnvironment>()) {
+      await getIt.unregister<AppEnvironment>();
+    }
+
+    getIt.registerSingleton<AppEnvironment>(environment);
+  }
+
+  tearDown(() => getIt.unregister<AppEnvironment>());
+
   setUp(() async {
+    await useEnvironment(AppEnvironment.prod());
     SharedPreferences.setMockInitialValues({
       SharedPreferencesKeys.themeMode: 'light',
       SharedPreferencesKeys.languageCode: 'en',
@@ -85,4 +98,16 @@ void main() {
 
     expect(find.byType(DropdownBottomSheet<LanguageOption>), findsOneWidget);
   });
+
+  for (final (environment, matcher) in [
+    (AppEnvironment.prod(), findsNothing),
+    (AppEnvironment.mock(), findsOneWidget),
+  ]) {
+    testWidgets('the Patterns row in ${environment.name}', (tester) async {
+      await useEnvironment(environment);
+      await pumpSettings(tester);
+
+      expect(find.widgetWithText(AppListTile, 'Patterns'), matcher);
+    });
+  }
 }
