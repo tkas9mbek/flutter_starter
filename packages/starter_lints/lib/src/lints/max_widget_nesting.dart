@@ -3,9 +3,10 @@ import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart' show DiagnosticSeverity;
 import 'package:analyzer/error/listener.dart';
 import 'package:custom_lint_builder/custom_lint_builder.dart';
+import 'package:starter_lints/src/starter_lint_rule.dart';
 
 /// Warns when widget nesting in build() exceeds 8 levels.
-class MaxWidgetNesting extends DartLintRule {
+class MaxWidgetNesting extends StarterLintRule {
   const MaxWidgetNesting() : super(code: _code);
 
   static const _code = LintCode(
@@ -20,7 +21,7 @@ class MaxWidgetNesting extends DartLintRule {
   static const _maxDepth = 8;
 
   @override
-  void run(
+  void runRule(
     CustomLintResolver resolver,
     DiagnosticReporter reporter,
     CustomLintContext context,

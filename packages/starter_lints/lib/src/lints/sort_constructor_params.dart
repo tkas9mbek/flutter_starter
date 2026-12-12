@@ -2,13 +2,14 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/error/error.dart' show DiagnosticSeverity;
 import 'package:analyzer/error/listener.dart';
 import 'package:custom_lint_builder/custom_lint_builder.dart';
+import 'package:starter_lints/src/starter_lint_rule.dart';
 
 /// Lint rule that enforces constructor parameter ordering:
 /// 1. Required parameters
 /// 2. Parameters with defaults
 /// 3. Optional parameters (nullable without default)
 /// 4. Super parameters (super.key)
-class SortConstructorParams extends DartLintRule {
+class SortConstructorParams extends StarterLintRule {
   const SortConstructorParams() : super(code: _code);
 
   static const _code = LintCode(
@@ -21,7 +22,7 @@ class SortConstructorParams extends DartLintRule {
   );
 
   @override
-  void run(
+  void runRule(
     CustomLintResolver resolver,
     DiagnosticReporter reporter,
     CustomLintContext context,

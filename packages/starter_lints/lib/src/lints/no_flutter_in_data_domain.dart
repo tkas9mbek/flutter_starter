@@ -1,6 +1,7 @@
 import 'package:analyzer/error/error.dart' show DiagnosticSeverity;
 import 'package:analyzer/error/listener.dart';
 import 'package:custom_lint_builder/custom_lint_builder.dart';
+import 'package:starter_lints/src/starter_lint_rule.dart';
 
 /// Lint rule forbidding Flutter imports inside data and domain layers.
 ///
@@ -8,7 +9,7 @@ import 'package:custom_lint_builder/custom_lint_builder.dart';
 /// Data and domain layers must remain pure Dart so they can be reused
 /// outside Flutter (server, CLI, isolates) and unit-tested without a
 /// widget tester.
-class NoFlutterInDataDomain extends DartLintRule {
+class NoFlutterInDataDomain extends StarterLintRule {
   const NoFlutterInDataDomain() : super(code: _code);
 
   static const _code = LintCode(
@@ -26,7 +27,7 @@ class NoFlutterInDataDomain extends DartLintRule {
   ];
 
   @override
-  void run(
+  void runRule(
     CustomLintResolver resolver,
     DiagnosticReporter reporter,
     CustomLintContext context,

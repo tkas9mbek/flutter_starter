@@ -1,10 +1,11 @@
 import 'package:analyzer/error/error.dart' show DiagnosticSeverity;
 import 'package:analyzer/error/listener.dart';
 import 'package:custom_lint_builder/custom_lint_builder.dart';
+import 'package:starter_lints/src/starter_lint_rule.dart';
 
 /// Detects naming anti-patterns: "Impl" suffix, "Module" in names,
 /// "Model" suffix.
-class AvoidNamingAntipatterns extends DartLintRule {
+class AvoidNamingAntipatterns extends StarterLintRule {
   const AvoidNamingAntipatterns() : super(code: _implCode);
 
   static const _implCode = LintCode(
@@ -29,7 +30,7 @@ class AvoidNamingAntipatterns extends DartLintRule {
   );
 
   @override
-  void run(
+  void runRule(
     CustomLintResolver resolver,
     DiagnosticReporter reporter,
     CustomLintContext context,

@@ -4,12 +4,13 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/error/error.dart' show DiagnosticSeverity;
 import 'package:analyzer/error/listener.dart';
 import 'package:custom_lint_builder/custom_lint_builder.dart';
+import 'package:starter_lints/src/starter_lint_rule.dart';
 
 /// Lint rule that enforces arrow syntax usage:
 /// - Always use arrow `=>` for callbacks and single expressions
 /// - EXCEPT: `build()` method must use block body `{}`
 /// - Nested callbacks (setState, then, etc.) can use either style
-class PreferArrowExceptBuild extends DartLintRule {
+class PreferArrowExceptBuild extends StarterLintRule {
   const PreferArrowExceptBuild() : super(code: _defaultCode);
 
   static const _defaultCode = LintCode(
@@ -27,7 +28,7 @@ class PreferArrowExceptBuild extends DartLintRule {
   );
 
   @override
-  void run(
+  void runRule(
     CustomLintResolver resolver,
     DiagnosticReporter reporter,
     CustomLintContext context,

@@ -2,12 +2,13 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/error/error.dart' show DiagnosticSeverity;
 import 'package:analyzer/error/listener.dart';
 import 'package:custom_lint_builder/custom_lint_builder.dart';
+import 'package:starter_lints/src/starter_lint_rule.dart';
 
 /// Enforces correct Freezed method usage in BlocListener vs BlocBuilder.
 ///
 /// - BlocListener: use whenOrNull/mapOrNull (no empty orElse)
 /// - BlocBuilder: use maybeMap/maybeWhen (returns widget with orElse)
-class BlocListenerBuilderUsage extends DartLintRule {
+class BlocListenerBuilderUsage extends StarterLintRule {
   const BlocListenerBuilderUsage() : super(code: _listenerCode);
 
   static const _listenerCode = LintCode(
@@ -29,7 +30,7 @@ class BlocListenerBuilderUsage extends DartLintRule {
   );
 
   @override
-  void run(
+  void runRule(
     CustomLintResolver resolver,
     DiagnosticReporter reporter,
     CustomLintContext context,

@@ -2,12 +2,13 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/error/error.dart' show DiagnosticSeverity;
 import 'package:analyzer/error/listener.dart';
 import 'package:custom_lint_builder/custom_lint_builder.dart';
+import 'package:starter_lints/src/starter_lint_rule.dart';
 
 /// Lint rule that warns against BLoC depending on another BLoC.
 ///
 /// BLoCs should be independent. Use UI layer (MultiBlocListener) to
 /// coordinate between BLoCs instead of injecting one BLoC into another.
-class BlocNoBlocDependency extends DartLintRule {
+class BlocNoBlocDependency extends StarterLintRule {
   const BlocNoBlocDependency() : super(code: _code);
 
   static const _code = LintCode(
@@ -20,7 +21,7 @@ class BlocNoBlocDependency extends DartLintRule {
   );
 
   @override
-  void run(
+  void runRule(
     CustomLintResolver resolver,
     DiagnosticReporter reporter,
     CustomLintContext context,

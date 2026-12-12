@@ -1,0 +1,10 @@
+# Fixtures for `dart run custom_lint`: every bad case carries `// expect_lint: <rule>`, every other line must stay clean.
+analyzer:
+  plugins:
+    - custom_lint
+
+custom_lint:
+  # Only rules with fixtures run here; a new rule gets its fixture folder in lib/ and a line below.
+  enable_all_lint_rules: false
+  rules:
+    - class_size_warning

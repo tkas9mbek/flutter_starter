@@ -2,13 +2,14 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/error/error.dart' show DiagnosticSeverity;
 import 'package:analyzer/error/listener.dart';
 import 'package:custom_lint_builder/custom_lint_builder.dart';
+import 'package:starter_lints/src/starter_lint_rule.dart';
 
 /// Lint rule requiring braces in flow-control statements.
 ///
 /// - `for`, `while`, `do-while`: braces are always required.
 /// - `if` / `else`: braces are required when the body lives on a different
 ///   line than the keyword. A single-line `if (cond) doIt();` is allowed.
-class BracesInFlowControl extends DartLintRule {
+class BracesInFlowControl extends StarterLintRule {
   const BracesInFlowControl() : super(code: _code);
 
   static const _code = LintCode(
@@ -19,7 +20,7 @@ class BracesInFlowControl extends DartLintRule {
   );
 
   @override
-  void run(
+  void runRule(
     CustomLintResolver resolver,
     DiagnosticReporter reporter,
     CustomLintContext context,

@@ -2,6 +2,7 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/error/error.dart' show DiagnosticSeverity;
 import 'package:analyzer/error/listener.dart';
 import 'package:custom_lint_builder/custom_lint_builder.dart';
+import 'package:starter_lints/src/starter_lint_rule.dart';
 
 /// Lint rule forbidding hardcoded `Color(...)` and `Colors.X` references
 /// outside theme/constants directories.
@@ -9,7 +10,7 @@ import 'package:custom_lint_builder/custom_lint_builder.dart';
 /// All colors should flow through `ThemeProvider` so the app respects
 /// light/dark themes and the design-system tokens. Theme files
 /// themselves and color constants in `**/constants/**` are exempt.
-class NoHardcodedColors extends DartLintRule {
+class NoHardcodedColors extends StarterLintRule {
   const NoHardcodedColors() : super(code: _code);
 
   static const _code = LintCode(
@@ -30,7 +31,7 @@ class NoHardcodedColors extends DartLintRule {
   ];
 
   @override
-  void run(
+  void runRule(
     CustomLintResolver resolver,
     DiagnosticReporter reporter,
     CustomLintContext context,

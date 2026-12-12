@@ -1,6 +1,7 @@
 import 'package:analyzer/error/error.dart' show DiagnosticSeverity;
 import 'package:analyzer/error/listener.dart';
 import 'package:custom_lint_builder/custom_lint_builder.dart';
+import 'package:starter_lints/src/starter_lint_rule.dart';
 
 /// Lint rule forbidding `BuildContext` as a stored field.
 ///
@@ -8,7 +9,7 @@ import 'package:custom_lint_builder/custom_lint_builder.dart';
 /// becomes invalid after rebuilds or unmounts. Storing it as a field
 /// invites use-after-dispose bugs. Pass `BuildContext` as a parameter
 /// to the methods that need it instead.
-class AvoidBuildContextField extends DartLintRule {
+class AvoidBuildContextField extends StarterLintRule {
   const AvoidBuildContextField() : super(code: _code);
 
   static const _code = LintCode(
@@ -20,7 +21,7 @@ class AvoidBuildContextField extends DartLintRule {
   );
 
   @override
-  void run(
+  void runRule(
     CustomLintResolver resolver,
     DiagnosticReporter reporter,
     CustomLintContext context,

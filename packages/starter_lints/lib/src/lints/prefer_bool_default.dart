@@ -2,6 +2,7 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/error/error.dart' show DiagnosticSeverity;
 import 'package:analyzer/error/listener.dart';
 import 'package:custom_lint_builder/custom_lint_builder.dart';
+import 'package:starter_lints/src/starter_lint_rule.dart';
 
 /// Lint rule that suggests a default value instead of nullable booleans.
 ///
@@ -9,7 +10,7 @@ import 'package:custom_lint_builder/custom_lint_builder.dart';
 /// three states (true / false / null). Pick a sensible default and use
 /// a non-nullable `bool` instead. If `null` carries semantic meaning,
 /// model it as an enum.
-class PreferBoolDefault extends DartLintRule {
+class PreferBoolDefault extends StarterLintRule {
   const PreferBoolDefault() : super(code: _code);
 
   static const _code = LintCode(
@@ -24,7 +25,7 @@ class PreferBoolDefault extends DartLintRule {
   );
 
   @override
-  void run(
+  void runRule(
     CustomLintResolver resolver,
     DiagnosticReporter reporter,
     CustomLintContext context,

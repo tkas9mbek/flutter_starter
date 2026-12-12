@@ -2,6 +2,7 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/error/error.dart' show DiagnosticSeverity;
 import 'package:analyzer/error/listener.dart';
 import 'package:custom_lint_builder/custom_lint_builder.dart';
+import 'package:starter_lints/src/starter_lint_rule.dart';
 
 /// Lint rule forbidding mutable instance fields on BLoC and Cubit subclasses.
 ///
@@ -9,7 +10,7 @@ import 'package:custom_lint_builder/custom_lint_builder.dart';
 /// the BLoC class itself bypass state emission and silently desync the UI.
 /// Subscriptions and timers are exempt because they are infrastructure,
 /// not state.
-class AvoidMutableBlocFields extends DartLintRule {
+class AvoidMutableBlocFields extends StarterLintRule {
   const AvoidMutableBlocFields() : super(code: _code);
 
   static const _code = LintCode(
@@ -30,7 +31,7 @@ class AvoidMutableBlocFields extends DartLintRule {
   ];
 
   @override
-  void run(
+  void runRule(
     CustomLintResolver resolver,
     DiagnosticReporter reporter,
     CustomLintContext context,
