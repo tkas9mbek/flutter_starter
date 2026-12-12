@@ -5,6 +5,7 @@ import 'package:request_logger/copy/system_request_log_clipboard.dart';
 import 'package:request_logger/gate/request_log_gate.dart';
 import 'package:request_logger/interceptor/dio_log_interceptor.dart';
 import 'package:request_logger/interceptor/log_redaction.dart';
+import 'package:request_logger/overlay/request_logger_overlay.dart';
 import 'package:request_logger/store/in_memory_request_log_store.dart';
 import 'package:request_logger/store/request_log_store.dart';
 import 'package:request_logger/strings/request_logger_strings.dart';
@@ -34,7 +35,7 @@ final class RequestLogger {
     );
   }
 
-  const RequestLogger._({
+  RequestLogger._({
     required this.store,
     required this.strings,
     required this.clipboard,
@@ -52,6 +53,9 @@ final class RequestLogger {
 
   /// Add it to Dio after every other interceptor.
   final DioLogInterceptor interceptor;
+
+  /// The floating pill that opens this log from any screen.
+  late final overlay = RequestLoggerOverlay(this);
 
   /// Always the same interceptor: one attempt tracker keeps entry ids unique across Dio clients.
   static Interceptor dioInterceptor() => instance.interceptor;

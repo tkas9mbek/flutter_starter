@@ -12,6 +12,7 @@ final class RequestLoggerStrings {
     this.copyCurl = 'Copy cURL',
     this.copied = 'Copied to clipboard',
     this.openLog = 'Open the request log',
+    this.closeLog = 'Close the request log',
     this.requestTab = 'Request',
     this.responseTab = 'Response',
     this.errorTab = 'Error',
@@ -40,8 +41,11 @@ final class RequestLoggerStrings {
   final String copyCurl;
   final String copied;
 
-  /// The screen-reader label of `RequestLoggerButton`.
+  /// The screen-reader labels of `RequestLoggerButton` and the overlay pill.
   final String openLog;
+
+  /// The overlay pill's screen-reader label while the log it opened is on screen.
+  final String closeLog;
   final String requestTab;
   final String responseTab;
   final String errorTab;

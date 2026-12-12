@@ -1,8 +1,10 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:request_logger/controller/request_logger.dart';
+import 'package:request_logger/overlay/request_logger_draggable_pill.dart';
 import 'package:request_logger/screen/request_log_list_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:starter/core/global/storage_keys.dart';
@@ -37,6 +39,8 @@ void main() {
     });
     preferences = await SharedPreferences.getInstance();
   });
+
+  tearDown(RequestLogger.instance.overlay.dismiss);
 
   // Rows push routes, so the router, the theme and the cubits must sit above the app.
   Future<BuildContext> pumpSheet(
@@ -127,5 +131,35 @@ void main() {
     final rootRoutes = AppRouter().routes.map((route) => route.name);
 
     expect(rootRoutes, contains(PatternsRoute.name));
+  });
+
+  testWidgets('floating log pill switch shows then hides the pill', (
+    tester,
+  ) async {
+    await pumpSheet(tester);
+    final pillSwitch = find.descendant(
+      of: row('Floating log pill'),
+      matching: find.byType(Switch),
+    );
+
+    await tester.tap(pillSwitch);
+    await tester.pump();
+
+    expect(find.byType(RequestLoggerDraggablePill), findsOneWidget);
+    expect(tester.widget<Switch>(pillSwitch).value, isTrue);
+
+    await tester.tap(pillSwitch);
+    await tester.pump();
+
+    expect(find.byType(RequestLoggerDraggablePill), findsNothing);
+    expect(tester.widget<Switch>(pillSwitch).value, isFalse);
+  });
+
+  testWidgets('floating log pill row is hidden when the banner is off', (
+    tester,
+  ) async {
+    await pumpSheet(tester, environment: AppEnvironment.prod());
+
+    expect(row('Floating log pill'), findsNothing);
   });
 }
