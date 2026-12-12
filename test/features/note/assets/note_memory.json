@@ -1,0 +1,17 @@
+{
+  "kind": "memory",
+  "id": "3",
+  "title": "First snow",
+  "text": "The whole street turned white overnight",
+  "createdAt": "2025-01-12T07:15:00.000",
+  "happenedOn": "2025-01-12T00:00:00.000",
+  "attachments": [
+    {
+      "id": "a1",
+      "name": "street.mp4",
+      "kind": "video",
+      "sizeBytes": 2400000,
+      "url": "https://cdn.example.com/a1.mp4"
+    }
+  ]
+}

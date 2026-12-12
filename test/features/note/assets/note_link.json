@@ -1,0 +1,13 @@
+{
+  "kind": "link",
+  "id": "5",
+  "title": "Freezed docs",
+  "text": "Union types section",
+  "createdAt": "2025-01-14T12:00:00.000",
+  "url": "https://www.example.com/a?b",
+  "preview": {
+    "title": "Example Domain",
+    "description": "This domain is for use in examples",
+    "host": "example.com"
+  }
+}
