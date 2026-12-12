@@ -19,7 +19,9 @@ mixin RefreshableBloc {
 
   set refreshing(bool value) {
     _refreshing = value;
-    _refreshingController.add(value);
+    if (!_refreshingController.isClosed) {
+      _refreshingController.add(value);
+    }
   }
 
   /// Closes the underlying stream controller.
