@@ -7,9 +7,8 @@ import 'package:request_logger/controller/request_logger.dart';
 import 'package:request_logger/data/http_bean.dart';
 import 'package:request_logger/data/http_log_manager.dart';
 import 'package:request_logger/data/request_status.dart';
+import 'package:starter_test_support/fake_http_client_adapter.dart';
 import 'package:starter_toolkit/data/interceptor/app_error_interceptor.dart';
-
-import 'support/fake_adapter.dart';
 
 void main() {
   final manager = HttpLogManager.instance;

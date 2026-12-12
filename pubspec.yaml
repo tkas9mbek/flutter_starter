@@ -10,6 +10,7 @@ workspace:
   - packages/starter_toolkit
   - packages/starter_uikit
   - packages/starter_lints
+  - packages/starter_test_support
 
 environment:
   sdk: ^3.12.0
@@ -61,6 +62,7 @@ dev_dependencies:
   # an explicit path instead of bare workspace resolution
   starter_lints:
     path: ./packages/starter_lints
+  starter_test_support:
 
 dependency_overrides:
   # app_settings 6.1.1 (pulled in transitively by permission_handler) fails

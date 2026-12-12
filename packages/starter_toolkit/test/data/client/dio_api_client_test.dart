@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:starter_test_support/fake_http_client_adapter.dart';
 import 'package:starter_toolkit/data/client/dio_api_client.dart';
 import 'package:starter_toolkit/data/client/http_method.dart';
 import 'package:starter_toolkit/data/exceptions/app_exception.dart';
@@ -10,8 +11,6 @@ import 'package:starter_toolkit/data/interceptor/app_error_interceptor.dart';
 import 'package:starter_toolkit/data/model/title_item.dart';
 import 'package:starter_toolkit/data/repository_executor/raw_repository_executor.dart';
 import 'package:starter_toolkit/data/repository_executor/repository_executor_extensions.dart';
-
-import '../../support/fake_http_client_adapter.dart';
 
 const _baseUrl = 'https://api.test';
 

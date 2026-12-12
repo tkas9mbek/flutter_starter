@@ -7,13 +7,12 @@ import 'package:request_logger/data/http_log_manager.dart';
 import 'package:request_logger/screen/request_log_details_screen.dart';
 import 'package:request_logger/screen/request_log_list_screen.dart';
 import 'package:request_logger/widget/request_logger_button.dart';
+import 'package:starter_test_support/fake_http_client_adapter.dart';
 import 'package:starter_toolkit/data/interceptor/app_error_interceptor.dart';
 import 'package:starter_uikit/l10n/generated/l10n.dart';
 import 'package:starter_uikit/theme/app_theme.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
 import 'package:starter_uikit/widgets/misc/status_pill.dart';
-
-import 'support/fake_adapter.dart';
 
 Widget _app(Widget home, {GlobalKey<NavigatorState>? navigatorKey}) =>
     ThemeProvider(

@@ -6,6 +6,9 @@ import 'package:dio/dio.dart';
 /// Answers one request; may throw to simulate a transport failure.
 typedef FakeResponder = Future<ResponseBody> Function(RequestOptions options);
 
+/// The name `request_logger` tests use for [FakeHttpClientAdapter].
+typedef FakeAdapter = FakeHttpClientAdapter;
+
 /// [HttpClientAdapter] that never touches the network: every request is
 /// recorded in [requests] and answered by [respond].
 class FakeHttpClientAdapter implements HttpClientAdapter {
@@ -13,6 +16,10 @@ class FakeHttpClientAdapter implements HttpClientAdapter {
 
   final FakeResponder respond;
   final List<RequestOptions> requests = [];
+
+  /// [jsonBody] under the `FakeAdapter.json(body, status:)` spelling.
+  static ResponseBody json(Object? body, {int status = 200}) =>
+      jsonBody(body, statusCode: status);
 
   @override
   Future<ResponseBody> fetch(

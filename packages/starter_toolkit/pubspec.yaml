@@ -37,6 +37,7 @@ dev_dependencies:
   fake_async:
   freezed:
   json_serializable:
+  starter_test_support:
 
 flutter:
   uses-material-design: true

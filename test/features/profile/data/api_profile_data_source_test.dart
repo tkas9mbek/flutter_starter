@@ -1,62 +1,50 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mocktail/mocktail.dart';
 import 'package:starter/features/profile/data/api_profile_data_source.dart';
-import 'package:starter/features/profile/model/user.dart';
-import 'package:starter_toolkit/data/client/api_client.dart';
+import 'package:starter_test_support/mock_json_api.dart';
+import 'package:starter_test_support/recorded_request.dart';
 import 'package:starter_toolkit/data/client/http_method.dart';
+import 'package:starter_toolkit/data/exceptions/app_exception.dart';
 
 import '../model/profile_mock_models.dart';
 
-class MockApiClient extends Mock implements ApiClient {}
-
 void main() {
+  late MockJsonApi api;
   late ApiProfileDataSource dataSource;
-  late MockApiClient mockApiClient;
 
   setUp(() {
-    mockApiClient = MockApiClient();
-    dataSource = ApiProfileDataSource(mockApiClient);
+    api = MockJsonApi(mapErrors: true);
+    dataSource = ApiProfileDataSource(api.apiClient);
   });
 
   group('getUserProfile', () {
-    test('returns User when API call is successful', () async {
-      when(
-        () => mockApiClient.requestJson<User>(
-          method: HttpMethod.get,
-          path: '/profile',
-          fromJson: any(named: 'fromJson'),
-        ),
-      ).thenAnswer((invocation) async {
-        final fromJson =
-            invocation.namedArguments[#fromJson]
-                as User Function(Map<String, dynamic>);
-
-        return fromJson(ProfileMockModels.rawUser);
-      });
+    test('GETs /profile and runs the real User.fromJson', () async {
+      api.reply('/profile', ProfileMockModels.rawUser);
 
       final result = await dataSource.getUserProfile();
 
-      expect(result, equals(ProfileMockModels.user));
+      expect(result, ProfileMockModels.user);
       expect(result.birthday, DateTime(1990));
-      verify(
-        () => mockApiClient.requestJson<User>(
-          method: HttpMethod.get,
-          path: '/profile',
-          fromJson: any(named: 'fromJson'),
-        ),
-      ).called(1);
+      expect(api.requests, [
+        isA<RecordedRequest>()
+            .having((r) => r.method, 'method', HttpMethod.get)
+            .having((r) => r.path, 'path', '/profile'),
+      ]);
     });
 
-    test('throws exception when API call fails', () async {
-      when(
-        () => mockApiClient.requestJson<User>(
-          method: HttpMethod.get,
-          path: '/profile',
-          fromJson: any(named: 'fromJson'),
-        ),
-      ).thenThrow(Exception('Network error'));
+    test('a server error surfaces as the mapped AppException', () async {
+      api.fail('/profile');
 
-      expect(() => dataSource.getUserProfile(), throwsA(isA<Exception>()));
+      await expectLater(
+        dataSource.getUserProfile(),
+        throwsA(
+          isA<DioException>().having(
+            (e) => e.error,
+            'error',
+            isA<InternalServerErrorException>(),
+          ),
+        ),
+      );
     });
   });
 }
