@@ -5,7 +5,7 @@ import 'package:request_logger/interceptor/log_redaction.dart';
 import 'package:request_logger/interceptor/log_value_masker.dart';
 
 /// Applies a [LogRedaction] to headers, bodies, query fields and URLs before
-/// a captured call reaches [HttpLogManager], so secrets never sit in memory.
+/// a captured call reaches the [RequestLogStore], so secrets never sit in memory.
 final class LogRedactor {
   LogRedactor(LogRedaction redaction)
     : _headers = LogNameMatcher(

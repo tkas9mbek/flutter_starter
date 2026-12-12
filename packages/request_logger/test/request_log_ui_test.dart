@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:request_logger/controller/request_logger.dart';
-import 'package:request_logger/data/http_log_manager.dart';
 import 'package:request_logger/screen/request_log_details_screen.dart';
 import 'package:request_logger/screen/request_log_list_screen.dart';
 import 'package:request_logger/widget/request_logger_button.dart';
@@ -65,7 +64,9 @@ Future<void> _logConnectionFailure(String path) async {
 }
 
 void main() {
-  setUp(HttpLogManager.instance.cleanHTTP);
+  final store = RequestLogger.instance.store;
+
+  setUp(store.clear);
 
   testWidgets('shows the empty state when nothing was logged', (tester) async {
     await tester.pumpWidget(_app(const RequestLogListScreen()));
@@ -91,6 +92,21 @@ void main() {
     final newest = tester.getTopLeft(find.text('/tasks')).dy;
     final oldest = tester.getTopLeft(find.text('/profile')).dy;
     expect(newest, lessThan(oldest));
+  });
+
+  testWidgets('reads a given store instead of the shared one', (tester) async {
+    final logger = RequestLogger();
+    final dio = Dio(BaseOptions(baseUrl: 'https://api.test'))
+      ..httpClientAdapter = FakeAdapter((_) async => FakeAdapter.json({}))
+      ..interceptors.add(logger.interceptor);
+    await tester.runAsync(() => dio.get<dynamic>('/own'));
+    await tester.runAsync(() => _logCall('/shared'));
+
+    await tester.pumpWidget(_app(RequestLogListScreen(store: logger.store)));
+    await tester.pumpAndSettle();
+
+    expect(find.text('/own'), findsOneWidget);
+    expect(find.text('/shared'), findsNothing);
   });
 
   testWidgets('status pills are coloured by HTTP status class', (tester) async {
@@ -120,7 +136,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('No requests logged yet'), findsOneWidget);
-    expect(HttpLogManager.instance.logValues(), isEmpty);
+    expect(store.entries.value, isEmpty);
   });
 
   testWidgets('the environment pill opens the log list', (tester) async {
