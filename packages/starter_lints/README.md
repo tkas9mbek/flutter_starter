@@ -35,6 +35,10 @@ Custom lint rules for flutter_starter project.
 | `no_manual_bloc_hierarchy` | INFO | Events/states in bloc folders or `*_bloc`/`*_cubit` files are `@freezed`, not hand-written subclasses |
 | `match_file_name_to_class` | INFO | A file under `lib/` is named after one of its public classes, enums or mixins |
 | `prefer_named_parameters` | INFO | 5+ positional parameters → named parameters (`@override` methods skipped) |
+| `ui_skips_data_layer` | ERROR | A `ui/` file never imports or exports a `data/` file (shared `starter_toolkit/data/exceptions/` exempt) |
+| `avoid_getit_outside_ui` | ERROR | No `getIt`/`GetIt.I`/`GetIt.instance` in `data/`, `domain/`, `model/` or inside a BLoC/Cubit (`configs/`, `di/` exempt) |
+| `no_raw_http_calls` | ERROR | No request call on a `package:dio` `Dio` outside `starter_toolkit/lib/data/{client,interceptor}/`, `lib/core/data/` and mock twins — use `ApiClient` |
+| `repository_data_source_roles` | ERROR | `*Repository` is concrete; `*DataSource` is abstract in `domain/` and concrete in `data/` (mock twins skipped) |
 
 > **Note on legacy Freezed rules:** `prefer_map_or_null` and `bloc_listener_builder_usage` target the generated Freezed 2 pattern-matching methods (`when`/`map`/`maybeMap`/`mapOrNull` families). Freezed 3 removed those methods, so these rules only fire on legacy code. New code should use Dart `switch` expressions and `if-case` pattern matching on the sealed state classes.
 
@@ -370,3 +374,23 @@ In a `bloc/`, `blocs/`, `cubit/` or `*_bloc/` folder, or a `*_bloc.dart`/`*_cubi
 ### prefer_named_parameters
 
 A function, method or constructor with 5 or more positional parameters is reported on its parameter list. `@override` methods are skipped — the supertype owns the signature.
+
+## Architecture lints (ERROR)
+
+Generated files, `*_test.dart` files and files outside `lib/` are skipped by all four.
+
+### ui_skips_data_layer
+
+A file under `ui/` goes through a BLoC and a domain repository. Importing or exporting anything under a `data/` folder — a relative path that climbs into `data/`, or a `package:` path with a `data` segment, mock twins included — is an error. `package:starter_toolkit/data/exceptions/` is exempt: `AppException` is the error type every layer catches.
+
+### avoid_getit_outside_ui
+
+`getIt`, `GetIt.I` and `GetIt.instance` are allowed only in widgets, screens, routes and the `configs/`/`di/` modules. In `data/`, `domain/`, `model/` and inside a class extending `*Bloc`/`*Cubit`, take the dependency through the constructor.
+
+### no_raw_http_calls
+
+A request method (`get`, `post`, `put`, `patch`, `delete`, `head`, `request`, `fetch`, `download` and their `*Uri` forms) on a value whose type is `package:dio`'s `Dio` is an error. Declare the call on a DataSource that uses `ApiClient`. Exempt: `starter_toolkit/lib/data/client/` and `starter_toolkit/lib/data/interceptor/` (the client and the interceptors that replay requests), the app's `lib/core/data/`, and mock twins (`mock/` folder, `mock_*`/`fake_*` files).
+
+### repository_data_source_roles
+
+The class name tells the role: a `*Repository` is concrete (A1); a `*DataSource` is abstract in `domain/` and implemented in `data/` (A2). `abstract`, `interface` and `sealed` count as abstract. Mock twins and `Mock*`/`Fake*` classes are skipped.

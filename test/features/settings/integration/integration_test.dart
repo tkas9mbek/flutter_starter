@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:starter/core/global/storage_keys.dart';
 import 'package:starter/features/settings/data/local_settings_data_source.dart';
-import 'package:starter/features/settings/data/settings_data_source.dart';
+import 'package:starter/features/settings/domain/settings_data_source.dart';
 import 'package:starter/features/settings/domain/settings_repository.dart';
 import 'package:starter/features/settings/model/language_option.dart';
 import 'package:starter/features/settings/model/theme_mode_option.dart';

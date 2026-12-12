@@ -14,3 +14,7 @@ custom_lint:
     - no_manual_bloc_hierarchy
     - match_file_name_to_class
     - prefer_named_parameters
+    - ui_skips_data_layer
+    - avoid_getit_outside_ui
+    - no_raw_http_calls
+    - repository_data_source_roles

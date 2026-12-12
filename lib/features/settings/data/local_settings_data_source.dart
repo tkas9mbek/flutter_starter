@@ -1,6 +1,6 @@
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:starter/core/global/storage_keys.dart';
-import 'package:starter/features/settings/data/settings_data_source.dart';
+import 'package:starter/features/settings/domain/settings_data_source.dart';
 
 class LocalSettingsDataSource implements SettingsDataSource {
   LocalSettingsDataSource(this._sharedPreferences);
