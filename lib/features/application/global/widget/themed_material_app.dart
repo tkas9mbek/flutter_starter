@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:nested/nested.dart';
 import 'package:starter/core/router/app_router.dart';
+import 'package:starter/features/application/environment/ui/dev_menu/widget/dev_text_scale_wrapper.dart';
 import 'package:starter/features/application/global/widget/application_wrapper.dart';
 import 'package:starter/features/application/global/widget/global_route_wrapper.dart';
 import 'package:starter/features/settings/model/language_option.dart';
@@ -66,6 +67,7 @@ class ThemedMaterialApp extends StatelessWidget {
         supportedLocales: Localizer.delegate.supportedLocales,
         builder: (context, child) => Nested(
           children: [
+            const DevTextScaleWrapper(),
             GlobalRouteWrapper(router: router),
             ApplicationWrapper(navigatorKey: router.navigatorKey),
           ],

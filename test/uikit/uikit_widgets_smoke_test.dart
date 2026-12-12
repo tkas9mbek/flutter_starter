@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:starter/features/application/environment/ui/dev_menu/widget/dev_menu_sheet.dart';
 import 'package:starter_toolkit/data/exceptions/app_exception.dart';
 import 'package:starter_toolkit/utils/bloc/bloc_load_state.dart';
 import 'package:starter_toolkit/utils/bloc/paginated_data.dart';
@@ -38,6 +40,7 @@ import 'package:starter_uikit/widgets/text/auto_formatted_text.dart';
 import 'package:starter_uikit/widgets/text/bulleted_text_list.dart';
 import 'package:starter_uikit/widgets/text/title_subtitle.dart';
 
+import '../features/application/support/dev_menu_providers.dart';
 import '../support/pump.dart';
 
 class _FakeRefreshableBloc with RefreshableBloc {}
@@ -50,6 +53,13 @@ const _countries = [
 ];
 
 void main() {
+  late SharedPreferences preferences;
+
+  setUpAll(() async {
+    SharedPreferences.setMockInitialValues({});
+    preferences = await SharedPreferences.getInstance();
+  });
+
   final smokeCases = <String, Widget Function()>{
     'TitleAppBar': () => const Scaffold(appBar: TitleAppBar(title: 'Title')),
     'AppElevatedButton': () => Builder(
@@ -183,6 +193,10 @@ void main() {
         physics: const AlwaysScrollableScrollPhysics(),
         children: const [Text('row')],
       ),
+    ),
+    'DevMenuSheet': () => provideDevMenuCubits(
+      preferences: preferences,
+      child: const DevMenuSheet(),
     ),
   };
 

@@ -5,6 +5,7 @@ import 'package:starter/core/global/global_variables.dart';
 import 'package:starter/core/router/app_router.dart';
 import 'package:starter/features/application/environment/domain/environment_repository.dart';
 import 'package:starter/features/application/environment/model/app_environment.dart';
+import 'package:starter/features/application/environment/ui/dev_menu/bloc/dev_text_scale_cubit.dart';
 import 'package:starter/features/application/environment/ui/switcher/bloc/environment_cubit.dart';
 import 'package:starter/features/application/global/bloc/auth_bloc.dart';
 import 'package:starter/features/application/global/widget/themed_material_app.dart';
@@ -32,6 +33,9 @@ class Application extends StatelessWidget {
         ),
         BlocProvider<ThemeCubit>(
           create: (context) => ThemeCubit(getIt<SettingsRepository>()),
+        ),
+        BlocProvider<DevTextScaleCubit>(
+          create: (context) => DevTextScaleCubit(),
         ),
         SingleChildBuilder(
           builder: (context, child) =>
