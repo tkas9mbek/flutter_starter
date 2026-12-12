@@ -125,10 +125,12 @@ class _TasksSearchViewState extends State<_TasksSearchView> {
                     ResultsTasksSearchStatus(
                       :final data,
                       :final loadMoreState,
+                      :final loadMoreException,
                     ) =>
                       SearchResultsList(
                         data: data,
                         loadMoreState: loadMoreState,
+                        loadMoreException: loadMoreException,
                       ),
                     FailureTasksSearchStatus(:final exception) =>
                       FailureWidget.large(

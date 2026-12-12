@@ -11,11 +11,10 @@ import 'package:starter_uikit/widgets/media/svg_icon.dart';
 import 'package:starter_uikit/widgets/misc/app_card.dart';
 import 'package:starter_uikit/widgets/misc/app_list_tile.dart';
 import 'package:starter_uikit/widgets/screen/paginated_list_view.dart';
-import 'package:starter_uikit/widgets/status/failure_widget.dart';
 
 /// **INTERNAL USE ONLY**: Demonstrates [PaginatedListView] driven by
 /// [PaginatedData] and [BlocLoadState] — in an app these live in a bloc.
-/// The third page fails once to show the footer error row and its retry.
+/// The third page fails once to show the `exception` footer row and its retry.
 @visibleForTesting
 @RoutePage()
 class PaginationExampleScreen extends StatefulWidget {
@@ -38,6 +37,7 @@ class _PaginationExampleScreenState extends State<PaginationExampleScreen> {
     perPage: _pageSize,
   );
   var _status = BlocLoadState.initial;
+  AppException? _loadMoreException;
   var _failedOnce = false;
 
   Future<void> _loadNextPage() async {
@@ -45,7 +45,10 @@ class _PaginationExampleScreenState extends State<PaginationExampleScreen> {
       return;
     }
 
-    setState(() => _status = BlocLoadState.loading);
+    setState(() {
+      _status = BlocLoadState.loading;
+      _loadMoreException = null;
+    });
 
     await Future.delayed(const Duration(milliseconds: 800));
     if (!mounted) {
@@ -56,6 +59,7 @@ class _PaginationExampleScreenState extends State<PaginationExampleScreen> {
       setState(() {
         _failedOnce = true;
         _status = BlocLoadState.failure;
+        _loadMoreException = const NoInternetException();
       });
 
       return;
@@ -79,6 +83,7 @@ class _PaginationExampleScreenState extends State<PaginationExampleScreen> {
   void _reset() => setState(() {
     _data = _data.copyWith(page: 0, items: []);
     _status = BlocLoadState.initial;
+    _loadMoreException = null;
     _failedOnce = false;
   });
 
@@ -104,10 +109,7 @@ class _PaginationExampleScreenState extends State<PaginationExampleScreen> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(16),
         separator: const SizedBox(height: 8),
-        errorWidget: FailureWidget.small(
-          exception: const NoInternetException(),
-          onRetry: _loadNextPage,
-        ),
+        exception: _loadMoreException,
         itemBuilder: (context, item, index) => AppCard(
           child: AppListTile(
             title: localizer.paginationItem(item),

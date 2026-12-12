@@ -312,7 +312,7 @@ void main() {
     );
 
     blocTest<TasksSearchBloc, TasksSearchState>(
-      'keeps loaded items and marks load-more as failed when the page throws',
+      'keeps loaded items and stores the exception when the page throws',
       build: () {
         when(() => repository.searchTasks(query, page: 2)).thenThrow(exception);
 
@@ -333,7 +333,52 @@ void main() {
             data: firstPageData,
             query: query,
             loadMoreState: BlocLoadState.failure,
+            loadMoreException: exception,
           ),
+        ),
+      ],
+    );
+
+    blocTest<TasksSearchBloc, TasksSearchState>(
+      'clears the stored exception when a failed load-more is retried',
+      build: () {
+        when(
+          () => repository.searchTasks(query, page: 2),
+        ).thenAnswer((_) async => secondPage);
+
+        return TasksSearchBloc(repository);
+      },
+      seed: () => resultsState.copyWith(
+        status: TasksSearchStatus.results(
+          data: firstPageData,
+          query: query,
+          loadMoreState: BlocLoadState.failure,
+          loadMoreException: exception,
+        ),
+      ),
+      act: (bloc) => bloc.add(const TasksSearchEvent.loadMoreRequested()),
+      expect: () => [
+        resultsState.copyWith(
+          status: TasksSearchStatus.results(
+            data: firstPageData,
+            query: query,
+            loadMoreState: BlocLoadState.loading,
+          ),
+        ),
+        isA<TasksSearchState>().having(
+          (state) => state.status,
+          'status',
+          isA<ResultsTasksSearchStatus>()
+              .having(
+                (status) => status.data.items,
+                'items',
+                TaskMockModels.allTasks,
+              )
+              .having(
+                (status) => status.loadMoreException,
+                'loadMoreException',
+                isNull,
+              ),
         ),
       ],
     );

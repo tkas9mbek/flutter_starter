@@ -576,13 +576,13 @@ return failure(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  idle,TResult Function()?  loading,TResult Function( List<Task> tasks,  String query)?  suggestions,TResult Function( PaginatedData<Task> data,  String query,  BlocLoadState loadMoreState)?  results,TResult Function( AppException exception)?  failure,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  idle,TResult Function()?  loading,TResult Function( List<Task> tasks,  String query)?  suggestions,TResult Function( PaginatedData<Task> data,  String query,  BlocLoadState loadMoreState,  AppException? loadMoreException)?  results,TResult Function( AppException exception)?  failure,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case IdleTasksSearchStatus() when idle != null:
 return idle();case LoadingTasksSearchStatus() when loading != null:
 return loading();case SuggestionsTasksSearchStatus() when suggestions != null:
 return suggestions(_that.tasks,_that.query);case ResultsTasksSearchStatus() when results != null:
-return results(_that.data,_that.query,_that.loadMoreState);case FailureTasksSearchStatus() when failure != null:
+return results(_that.data,_that.query,_that.loadMoreState,_that.loadMoreException);case FailureTasksSearchStatus() when failure != null:
 return failure(_that.exception);case _:
   return orElse();
 
@@ -601,13 +601,13 @@ return failure(_that.exception);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  idle,required TResult Function()  loading,required TResult Function( List<Task> tasks,  String query)  suggestions,required TResult Function( PaginatedData<Task> data,  String query,  BlocLoadState loadMoreState)  results,required TResult Function( AppException exception)  failure,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  idle,required TResult Function()  loading,required TResult Function( List<Task> tasks,  String query)  suggestions,required TResult Function( PaginatedData<Task> data,  String query,  BlocLoadState loadMoreState,  AppException? loadMoreException)  results,required TResult Function( AppException exception)  failure,}) {final _that = this;
 switch (_that) {
 case IdleTasksSearchStatus():
 return idle();case LoadingTasksSearchStatus():
 return loading();case SuggestionsTasksSearchStatus():
 return suggestions(_that.tasks,_that.query);case ResultsTasksSearchStatus():
-return results(_that.data,_that.query,_that.loadMoreState);case FailureTasksSearchStatus():
+return results(_that.data,_that.query,_that.loadMoreState,_that.loadMoreException);case FailureTasksSearchStatus():
 return failure(_that.exception);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -622,13 +622,13 @@ return failure(_that.exception);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  idle,TResult? Function()?  loading,TResult? Function( List<Task> tasks,  String query)?  suggestions,TResult? Function( PaginatedData<Task> data,  String query,  BlocLoadState loadMoreState)?  results,TResult? Function( AppException exception)?  failure,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  idle,TResult? Function()?  loading,TResult? Function( List<Task> tasks,  String query)?  suggestions,TResult? Function( PaginatedData<Task> data,  String query,  BlocLoadState loadMoreState,  AppException? loadMoreException)?  results,TResult? Function( AppException exception)?  failure,}) {final _that = this;
 switch (_that) {
 case IdleTasksSearchStatus() when idle != null:
 return idle();case LoadingTasksSearchStatus() when loading != null:
 return loading();case SuggestionsTasksSearchStatus() when suggestions != null:
 return suggestions(_that.tasks,_that.query);case ResultsTasksSearchStatus() when results != null:
-return results(_that.data,_that.query,_that.loadMoreState);case FailureTasksSearchStatus() when failure != null:
+return results(_that.data,_that.query,_that.loadMoreState,_that.loadMoreException);case FailureTasksSearchStatus() when failure != null:
 return failure(_that.exception);case _:
   return null;
 
@@ -801,12 +801,13 @@ as String,
 
 
 class ResultsTasksSearchStatus implements TasksSearchStatus {
-  const ResultsTasksSearchStatus({required this.data, required this.query, this.loadMoreState = BlocLoadState.loaded});
+  const ResultsTasksSearchStatus({required this.data, required this.query, this.loadMoreState = BlocLoadState.loaded, this.loadMoreException});
   
 
  final  PaginatedData<Task> data;
  final  String query;
 @JsonKey() final  BlocLoadState loadMoreState;
+ final  AppException? loadMoreException;
 
 /// Create a copy of TasksSearchStatus
 /// with the given fields replaced by the non-null parameter values.
@@ -818,16 +819,16 @@ $ResultsTasksSearchStatusCopyWith<ResultsTasksSearchStatus> get copyWith => _$Re
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ResultsTasksSearchStatus&&(identical(other.data, data) || other.data == data)&&(identical(other.query, query) || other.query == query)&&(identical(other.loadMoreState, loadMoreState) || other.loadMoreState == loadMoreState));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ResultsTasksSearchStatus&&(identical(other.data, data) || other.data == data)&&(identical(other.query, query) || other.query == query)&&(identical(other.loadMoreState, loadMoreState) || other.loadMoreState == loadMoreState)&&(identical(other.loadMoreException, loadMoreException) || other.loadMoreException == loadMoreException));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,data,query,loadMoreState);
+int get hashCode => Object.hash(runtimeType,data,query,loadMoreState,loadMoreException);
 
 @override
 String toString() {
-  return 'TasksSearchStatus.results(data: $data, query: $query, loadMoreState: $loadMoreState)';
+  return 'TasksSearchStatus.results(data: $data, query: $query, loadMoreState: $loadMoreState, loadMoreException: $loadMoreException)';
 }
 
 
@@ -838,7 +839,7 @@ abstract mixin class $ResultsTasksSearchStatusCopyWith<$Res> implements $TasksSe
   factory $ResultsTasksSearchStatusCopyWith(ResultsTasksSearchStatus value, $Res Function(ResultsTasksSearchStatus) _then) = _$ResultsTasksSearchStatusCopyWithImpl;
 @useResult
 $Res call({
- PaginatedData<Task> data, String query, BlocLoadState loadMoreState
+ PaginatedData<Task> data, String query, BlocLoadState loadMoreState, AppException? loadMoreException
 });
 
 
@@ -855,12 +856,13 @@ class _$ResultsTasksSearchStatusCopyWithImpl<$Res>
 
 /// Create a copy of TasksSearchStatus
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? data = null,Object? query = null,Object? loadMoreState = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? data = null,Object? query = null,Object? loadMoreState = null,Object? loadMoreException = freezed,}) {
   return _then(ResultsTasksSearchStatus(
 data: null == data ? _self.data : data // ignore: cast_nullable_to_non_nullable
 as PaginatedData<Task>,query: null == query ? _self.query : query // ignore: cast_nullable_to_non_nullable
 as String,loadMoreState: null == loadMoreState ? _self.loadMoreState : loadMoreState // ignore: cast_nullable_to_non_nullable
-as BlocLoadState,
+as BlocLoadState,loadMoreException: freezed == loadMoreException ? _self.loadMoreException : loadMoreException // ignore: cast_nullable_to_non_nullable
+as AppException?,
   ));
 }
 

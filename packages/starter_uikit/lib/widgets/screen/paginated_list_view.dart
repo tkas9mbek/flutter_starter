@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:starter_toolkit/data/exceptions/app_exception.dart';
 import 'package:starter_toolkit/utils/bloc/bloc_load_state.dart';
 import 'package:starter_toolkit/utils/bloc/paginated_data.dart';
 import 'package:starter_uikit/widgets/status/custom_circular_progress_indicator.dart';
+import 'package:starter_uikit/widgets/status/failure_widget.dart';
 
 /// Scrollable list that renders paginated [data] and triggers [onLoadMore] as
 /// the user reaches the end, showing a trailing loading or error indicator.
 ///
 /// [status] is the load-more state: `initial`/`loaded` request the next page
 /// once the trailing slot becomes visible, `loading` shows the indicator, and
-/// `failure` shows [errorWidget].
+/// `failure` shows [errorWidget], else a [FailureWidget.small] for [exception] that retries via [onLoadMore].
 class PaginatedListView<T> extends StatelessWidget {
   const PaginatedListView({
     required this.data,
@@ -18,6 +20,7 @@ class PaginatedListView<T> extends StatelessWidget {
     this.shrinkWrap = false,
     this.loadingIndicator,
     this.errorWidget,
+    this.exception,
     this.controller,
     this.padding,
     this.physics,
@@ -31,6 +34,7 @@ class PaginatedListView<T> extends StatelessWidget {
   final VoidCallback onLoadMore;
   final Widget? loadingIndicator;
   final Widget? errorWidget;
+  final AppException? exception;
   final ScrollController? controller;
   final EdgeInsetsGeometry? padding;
   final bool shrinkWrap;
@@ -73,6 +77,7 @@ class PaginatedListView<T> extends StatelessWidget {
         onLoadMore: onLoadMore,
         loadingIndicator: loadingIndicator,
         errorWidget: errorWidget,
+        exception: exception,
       );
     }
 
@@ -89,6 +94,7 @@ class SliverPaginatedListView<T> extends StatelessWidget {
     required this.onLoadMore,
     this.loadingIndicator,
     this.errorWidget,
+    this.exception,
     super.key,
   });
 
@@ -98,6 +104,7 @@ class SliverPaginatedListView<T> extends StatelessWidget {
   final VoidCallback onLoadMore;
   final Widget? loadingIndicator;
   final Widget? errorWidget;
+  final AppException? exception;
 
   @override
   Widget build(BuildContext context) {
@@ -111,6 +118,7 @@ class SliverPaginatedListView<T> extends StatelessWidget {
             onLoadMore: onLoadMore,
             loadingIndicator: loadingIndicator,
             errorWidget: errorWidget,
+            exception: exception,
           );
         }
 
@@ -129,12 +137,14 @@ class _LoadMoreIndicator extends StatefulWidget {
     required this.onLoadMore,
     this.loadingIndicator,
     this.errorWidget,
+    this.exception,
   });
 
   final BlocLoadState status;
   final VoidCallback onLoadMore;
   final Widget? loadingIndicator;
   final Widget? errorWidget;
+  final AppException? exception;
 
   @override
   State<_LoadMoreIndicator> createState() => _LoadMoreIndicatorState();
@@ -171,7 +181,15 @@ class _LoadMoreIndicatorState extends State<_LoadMoreIndicator> {
     return switch (widget.status) {
       BlocLoadState.loading =>
         widget.loadingIndicator ?? const _DefaultLoadingIndicator(),
-      BlocLoadState.failure => widget.errorWidget ?? const SizedBox.shrink(),
+      BlocLoadState.failure =>
+        widget.errorWidget ??
+            switch (widget.exception) {
+              final exception? => FailureWidget.small(
+                exception: exception,
+                onRetry: widget.onLoadMore,
+              ),
+              null => const SizedBox.shrink(),
+            },
       BlocLoadState.initial || BlocLoadState.loaded => const SizedBox.shrink(),
     };
   }

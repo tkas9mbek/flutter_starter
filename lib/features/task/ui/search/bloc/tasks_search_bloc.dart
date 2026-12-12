@@ -119,7 +119,10 @@ class TasksSearchBloc extends Bloc<TasksSearchEvent, TasksSearchState> {
 
     emit(
       state.copyWith(
-        status: status.copyWith(loadMoreState: BlocLoadState.loading),
+        status: status.copyWith(
+          loadMoreState: BlocLoadState.loading,
+          loadMoreException: null,
+        ),
       ),
     );
 
@@ -137,13 +140,17 @@ class TasksSearchBloc extends Bloc<TasksSearchEvent, TasksSearchState> {
           status: status.copyWith(
             data: status.data.merge(PaginatedData.fromApi(nextPage)),
             loadMoreState: BlocLoadState.loaded,
+            loadMoreException: null,
           ),
         ),
       );
-    } on AppException catch (_) {
+    } on AppException catch (e) {
       return emit(
         state.copyWith(
-          status: status.copyWith(loadMoreState: BlocLoadState.failure),
+          status: status.copyWith(
+            loadMoreState: BlocLoadState.failure,
+            loadMoreException: e,
+          ),
         ),
       );
     }
