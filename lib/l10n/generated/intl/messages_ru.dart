@@ -43,6 +43,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "clearAll": MessageLookupByLibrary.simpleMessage("Очистить всё"),
     "completed": MessageLookupByLibrary.simpleMessage("Завершена"),
     "confirm": MessageLookupByLibrary.simpleMessage("Подтвердить"),
+    "connectivityOffline": MessageLookupByLibrary.simpleMessage(
+      "Нет подключения к интернету",
+    ),
+    "connectivityRestored": MessageLookupByLibrary.simpleMessage(
+      "Соединение восстановлено",
+    ),
     "create": MessageLookupByLibrary.simpleMessage("Создать"),
     "createTask": MessageLookupByLibrary.simpleMessage("Создать задачу"),
     "dark": MessageLookupByLibrary.simpleMessage("Тёмная"),

@@ -3,6 +3,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:request_logger/interceptor/dio_log_interceptor.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:starter/core/connectivity/data/mock/mock_connectivity_data_source.dart';
+import 'package:starter/core/connectivity/data/plus_connectivity_data_source.dart';
+import 'package:starter/core/connectivity/domain/connectivity_data_source.dart';
+import 'package:starter/core/connectivity/domain/connectivity_repository.dart';
 import 'package:starter/core/di/app_configurator.dart';
 import 'package:starter/core/global/global_variables.dart';
 import 'package:starter/core/global/instance_names.dart';
@@ -74,6 +78,7 @@ void main() {
     );
     expect(getIt<PushTokenRepository>(), isA<PushTokenRepository>());
     expect(getIt<EnvironmentRepository>(), isA<EnvironmentRepository>());
+    expect(getIt<ConnectivityRepository>(), isA<ConnectivityRepository>());
   });
 
   test('notification and remote-config services resolve to mock twins', () {
@@ -82,6 +87,7 @@ void main() {
     expect(getIt<PushTokenDataSource>(), isA<MockPushTokenDataSource>());
     expect(getIt<RemoteConfigRegistry>(), isA<RemoteConfigRegistry>());
     expect(getIt<RemoteConfigDataSource>(), isA<MockRemoteConfigDataSource>());
+    expect(getIt<ConnectivityDataSource>(), isA<MockConnectivityDataSource>());
   });
 
   bool hasRequestLogger(Dio dio) =>
@@ -109,6 +115,7 @@ void main() {
 
     expect(getIt<AppEnvironment>(), qa);
     expect(getIt<PushTokenDataSource>(), isA<ApiPushTokenDataSource>());
+    expect(getIt<ConnectivityDataSource>(), isA<PlusConnectivityDataSource>());
     expect(hasRequestLogger(getIt<Dio>()), isFalse);
     expect(
       hasRequestLogger(getIt<Dio>(instanceName: InstanceNames.unauthorized)),

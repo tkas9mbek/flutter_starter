@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:starter/core/connectivity/configs/connectivity_module.dart';
 import 'package:starter/core/di/app_module.dart';
 import 'package:starter/core/di/core_module.dart';
 import 'package:starter/core/di/data_module.dart';
@@ -22,6 +23,7 @@ class AppConfigurator {
     DataModule(),
     RemoteConfigModule(),
     NotificationsModule(),
+    ConnectivityModule(),
     AuthModule(),
     SettingsModule(),
     ProfileModule(),

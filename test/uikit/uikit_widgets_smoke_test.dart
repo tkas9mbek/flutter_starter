@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:starter/core/connectivity/ui/banner/bloc/connectivity_cubit.dart';
+import 'package:starter/core/connectivity/ui/banner/widget/connectivity_banner.dart';
 import 'package:starter/features/application/environment/ui/dev_menu/widget/dev_menu_sheet.dart';
 import 'package:starter_toolkit/data/exceptions/app_exception.dart';
 import 'package:starter_toolkit/utils/bloc/bloc_load_state.dart';
@@ -198,6 +200,12 @@ void main() {
       preferences: preferences,
       child: const DevMenuSheet(),
     ),
+    'ConnectivityBanner (hidden)': () =>
+        const ConnectivityBanner(state: ConnectivityState.hidden()),
+    'ConnectivityBanner (offline)': () =>
+        const ConnectivityBanner(state: ConnectivityState.offline()),
+    'ConnectivityBanner (restored)': () =>
+        const ConnectivityBanner(state: ConnectivityState.restored()),
   };
 
   // These render an endless spinner animation, so pumpAndSettle would hang.

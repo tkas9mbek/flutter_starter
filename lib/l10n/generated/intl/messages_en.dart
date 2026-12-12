@@ -43,6 +43,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "clearAll": MessageLookupByLibrary.simpleMessage("Clear all"),
     "completed": MessageLookupByLibrary.simpleMessage("Completed"),
     "confirm": MessageLookupByLibrary.simpleMessage("Confirm"),
+    "connectivityOffline": MessageLookupByLibrary.simpleMessage(
+      "No internet connection",
+    ),
+    "connectivityRestored": MessageLookupByLibrary.simpleMessage("Back online"),
     "create": MessageLookupByLibrary.simpleMessage("Create"),
     "createTask": MessageLookupByLibrary.simpleMessage("Create Task"),
     "dark": MessageLookupByLibrary.simpleMessage("Dark"),

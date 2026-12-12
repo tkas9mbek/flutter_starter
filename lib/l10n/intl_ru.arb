@@ -105,5 +105,7 @@
   "taskCreatedSuccessfully": "Задача успешно создана",
   "confirm": "Подтвердить",
   "signInWithCode": "Войти по коду",
-  "endTimeMustBeAfterStart": "Время окончания должно быть позже начала"
+  "endTimeMustBeAfterStart": "Время окончания должно быть позже начала",
+  "connectivityOffline": "Нет подключения к интернету",
+  "connectivityRestored": "Соединение восстановлено"
 }

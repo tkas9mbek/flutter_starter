@@ -675,6 +675,26 @@ class Localizer {
       args: [],
     );
   }
+
+  /// `No internet connection`
+  String get connectivityOffline {
+    return Intl.message(
+      'No internet connection',
+      name: 'connectivityOffline',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Back online`
+  String get connectivityRestored {
+    return Intl.message(
+      'Back online',
+      name: 'connectivityRestored',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<Localizer> {

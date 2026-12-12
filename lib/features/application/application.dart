@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:nested/nested.dart';
+import 'package:starter/core/connectivity/domain/connectivity_repository.dart';
+import 'package:starter/core/connectivity/ui/banner/bloc/connectivity_cubit.dart';
 import 'package:starter/core/global/global_variables.dart';
 import 'package:starter/core/router/app_router.dart';
 import 'package:starter/features/application/environment/domain/environment_repository.dart';
@@ -48,6 +50,10 @@ class Application extends StatelessWidget {
           create: (context) =>
               AuthBloc(getIt<AuthRepository>())
                 ..add(const AuthEvent.initialized()),
+        ),
+        BlocProvider<ConnectivityCubit>(
+          create: (context) =>
+              ConnectivityCubit(getIt<ConnectivityRepository>()),
         ),
       ],
       child: BlocBuilder<LanguageCubit, LanguageOption>(
