@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:starter_toolkit/data/exceptions/annotations.dart';
+import 'package:starter_toolkit/data/exceptions/exception_ui_config.dart';
 
 /// Domain exception carrying minimal error data, with no UI dependencies.
 ///

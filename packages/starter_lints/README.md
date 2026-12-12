@@ -29,6 +29,12 @@ Custom lint rules for flutter_starter project.
 | `max_widget_nesting` | INFO | `build()` widget nesting exceeds 8 levels — extract subtrees |
 | `multi_line_ternary` | INFO | Ternary over 10 lines (or 5+ lines when nested) — use if/else with early return |
 | `theme_in_build_only` | WARNING | Don't store `AppTheme`/`AppTextStyles`/`ThemeData` as fields or constructor params — read in `build()` |
+| `no_manual_copy_with` | INFO | No hand-written `copyWith` in a non-`@freezed` `*State` class under `ui/**/bloc/` |
+| `avoid_abstract_name_prefix` | INFO | No `I`/`Abstract` prefix on abstract, sealed, interface or mixin types (`IOSSettings`-style acronyms pass) |
+| `bloc_inline_event_handler` | INFO | `on<Event>(...)` in a BLoC takes a tear-off `_onX` or a closure that only calls one own method |
+| `no_manual_bloc_hierarchy` | INFO | Events/states in bloc folders or `*_bloc`/`*_cubit` files are `@freezed`, not hand-written subclasses |
+| `match_file_name_to_class` | INFO | A file under `lib/` is named after one of its public classes, enums or mixins |
+| `prefer_named_parameters` | INFO | 5+ positional parameters → named parameters (`@override` methods skipped) |
 
 > **Note on legacy Freezed rules:** `prefer_map_or_null` and `bloc_listener_builder_usage` target the generated Freezed 2 pattern-matching methods (`when`/`map`/`maybeMap`/`mapOrNull` families). Freezed 3 removed those methods, so these rules only fire on legacy code. New code should use Dart `switch` expressions and `if-case` pattern matching on the sealed state classes.
 
@@ -333,3 +339,34 @@ Reports a ternary spanning more than 10 lines, or 5 or more lines when it contai
 ### bloc_listener_builder_usage
 
 Legacy Freezed 2 only: `BlocListener` should use `whenOrNull`/`mapOrNull`, `BlocBuilder` should use `maybeWhen`/`maybeMap`. Freezed 3 removed those methods, so this rule no longer fires on new code.
+
+### no_manual_copy_with
+
+A `*State` class under `ui/**/bloc/` with a hand-written `copyWith` and no `@freezed` — make the state `@freezed` and use the generated `copyWith`.
+
+### avoid_abstract_name_prefix
+
+Abstract types carry the plain name: `ITaskDataSource` → `TaskDataSource`, `AbstractLogger` → `Logger`. `I` must be followed by an upper and a lower letter, so acronyms such as `IOSSettings` pass.
+
+### bloc_inline_event_handler
+
+```dart
+// Bad
+on<_RefreshedEvent>((event, emit) => emit(state.copyWith(isLoading: true)));
+
+// Good
+on<_RefreshedEvent>(_onRefreshed);
+on<_RefreshedEvent>((event, emit) => _onRefreshed(event, emit));
+```
+
+### no_manual_bloc_hierarchy
+
+In a `bloc/`, `blocs/`, `cubit/` or `*_bloc/` folder, or a `*_bloc.dart`/`*_cubit.dart` file, a `*Event`/`*State` class that is sealed/abstract, extends or implements another class without `@freezed` is reported. Flutter `State<T>` and `*Widget` subclasses are skipped.
+
+### match_file_name_to_class
+
+`TaskRepository` lives in `task_repository.dart`. One matching public class, enum or mixin is enough; extension-only, function-only and part files, and files outside `lib/` (scripts) are skipped.
+
+### prefer_named_parameters
+
+A function, method or constructor with 5 or more positional parameters is reported on its parameter list. `@override` methods are skipped — the supertype owns the signature.

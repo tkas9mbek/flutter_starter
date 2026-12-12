@@ -244,43 +244,54 @@ List<Note> _checklists(DateTime now) => [
   ),
 ];
 
-Note _link(String id, String title, String url, int hoursAgo, DateTime now) =>
-    Note.link(
-      id: id,
-      title: title,
-      url: url,
-      createdAt: _hoursAgo(now, hoursAgo),
-      preview: MockNoteScenarios.previewFor(url),
-    );
+Note _link({
+  required String id,
+  required String title,
+  required String url,
+  required int hoursAgo,
+  required DateTime now,
+}) => Note.link(
+  id: id,
+  title: title,
+  url: url,
+  createdAt: _hoursAgo(now, hoursAgo),
+  preview: MockNoteScenarios.previewFor(url),
+);
 
 List<Note> _links(DateTime now) => [
   _link(
-    'seed-link-1',
-    'Freezed docs',
-    'https://pub.dev/packages/freezed',
-    2,
-    now,
-  ),
-  _link('seed-link-2', 'BLoC library', 'https://bloclibrary.dev', 24, now),
-  _link(
-    'seed-link-3',
-    'Flutter layout guide',
-    'https://docs.flutter.dev/ui/layout',
-    45,
-    now,
+    id: 'seed-link-1',
+    title: 'Freezed docs',
+    url: 'https://pub.dev/packages/freezed',
+    hoursAgo: 2,
+    now: now,
   ),
   _link(
-    'seed-link-4',
-    'Dart patterns',
-    'https://dart.dev/language/patterns',
-    75,
-    now,
+    id: 'seed-link-2',
+    title: 'BLoC library',
+    url: 'https://bloclibrary.dev',
+    hoursAgo: 24,
+    now: now,
   ),
   _link(
-    'seed-link-5',
-    'Design system ideas',
-    'https://www.example.com/design',
-    110,
-    now,
+    id: 'seed-link-3',
+    title: 'Flutter layout guide',
+    url: 'https://docs.flutter.dev/ui/layout',
+    hoursAgo: 45,
+    now: now,
+  ),
+  _link(
+    id: 'seed-link-4',
+    title: 'Dart patterns',
+    url: 'https://dart.dev/language/patterns',
+    hoursAgo: 75,
+    now: now,
+  ),
+  _link(
+    id: 'seed-link-5',
+    title: 'Design system ideas',
+    url: 'https://www.example.com/design',
+    hoursAgo: 110,
+    now: now,
   ),
 ];

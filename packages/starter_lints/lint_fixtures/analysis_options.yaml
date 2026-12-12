@@ -8,3 +8,9 @@ custom_lint:
   enable_all_lint_rules: false
   rules:
     - class_size_warning
+    - no_manual_copy_with
+    - avoid_abstract_name_prefix
+    - bloc_inline_event_handler
+    - no_manual_bloc_hierarchy
+    - match_file_name_to_class
+    - prefer_named_parameters

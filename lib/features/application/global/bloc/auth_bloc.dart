@@ -46,17 +46,24 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     });
 
     on<_InitializedAuthEvent>(_onInitialized);
-    on<_LogoutRequestedAuthEvent>((event, emit) => _authRepository.logout());
-    on<_LoggedOutAuthEvent>(
-      (event, emit) => emit(const AuthState.unauthenticated()),
-    );
-    on<_SignedInAuthEvent>(
-      (event, emit) => emit(const AuthState.authenticated()),
-    );
+    on<_LogoutRequestedAuthEvent>(_onLogoutRequested);
+    on<_LoggedOutAuthEvent>(_onLoggedOut);
+    on<_SignedInAuthEvent>(_onSignedIn);
   }
 
   final AuthRepository _authRepository;
   StreamSubscription<AuthStatus>? _authStatusSubscription;
+
+  Future<void> _onLogoutRequested(
+    _LogoutRequestedAuthEvent event,
+    Emitter<AuthState> emit,
+  ) => _authRepository.logout();
+
+  void _onLoggedOut(_LoggedOutAuthEvent event, Emitter<AuthState> emit) =>
+      emit(const AuthState.unauthenticated());
+
+  void _onSignedIn(_SignedInAuthEvent event, Emitter<AuthState> emit) =>
+      emit(const AuthState.authenticated());
 
   Future<void> _onInitialized(
     _InitializedAuthEvent event,

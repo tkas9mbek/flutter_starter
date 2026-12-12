@@ -10,6 +10,10 @@ environment:
 
 # Standalone on purpose (not a workspace member): the fixtures break rules and
 # must stay out of the root analyze and custom_lint runs.
+dependencies:
+  bloc: ^9.0.0
+  freezed_annotation: ^3.1.0
+
 dev_dependencies:
   custom_lint: ^0.8.1
   starter_lints:

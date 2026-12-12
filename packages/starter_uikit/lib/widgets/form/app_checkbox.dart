@@ -1,3 +1,5 @@
+// ignore_for_file: match_file_name_to_class — public widget path; renaming it would break package imports
+
 import 'package:flutter/material.dart';
 import 'package:starter_uikit/theme/app_colors.dart';
 import 'package:starter_uikit/theme/app_radii.dart';

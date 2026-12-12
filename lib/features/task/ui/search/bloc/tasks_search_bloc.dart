@@ -34,9 +34,7 @@ class TasksSearchBloc extends Bloc<TasksSearchEvent, TasksSearchState> {
       _onLoadMoreRequested,
       transformer: droppable(),
     );
-    on<_RecentClearedTasksSearchEvent>(
-      (event, emit) => emit(state.copyWith(recentQueries: const [])),
-    );
+    on<_RecentClearedTasksSearchEvent>(_onRecentCleared);
     _changesSubscription = _taskRepository.changes.listen((_) {
       if (state.status is ResultsTasksSearchStatus) {
         add(const TasksSearchEvent.refreshed());
@@ -107,6 +105,11 @@ class TasksSearchBloc extends Bloc<TasksSearchEvent, TasksSearchState> {
 
     return _runQuery(query, emit);
   }
+
+  void _onRecentCleared(
+    _RecentClearedTasksSearchEvent event,
+    Emitter<TasksSearchState> emit,
+  ) => emit(state.copyWith(recentQueries: const []));
 
   Future<void> _onLoadMoreRequested(
     _LoadMoreRequestedTasksSearchEvent event,
