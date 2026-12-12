@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:starter/features/application/environment/ui/dev_menu/widget/dev_menu_environment_section.dart';
 import 'package:starter/features/application/environment/ui/dev_menu/widget/dev_menu_language_section.dart';
+import 'package:starter/features/application/environment/ui/dev_menu/widget/dev_menu_patterns_section.dart';
 import 'package:starter/features/application/environment/ui/dev_menu/widget/dev_menu_text_scale_section.dart';
 import 'package:starter/features/application/environment/ui/dev_menu/widget/dev_menu_theme_section.dart';
 import 'package:starter/features/application/environment/ui/dev_menu/widget/dev_menu_tools_section.dart';
@@ -27,6 +28,7 @@ class DevMenuSheet extends StatelessWidget {
           DevMenuLanguageSection(),
           DevMenuTextScaleSection(),
           DevMenuToolsSection(),
+          DevMenuPatternsSection(),
         ],
       ),
     );
