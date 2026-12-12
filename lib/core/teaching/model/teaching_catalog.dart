@@ -5,7 +5,12 @@ import 'package:starter/core/teaching/model/teaching_topic.dart';
 
 /// Every pattern the app teaches; Why sheets and the Patterns screen read only this list.
 abstract final class TeachingCatalog {
-  static const all = <Teaching>[..._branching, ..._composition, ..._navigation];
+  static const all = <Teaching>[
+    ..._branching,
+    ..._composition,
+    ..._navigation,
+    ..._notesFeed,
+  ];
 
   static List<Teaching> forScreen(TeachingScreen screen) =>
       all.where((teaching) => teaching.screens.contains(screen)).toList();
@@ -134,5 +139,110 @@ const _navigation = <Teaching>[
       'lib/core/teaching/ui/sheet/widget/teaching_card.dart',
     ],
     screens: {TeachingScreen.patterns},
+  ),
+];
+
+const _notesFeed = <Teaching>[
+  Teaching(
+    id: 'note-union',
+    pattern: 'Sealed union read from JSON',
+    summary:
+        'The kind field picks the Note variant, so each kind serializes '
+        'itself. A kind the app does not know yet becomes UnknownNote.',
+    topic: TeachingTopic.branching,
+    ruleIds: ['POLY-1', 'POLY-7', 'MODEL-1'],
+    sources: ['lib/features/note/model/note.dart'],
+    screens: {TeachingScreen.notesFeed},
+    route: NotesFeedRoute(),
+  ),
+  Teaching(
+    id: 'note-kind-ui-model',
+    pattern: 'Value-variant UI model',
+    summary:
+        'NoteKindUiModel.from holds the only switch for a kind label and '
+        'icon. The filter chips and later screens read its fields.',
+    topic: TeachingTopic.branching,
+    ruleIds: ['POLY-2', 'POLY-3', 'POLY-4', 'POLY-6', 'REUSE-1'],
+    sources: [
+      'lib/features/note/ui/feed/model/note_kind_ui_model.dart',
+      'lib/features/note/ui/feed/widget/note_kind_filter_chips.dart',
+    ],
+    screens: {TeachingScreen.notesFeed},
+    route: NotesFeedRoute(),
+  ),
+  Teaching(
+    id: 'note-row-ui-model',
+    pattern: 'Payload variant (row UI model)',
+    summary:
+        'NoteRowUiModel.from computes what a row shows: overdue, 2 of 4 '
+        'done, file count, link host. The tile switches on it once.',
+    topic: TeachingTopic.branching,
+    ruleIds: ['POLY-3', 'POLY-5', 'POLY-6', 'POLY-7'],
+    sources: [
+      'lib/features/note/ui/feed/model/note_row_ui_model.dart',
+      'lib/features/note/ui/feed/widget/note_feed_tile.dart',
+    ],
+    screens: {TeachingScreen.notesFeed},
+    route: NotesFeedRoute(),
+  ),
+  Teaching(
+    id: 'note-read-retry',
+    pattern: 'Retry on reads, none on writes',
+    summary:
+        'The module builds two executor chains: reads retry, writes do not, '
+        'so a retried save can never create a note twice.',
+    topic: TeachingTopic.composition,
+    ruleIds: ['POLY-9', 'ARCH-9', 'EXC-4'],
+    sources: [
+      'lib/features/note/configs/note_module.dart',
+      'lib/features/note/domain/note_repository.dart',
+    ],
+    screens: {TeachingScreen.notesFeed},
+    route: NotesFeedRoute(),
+  ),
+  Teaching(
+    id: 'note-feed-pagination',
+    pattern: 'Paged feed with search and filter',
+    summary:
+        'One private _load serves every first page; load-more is droppable '
+        'and a failed page keeps the list and shows a retry row.',
+    topic: TeachingTopic.data,
+    ruleIds: ['PAG-2', 'PAG-4', 'PAG-6', 'PAG-7', 'PAG-8', 'BLOC-14'],
+    sources: [
+      'lib/features/note/ui/feed/bloc/notes_feed_bloc.dart',
+      'lib/features/note/ui/feed/widget/notes_feed_list.dart',
+    ],
+    screens: {TeachingScreen.notesFeed},
+    route: NotesFeedRoute(),
+  ),
+  Teaching(
+    id: 'note-mock-sentinels',
+    pattern: 'Sentinel inputs in the mock twin',
+    summary:
+        'Search "broken page" in the mock environment: page 1 loads and '
+        'page 2 fails. Every sentinel is a named constant in the scenarios.',
+    topic: TeachingTopic.data,
+    ruleIds: ['M6', 'M7', 'M9'],
+    sources: [
+      'lib/features/note/data/mock/mock_note_scenarios.dart',
+      'lib/features/note/data/mock/mock_note_data_source.dart',
+    ],
+    screens: {TeachingScreen.notesFeed},
+    route: NotesFeedRoute(),
+  ),
+  Teaching(
+    id: 'note-change-stream',
+    pattern: 'Change stream across screens',
+    summary:
+        'The repository emits on every write and the feed refreshes on it. '
+        'No BLoC knows another; the singleton repository connects them.',
+    topic: TeachingTopic.data,
+    ruleIds: ['A3', 'ARCH-2'],
+    sources: [
+      'lib/features/note/domain/note_repository.dart',
+      'lib/features/note/ui/feed/bloc/notes_feed_bloc.dart',
+    ],
+    screens: {TeachingScreen.notesFeed},
+    route: NotesFeedRoute(),
   ),
 ];

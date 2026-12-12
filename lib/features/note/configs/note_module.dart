@@ -5,6 +5,7 @@ import 'package:starter/features/note/data/api_note_data_source.dart';
 import 'package:starter/features/note/data/mock/mock_note_data_source.dart';
 import 'package:starter/features/note/domain/note_data_source.dart';
 import 'package:starter/features/note/domain/note_repository.dart';
+import 'package:starter/features/note/ui/feed/bloc/notes_feed_bloc.dart';
 import 'package:starter_toolkit/data/client/api_client.dart';
 import 'package:starter_toolkit/data/mock/mock_network_behavior.dart';
 import 'package:starter_toolkit/data/repository_cache/repository_cache.dart';
@@ -17,6 +18,7 @@ class NoteModule extends AppModule {
 
   @override
   List<Unregister> get unregisterCallbacks => [
+    unregisterIfRegistered<NotesFeedBloc>,
     () => unregisterIfRegistered<NoteRepository>(
       disposingFunction: (repository) => repository.dispose(),
     ),
@@ -44,6 +46,7 @@ class NoteModule extends AppModule {
           cache: getIt<RepositoryCache>(),
           dataSource: getIt<NoteDataSource>(),
         );
-      });
+      })
+      ..registerFactory(() => NotesFeedBloc(getIt<NoteRepository>()));
   }
 }

@@ -107,5 +107,44 @@
   "signInWithCode": "Войти по коду",
   "endTimeMustBeAfterStart": "Время окончания должно быть позже начала",
   "connectivityOffline": "Нет подключения к интернету",
-  "connectivityRestored": "Соединение восстановлено"
+  "connectivityRestored": "Соединение восстановлено",
+  "notebook": "Блокнот",
+  "searchNotesHint": "Поиск заметок",
+  "noteFilterAll": "Все",
+  "noteKindTask": "Задача",
+  "noteKindEvent": "Событие",
+  "noteKindMemory": "Воспоминание",
+  "noteKindChecklist": "Список",
+  "noteKindLink": "Ссылка",
+  "noNotesYet": "Заметок пока нет",
+  "noteDone": "Готово",
+  "noteOverdue": "Просрочено",
+  "noteDue": "До {date}",
+  "@noteDue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "noteVideo": "Видео",
+  "noteAttachmentCount": "{count, plural, one{{count} файл} few{{count} файла} many{{count} файлов} other{{count} файла}}",
+  "@noteAttachmentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noteChecklistProgress": "{done} из {total}",
+  "@noteChecklistProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  }
 }

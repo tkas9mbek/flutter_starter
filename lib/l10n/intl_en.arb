@@ -107,5 +107,44 @@
   "signInWithCode": "Sign in with code",
   "endTimeMustBeAfterStart": "End time must be after start time",
   "connectivityOffline": "No internet connection",
-  "connectivityRestored": "Back online"
+  "connectivityRestored": "Back online",
+  "notebook": "Notebook",
+  "searchNotesHint": "Search notes",
+  "noteFilterAll": "All",
+  "noteKindTask": "Task",
+  "noteKindEvent": "Event",
+  "noteKindMemory": "Memory",
+  "noteKindChecklist": "Checklist",
+  "noteKindLink": "Link",
+  "noNotesYet": "No notes yet",
+  "noteDone": "Done",
+  "noteOverdue": "Overdue",
+  "noteDue": "Due {date}",
+  "@noteDue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "noteVideo": "Video",
+  "noteAttachmentCount": "{count, plural, one{{count} file} other{{count} files}}",
+  "@noteAttachmentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noteChecklistProgress": "{done} of {total}",
+  "@noteChecklistProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  }
 }

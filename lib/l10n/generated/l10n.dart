@@ -695,6 +695,103 @@ class Localizer {
       args: [],
     );
   }
+
+  /// `Notebook`
+  String get notebook {
+    return Intl.message('Notebook', name: 'notebook', desc: '', args: []);
+  }
+
+  /// `Search notes`
+  String get searchNotesHint {
+    return Intl.message(
+      'Search notes',
+      name: 'searchNotesHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `All`
+  String get noteFilterAll {
+    return Intl.message('All', name: 'noteFilterAll', desc: '', args: []);
+  }
+
+  /// `Task`
+  String get noteKindTask {
+    return Intl.message('Task', name: 'noteKindTask', desc: '', args: []);
+  }
+
+  /// `Event`
+  String get noteKindEvent {
+    return Intl.message('Event', name: 'noteKindEvent', desc: '', args: []);
+  }
+
+  /// `Memory`
+  String get noteKindMemory {
+    return Intl.message('Memory', name: 'noteKindMemory', desc: '', args: []);
+  }
+
+  /// `Checklist`
+  String get noteKindChecklist {
+    return Intl.message(
+      'Checklist',
+      name: 'noteKindChecklist',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Link`
+  String get noteKindLink {
+    return Intl.message('Link', name: 'noteKindLink', desc: '', args: []);
+  }
+
+  /// `No notes yet`
+  String get noNotesYet {
+    return Intl.message('No notes yet', name: 'noNotesYet', desc: '', args: []);
+  }
+
+  /// `Done`
+  String get noteDone {
+    return Intl.message('Done', name: 'noteDone', desc: '', args: []);
+  }
+
+  /// `Overdue`
+  String get noteOverdue {
+    return Intl.message('Overdue', name: 'noteOverdue', desc: '', args: []);
+  }
+
+  /// `Due {date}`
+  String noteDue(String date) {
+    return Intl.message('Due $date', name: 'noteDue', desc: '', args: [date]);
+  }
+
+  /// `Video`
+  String get noteVideo {
+    return Intl.message('Video', name: 'noteVideo', desc: '', args: []);
+  }
+
+  /// `{count, plural, one{{count} file} other{{count} files}}`
+  String noteAttachmentCount(int count) {
+    return Intl.plural(
+      count,
+      one: '$count file',
+      other: '$count files',
+      name: 'noteAttachmentCount',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `{done} of {total}`
+  String noteChecklistProgress(int done, int total) {
+    return Intl.message(
+      '$done of $total',
+      name: 'noteChecklistProgress',
+      desc: '',
+      args: [done, total],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<Localizer> {

@@ -59,6 +59,22 @@ class LoginRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [NotesFeedScreen]
+class NotesFeedRoute extends PageRouteInfo<void> {
+  const NotesFeedRoute({List<PageRouteInfo>? children})
+    : super(NotesFeedRoute.name, initialChildren: children);
+
+  static const String name = 'NotesFeedRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const NotesFeedScreen();
+    },
+  );
+}
+
+/// generated route for
 /// [OtpScreen]
 class OtpRoute extends PageRouteInfo<OtpRouteArgs> {
   OtpRoute({required String phone, Key? key, List<PageRouteInfo>? children})

@@ -6,6 +6,7 @@ import 'package:starter/features/application/root/screen/root_screen.dart';
 import 'package:starter/features/auth/ui/login/screen/login_screen.dart';
 import 'package:starter/features/auth/ui/otp/screen/otp_screen.dart';
 import 'package:starter/features/auth/ui/register/screen/registration_screen.dart';
+import 'package:starter/features/note/ui/feed/screen/notes_feed_screen.dart';
 import 'package:starter/features/profile/ui/overview/screen/profile_screen.dart';
 import 'package:starter/features/settings/ui/menu/screen/settings_screen.dart';
 import 'package:starter/features/task/model/task.dart';
@@ -39,6 +40,7 @@ class AppRouter extends RootStackRouter {
           children: [
             AutoRoute(page: CalendarRoute.page, initial: true),
             AutoRoute(page: TasksListRoute.page, path: 'tasks'),
+            AutoRoute(page: NotesFeedRoute.page, path: 'notebook'),
             AutoRoute(page: SettingsRoute.page, path: 'settings'),
             AutoRoute(page: ProfileRoute.page, path: 'profile'),
           ],

@@ -35,6 +35,7 @@ class _RootScreenState extends State<RootScreen> {
     final routes = [
       const CalendarRoute(),
       const TasksListRoute(),
+      const NotesFeedRoute(),
       const SettingsRoute(),
       const ProfileRoute(),
     ];
@@ -58,18 +59,25 @@ class _RootScreenState extends State<RootScreen> {
             onTap: () => tabsRouter.setActiveIndex(1),
           ),
           BottomNavItem(
+            iconPath: UiSvgIcons.documentGlyph,
+            package: UiConsts.package,
+            title: Localizer.of(context).notebook,
+            isActive: tabsRouter.activeIndex == 2,
+            onTap: () => tabsRouter.setActiveIndex(2),
+          ),
+          BottomNavItem(
             iconPath: UiSvgIcons.menuBars,
             package: UiConsts.package,
             title: Localizer.of(context).settings,
-            isActive: tabsRouter.activeIndex == 2,
-            onTap: () => tabsRouter.setActiveIndex(2),
+            isActive: tabsRouter.activeIndex == 3,
+            onTap: () => tabsRouter.setActiveIndex(3),
           ),
           BottomNavItem(
             iconPath: UiSvgIcons.personProfile,
             package: UiConsts.package,
             title: Localizer.of(context).profile,
-            isActive: tabsRouter.activeIndex == 3,
-            onTap: () => tabsRouter.setActiveIndex(3),
+            isActive: tabsRouter.activeIndex == 4,
+            onTap: () => tabsRouter.setActiveIndex(4),
           ),
         ],
       ),

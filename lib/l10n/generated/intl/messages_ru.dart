@@ -20,13 +20,20 @@ typedef String MessageIfAbsent(String messageStr, List<dynamic> args);
 class MessageLookup extends MessageLookupByLibrary {
   String get localeName => 'ru';
 
-  static String m0(seconds) => "Отправить код через ${seconds} сек";
+  static String m0(count) =>
+      "${Intl.plural(count, one: '${count} файл', few: '${count} файла', many: '${count} файлов', other: '${count} файла')}";
 
-  static String m1(destination) => "Мы отправили код на: ${destination}";
+  static String m1(done, total) => "${done} из ${total}";
 
-  static String m2(title) => "${title} удалена";
+  static String m2(date) => "До ${date}";
 
-  static String m3(count) =>
+  static String m3(seconds) => "Отправить код через ${seconds} сек";
+
+  static String m4(destination) => "Мы отправили код на: ${destination}";
+
+  static String m5(title) => "${title} удалена";
+
+  static String m6(count) =>
       "${Intl.plural(count, one: '${count} год', few: '${count} года', other: '${count} лет')}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
@@ -84,18 +91,32 @@ class MessageLookup extends MessageLookupByLibrary {
     "loggingOut": MessageLookupByLibrary.simpleMessage("Выход из системы..."),
     "login": MessageLookupByLibrary.simpleMessage("Вход"),
     "name": MessageLookupByLibrary.simpleMessage("Имя"),
+    "noNotesYet": MessageLookupByLibrary.simpleMessage("Заметок пока нет"),
     "noResultsFound": MessageLookupByLibrary.simpleMessage("Ничего не найдено"),
     "noTasksForDate": MessageLookupByLibrary.simpleMessage(
       "Нет задач на эту дату",
     ),
     "noTasksYet": MessageLookupByLibrary.simpleMessage("Пока нет задач"),
     "notCompleted": MessageLookupByLibrary.simpleMessage("Не завершена"),
+    "noteAttachmentCount": m0,
+    "noteChecklistProgress": m1,
+    "noteDone": MessageLookupByLibrary.simpleMessage("Готово"),
+    "noteDue": m2,
+    "noteFilterAll": MessageLookupByLibrary.simpleMessage("Все"),
+    "noteKindChecklist": MessageLookupByLibrary.simpleMessage("Список"),
+    "noteKindEvent": MessageLookupByLibrary.simpleMessage("Событие"),
+    "noteKindLink": MessageLookupByLibrary.simpleMessage("Ссылка"),
+    "noteKindMemory": MessageLookupByLibrary.simpleMessage("Воспоминание"),
+    "noteKindTask": MessageLookupByLibrary.simpleMessage("Задача"),
+    "noteOverdue": MessageLookupByLibrary.simpleMessage("Просрочено"),
+    "noteVideo": MessageLookupByLibrary.simpleMessage("Видео"),
+    "notebook": MessageLookupByLibrary.simpleMessage("Блокнот"),
     "otpInvalid": MessageLookupByLibrary.simpleMessage(
       "Код неверен или истёк. Попробуйте ещё раз.",
     ),
     "otpResend": MessageLookupByLibrary.simpleMessage("Отправить код ещё раз"),
-    "otpResendIn": m0,
-    "otpSubtitle": m1,
+    "otpResendIn": m3,
+    "otpSubtitle": m4,
     "otpTitle": MessageLookupByLibrary.simpleMessage(
       "Введите код подтверждения",
     ),
@@ -112,6 +133,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "refresh": MessageLookupByLibrary.simpleMessage("Обновить"),
     "retry": MessageLookupByLibrary.simpleMessage("Повторить"),
     "search": MessageLookupByLibrary.simpleMessage("Поиск"),
+    "searchNotesHint": MessageLookupByLibrary.simpleMessage("Поиск заметок"),
     "searchTasksHint": MessageLookupByLibrary.simpleMessage("Поиск задач"),
     "selectDate": MessageLookupByLibrary.simpleMessage("Выберите дату"),
     "selectLanguage": MessageLookupByLibrary.simpleMessage("Выберите язык"),
@@ -131,7 +153,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "taskCreatedSuccessfully": MessageLookupByLibrary.simpleMessage(
       "Задача успешно создана",
     ),
-    "taskDeleted": m2,
+    "taskDeleted": m5,
     "taskDeletedSuccessfully": MessageLookupByLibrary.simpleMessage(
       "Задача успешно удалена",
     ),
@@ -163,6 +185,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "today": MessageLookupByLibrary.simpleMessage("Сегодня"),
     "tomorrow": MessageLookupByLibrary.simpleMessage("Завтра"),
     "version": MessageLookupByLibrary.simpleMessage("Версия"),
-    "yearsOld": m3,
+    "yearsOld": m6,
   };
 }

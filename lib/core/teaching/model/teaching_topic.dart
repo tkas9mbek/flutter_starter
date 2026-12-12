@@ -2,6 +2,7 @@
 enum TeachingTopic {
   branching('Branching on a type'),
   composition('Composing behavior'),
+  data('Loading data'),
   navigation('Navigation');
 
   const TeachingTopic(this.title);

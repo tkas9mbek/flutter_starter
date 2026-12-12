@@ -20,13 +20,20 @@ typedef String MessageIfAbsent(String messageStr, List<dynamic> args);
 class MessageLookup extends MessageLookupByLibrary {
   String get localeName => 'en';
 
-  static String m0(seconds) => "Resend code in ${seconds} sec";
+  static String m0(count) =>
+      "${Intl.plural(count, one: '${count} file', other: '${count} files')}";
 
-  static String m1(destination) => "We sent the code to: ${destination}";
+  static String m1(done, total) => "${done} of ${total}";
 
-  static String m2(title) => "${title} deleted";
+  static String m2(date) => "Due ${date}";
 
-  static String m3(count) =>
+  static String m3(seconds) => "Resend code in ${seconds} sec";
+
+  static String m4(destination) => "We sent the code to: ${destination}";
+
+  static String m5(title) => "${title} deleted";
+
+  static String m6(count) =>
       "${Intl.plural(count, one: '${count} year old', other: '${count} years old')}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
@@ -86,18 +93,32 @@ class MessageLookup extends MessageLookupByLibrary {
     "loggingOut": MessageLookupByLibrary.simpleMessage("Logging out..."),
     "login": MessageLookupByLibrary.simpleMessage("Login"),
     "name": MessageLookupByLibrary.simpleMessage("Name"),
+    "noNotesYet": MessageLookupByLibrary.simpleMessage("No notes yet"),
     "noResultsFound": MessageLookupByLibrary.simpleMessage("No results found"),
     "noTasksForDate": MessageLookupByLibrary.simpleMessage(
       "No tasks for this date",
     ),
     "noTasksYet": MessageLookupByLibrary.simpleMessage("No tasks yet"),
     "notCompleted": MessageLookupByLibrary.simpleMessage("Not Completed"),
+    "noteAttachmentCount": m0,
+    "noteChecklistProgress": m1,
+    "noteDone": MessageLookupByLibrary.simpleMessage("Done"),
+    "noteDue": m2,
+    "noteFilterAll": MessageLookupByLibrary.simpleMessage("All"),
+    "noteKindChecklist": MessageLookupByLibrary.simpleMessage("Checklist"),
+    "noteKindEvent": MessageLookupByLibrary.simpleMessage("Event"),
+    "noteKindLink": MessageLookupByLibrary.simpleMessage("Link"),
+    "noteKindMemory": MessageLookupByLibrary.simpleMessage("Memory"),
+    "noteKindTask": MessageLookupByLibrary.simpleMessage("Task"),
+    "noteOverdue": MessageLookupByLibrary.simpleMessage("Overdue"),
+    "noteVideo": MessageLookupByLibrary.simpleMessage("Video"),
+    "notebook": MessageLookupByLibrary.simpleMessage("Notebook"),
     "otpInvalid": MessageLookupByLibrary.simpleMessage(
       "Code is invalid or expired. Try again.",
     ),
     "otpResend": MessageLookupByLibrary.simpleMessage("Resend code"),
-    "otpResendIn": m0,
-    "otpSubtitle": m1,
+    "otpResendIn": m3,
+    "otpSubtitle": m4,
     "otpTitle": MessageLookupByLibrary.simpleMessage("Enter verification code"),
     "password": MessageLookupByLibrary.simpleMessage("Password"),
     "phoneNumber": MessageLookupByLibrary.simpleMessage("Phone Number"),
@@ -110,6 +131,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "refresh": MessageLookupByLibrary.simpleMessage("Refresh"),
     "retry": MessageLookupByLibrary.simpleMessage("Retry"),
     "search": MessageLookupByLibrary.simpleMessage("Search"),
+    "searchNotesHint": MessageLookupByLibrary.simpleMessage("Search notes"),
     "searchTasksHint": MessageLookupByLibrary.simpleMessage("Search tasks"),
     "selectDate": MessageLookupByLibrary.simpleMessage("Select a date"),
     "selectLanguage": MessageLookupByLibrary.simpleMessage("Select language"),
@@ -129,7 +151,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "taskCreatedSuccessfully": MessageLookupByLibrary.simpleMessage(
       "Task created successfully",
     ),
-    "taskDeleted": m2,
+    "taskDeleted": m5,
     "taskDeletedSuccessfully": MessageLookupByLibrary.simpleMessage(
       "Task deleted successfully",
     ),
@@ -159,6 +181,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "today": MessageLookupByLibrary.simpleMessage("Today"),
     "tomorrow": MessageLookupByLibrary.simpleMessage("Tomorrow"),
     "version": MessageLookupByLibrary.simpleMessage("Version"),
-    "yearsOld": m3,
+    "yearsOld": m6,
   };
 }
