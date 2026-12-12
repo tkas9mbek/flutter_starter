@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:starter/core/data/dio_proxy.dart';
 import 'package:starter/core/global/core_consts.dart';
 import 'package:starter_toolkit/data/interceptor/app_error_interceptor.dart';
 import 'package:starter_toolkit/data/interceptor/auth_refresh_interceptor.dart';
@@ -23,7 +24,7 @@ class DioProvider {
       connectTimeout: const Duration(seconds: CoreConsts.apiTimeoutSeconds),
       receiveTimeout: const Duration(seconds: CoreConsts.apiTimeoutSeconds),
     );
-    final dio = Dio(baseOptions);
+    final dio = Dio(baseOptions)..useProxy();
     final dioWithoutAuthInterceptor = Dio(baseOptions);
 
     dio.interceptors.add(const CleartextInterceptor());
