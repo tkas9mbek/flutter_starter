@@ -8,6 +8,9 @@ All notable changes to request_logger will be documented in this file.
 - Redaction matches names case-insensitively, ignoring `-` and `_`, by exact name or suffix (`password`, `token`, `secret`, `apiKey`, `otp`, `pin`), at any map and list depth; JSON and form-urlencoded string bodies are parsed; bearer and JWT fragments in text are masked; secrets in the URL query are hidden on request, response and error
 - Configured through `LogRedaction` (`LogRedaction.standard()` by default); the `hiddenHeaders` / `hiddenFields` constructor parameters still work
 
+- **Breaking**: `HttpLogManager`, the `Http*Bean` classes and `RequestStatus` are replaced by an immutable `RequestLogEntry`, `RequestLogStatus` and a `RequestLogStore` (`InMemoryRequestLogStore`, 100 entries) with a `RequestLogGate`; `RequestLogger` is an instance, `RequestLogger.dioInterceptor()` and `RequestLoggerButton` are unchanged
+- A retried request is logged as its own entry; log ids no longer come from `options.hashCode`; form data, binary, stream and oversized bodies are normalized before they are stored, and a failing capture never blocks the request
+
 ## [0.1.0] - 2026-10-08
 
 First release, shipped with app `3.1.0`.

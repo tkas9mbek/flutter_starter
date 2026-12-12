@@ -1,5 +1,4 @@
-// Every keyboard edit shares the caret logic; splitting it would scatter one input model.
-// ignore_for_file: class_size_warning
+// ignore_for_file: class_size_warning — every keyboard edit shares the caret logic, so one class
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';

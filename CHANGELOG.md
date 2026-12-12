@@ -7,12 +7,17 @@ All notable changes to this project will be documented in this file.
 ### Added
 - App renamed **Starter Notebook** with a new notebook logo (app icons, launch images and `assets/external/logo.png`); the Dart package stays `starter`
 - Dev menu sheet with Environment, Theme, Language, Text scale (applied on release, not persisted), Request log and UI Kit Examples rows
-- `starter_test_support` package: `MockJsonApi` serves raw JSON through a real `DioApiClient` and records requests (`reply`, `fail`, `replyInTurn`, `hold`); the shared fake HTTP adapter moved there
+- Offline banner under the environment strip (`lib/core/connectivity/`, `connectivity_plus`); the mock environment always reports online
+- `lib/core/teaching/`: the pattern catalog, a "Why is this built this way?" sheet and a Patterns screen (Settings → About, dev builds)
+- Notebook data layer in `lib/features/note/`: Task, Event, Memory, Checklist and Link kinds with per-kind rules, API and mock data sources, repository and fixtures
+- `starter_test_support` package: `MockJsonApi` serves raw JSON through a real `DioApiClient` and records requests (`reply`, `fail`, `replyInTurn`, `hold`); the shared fake HTTP adapter moved there, plus `settle()`, `FieldEditor` and `dispatchTwiceWhileHeld`
 - Architecture specs in `test/architecture/` with shrink-only allowlists: feature boundaries, ui-to-data imports, repository and bloc dependencies, and every `Api*DataSource` having a `Mock*` twin
 - `utils/coverage.sh` counts files no test imports (probe test) and reads `utils/coverage_exclude.txt`; `utils/slowest_tests.dart` reports slow tests and slow-to-load files; `utils/lint_report.dart` groups analyzer and `custom_lint` output
 - ARB key and placeholder parity test for the app, `starter_toolkit` and `starter_uikit`
 
 ### Changed
+- **Breaking**: requests to `http://` URLs are rejected by `CleartextInterceptor`, which is first in the Dio interceptor chain
+- `// ignore_for_file: <rule> — reason` now silences `starter_lints` rules (it was read as one unknown rule name before)
 - Analyzer excludes `**/*.gr.dart`
 
 ## [3.2.0] - 2026-10-21

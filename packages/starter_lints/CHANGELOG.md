@@ -4,6 +4,12 @@ All notable changes to starter_lints will be documented in this file.
 
 ## [3.3.0] - Unreleased
 
+### Fixed
+- `// ignore_for_file: <rule> — reason` is honoured by every rule (custom_lint read it as one unknown rule name, so four suppressions in this repo were dead)
+
+### Added
+- `StarterLintRule` base class, shared `layer_paths` helpers and a `lint_fixtures/` project with `// expect_lint:` fixtures
+
 ## [3.0.0] - 2026-07-08
 
 ### Changed

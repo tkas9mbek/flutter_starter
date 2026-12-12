@@ -7,6 +7,7 @@ All notable changes to starter_toolkit will be documented in this file.
 ### Added
 - `refreshBlocs()` — raises `refreshing` on every bloc, awaits the refresh and always clears the flags, also when a bloc is closed mid-refresh
 - `PaginatedData.remove`, `removeWhere`, `update` and `map`
+- `CleartextInterceptor` rejects `http://` requests unless the host is allowed
 
 ### Fixed
 - `AuthRefreshInterceptor` shares one refresh between concurrent 401s instead of refreshing once per queued request
