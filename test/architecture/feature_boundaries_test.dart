@@ -8,6 +8,10 @@ const _allowlist = {
       'dev-only tap target that opens the environment switcher it lives with',
   'auth/ui/login/screen/login_screen.dart → application/environment/ui/switcher/widget/dev_mode_activator.dart':
       'dev-only tap target that opens the environment switcher it lives with',
+  'application/environment/ui/dev_menu/widget/dev_menu_language_section.dart → settings/ui/language/bloc/language_cubit.dart':
+      'the dev menu changes the same app-wide language the Settings screen owns',
+  'application/environment/ui/dev_menu/widget/dev_menu_theme_section.dart → settings/ui/theme/bloc/theme_cubit.dart':
+      'the dev menu changes the same app-wide theme the Settings screen owns',
   'application/application.dart → settings/ui/language/bloc/language_cubit.dart':
       'the app shell provides the app-wide language cubit above MaterialApp',
   'application/application.dart → settings/ui/theme/bloc/theme_cubit.dart':
