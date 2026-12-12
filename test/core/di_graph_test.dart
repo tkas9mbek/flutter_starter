@@ -31,6 +31,10 @@ import 'package:starter/features/auth/domain/auth_repository.dart';
 import 'package:starter/features/auth/ui/login/bloc/login_bloc.dart';
 import 'package:starter/features/auth/ui/otp/bloc/otp_bloc.dart';
 import 'package:starter/features/auth/ui/register/bloc/registration_bloc.dart';
+import 'package:starter/features/note/data/api_note_data_source.dart';
+import 'package:starter/features/note/data/mock/mock_note_data_source.dart';
+import 'package:starter/features/note/domain/note_data_source.dart';
+import 'package:starter/features/note/domain/note_repository.dart';
 import 'package:starter/features/profile/domain/profile_repository.dart';
 import 'package:starter/features/profile/ui/overview/bloc/user_bloc.dart';
 import 'package:starter/features/settings/domain/settings_repository.dart';
@@ -40,6 +44,7 @@ import 'package:starter/features/task/ui/create/bloc/task_creation_bloc.dart';
 import 'package:starter/features/task/ui/details/bloc/task_delete_bloc.dart';
 import 'package:starter/features/task/ui/list/bloc/tasks_list_bloc.dart';
 import 'package:starter/features/task/ui/search/bloc/tasks_search_bloc.dart';
+import 'package:starter_toolkit/data/repository_cache/repository_cache.dart';
 
 void main() {
   setUp(() async {
@@ -71,6 +76,7 @@ void main() {
     expect(getIt<SettingsRepository>(), isA<SettingsRepository>());
     expect(getIt<ProfileRepository>(), isA<ProfileRepository>());
     expect(getIt<TaskRepository>(), isA<TaskRepository>());
+    expect(getIt<NoteRepository>(), isA<NoteRepository>());
     expect(getIt<RemoteConfigRepository>(), isA<RemoteConfigRepository>());
     expect(
       getIt<PushNotificationRepository>(),
@@ -88,6 +94,11 @@ void main() {
     expect(getIt<RemoteConfigRegistry>(), isA<RemoteConfigRegistry>());
     expect(getIt<RemoteConfigDataSource>(), isA<MockRemoteConfigDataSource>());
     expect(getIt<ConnectivityDataSource>(), isA<MockConnectivityDataSource>());
+  });
+
+  test('note data source is the mock twin; the cache resolves', () {
+    expect(getIt<NoteDataSource>(), isA<MockNoteDataSource>());
+    expect(getIt<RepositoryCache>(), isA<RepositoryCache>());
   });
 
   bool hasRequestLogger(Dio dio) =>
@@ -116,6 +127,8 @@ void main() {
     expect(getIt<AppEnvironment>(), qa);
     expect(getIt<PushTokenDataSource>(), isA<ApiPushTokenDataSource>());
     expect(getIt<ConnectivityDataSource>(), isA<PlusConnectivityDataSource>());
+    expect(getIt<NoteDataSource>(), isA<ApiNoteDataSource>());
+    expect(getIt<NoteRepository>(), isA<NoteRepository>());
     expect(hasRequestLogger(getIt<Dio>()), isFalse);
     expect(
       hasRequestLogger(getIt<Dio>(instanceName: InstanceNames.unauthorized)),

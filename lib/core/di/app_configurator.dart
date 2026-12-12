@@ -10,6 +10,7 @@ import 'package:starter/core/remote_config/configs/remote_config_module.dart';
 import 'package:starter/features/application/environment/configs/environment_module.dart';
 import 'package:starter/features/application/environment/model/app_environment.dart';
 import 'package:starter/features/auth/configs/auth_module.dart';
+import 'package:starter/features/note/configs/note_module.dart';
 import 'package:starter/features/profile/configs/profile_module.dart';
 import 'package:starter/features/settings/configs/settings_module.dart';
 import 'package:starter/features/task/configs/task_module.dart';
@@ -28,6 +29,7 @@ class AppConfigurator {
     SettingsModule(),
     ProfileModule(),
     TaskModule(),
+    NoteModule(),
   ];
 
   static Future<void> configure() async {

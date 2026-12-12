@@ -1,3 +1,4 @@
+import 'package:starter/features/note/model/link_preview.dart';
 import 'package:starter/features/note/model/note.dart';
 
 import '../../../support/fixtures.dart';
@@ -21,6 +22,15 @@ abstract final class NoteMockModels {
   // A kind this app version does not know yet.
   static Map<String, dynamic> get rawUnknown =>
       fixtureMap('note', 'note_unknown_kind.json');
+
+  // Page 1 of 2: the six notes below, in the order of [all].
+  static Map<String, dynamic> get rawNotesPage =>
+      fixtureMap('note', 'notes_page.json');
+
+  static Map<String, dynamic> get rawLinkPreview =>
+      fixtureMap('note', 'link_preview.json');
+
+  static LinkPreview get linkPreview => LinkPreview.fromJson(rawLinkPreview);
 
   // Open, due 2025-01-20.
   static TaskNote get task => Note.fromJson(rawTask) as TaskNote;

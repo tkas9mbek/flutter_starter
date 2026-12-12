@@ -14,6 +14,8 @@ import 'package:starter_toolkit/data/client/api_client.dart';
 import 'package:starter_toolkit/data/client/dio_api_client.dart';
 import 'package:starter_toolkit/data/exceptions/app_exception.dart';
 import 'package:starter_toolkit/data/mock/mock_network_behavior.dart';
+import 'package:starter_toolkit/data/repository_cache/in_memory_repository_cache.dart';
+import 'package:starter_toolkit/data/repository_cache/repository_cache.dart';
 
 class DataModule extends AppModule {
   @override
@@ -22,6 +24,7 @@ class DataModule extends AppModule {
   @override
   List<Unregister> get unregisterCallbacks => [
     unregisterIfRegistered<MockNetworkBehavior>,
+    unregisterIfRegistered<RepositoryCache>,
     unregisterIfRegistered<ApiClient>,
     () => unregisterIfRegistered<ApiClient>(
       instanceName: InstanceNames.unauthorized,
@@ -98,6 +101,8 @@ class DataModule extends AppModule {
     getIt
       // The one place to tune mock latency / failure rate for every twin.
       ..registerSingleton<MockNetworkBehavior>(const MockNetworkBehavior())
+      // Shared by every repository that caches; emptied on environment switch.
+      ..registerLazySingleton<RepositoryCache>(InMemoryRepositoryCache.new)
       ..registerSingleton<Dio>(
         dioProvider.getDio(
           useToken: false,

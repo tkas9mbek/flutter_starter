@@ -1,0 +1,77 @@
+{
+  "pageLimit": 10,
+  "countItems": 16,
+  "countPages": 2,
+  "elements": [
+    {
+      "kind": "task",
+      "id": "1",
+      "title": "Renew passport",
+      "text": "Book the appointment online",
+      "createdAt": "2025-01-10T08:00:00.000",
+      "dueDate": "2025-01-20T00:00:00.000",
+      "isDone": false
+    },
+    {
+      "kind": "event",
+      "id": "2",
+      "title": "Team offsite",
+      "text": "Bring the roadmap slides",
+      "createdAt": "2025-01-11T09:30:00.000",
+      "startsAt": "2025-01-24T10:00:00.000",
+      "endsAt": "2025-01-24T17:00:00.000",
+      "location": "Main office"
+    },
+    {
+      "kind": "memory",
+      "id": "3",
+      "title": "First snow",
+      "text": "The whole street turned white overnight",
+      "createdAt": "2025-01-12T07:15:00.000",
+      "happenedOn": "2025-01-12T00:00:00.000",
+      "attachments": [
+        {
+          "id": "a1",
+          "name": "street.mp4",
+          "kind": "video",
+          "sizeBytes": 2400000,
+          "url": "https://cdn.example.com/a1.mp4"
+        }
+      ]
+    },
+    {
+      "kind": "checklist",
+      "id": "4",
+      "title": "Groceries",
+      "text": "",
+      "createdAt": "2025-01-13T18:00:00.000",
+      "items": [
+        {"id": "i1", "text": "Milk", "isDone": true},
+        {"id": "i2", "text": "Bread", "isDone": true},
+        {"id": "i3", "text": "Eggs", "isDone": false},
+        {"id": "i4", "text": "Apples", "isDone": false}
+      ]
+    },
+    {
+      "kind": "link",
+      "id": "5",
+      "title": "Freezed docs",
+      "text": "Union types section",
+      "createdAt": "2025-01-14T12:00:00.000",
+      "url": "https://www.example.com/a?b",
+      "preview": {
+        "title": "Example Domain",
+        "description": "This domain is for use in examples",
+        "host": "example.com"
+      }
+    },
+    {
+      "kind": "voice",
+      "id": "6",
+      "title": "Voice memo",
+      "text": "Recorded on the way home",
+      "createdAt": "2025-01-15T19:45:00.000",
+      "durationSeconds": 42
+    }
+  ]
+}
