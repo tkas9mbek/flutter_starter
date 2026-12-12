@@ -1,5 +1,7 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:starter/core/router/app_router.dart';
 import 'package:starter/features/note/model/note.dart';
 import 'package:starter/features/note/ui/feed/bloc/notes_feed_bloc.dart';
 import 'package:starter/features/note/ui/feed/widget/note_day_header.dart';
@@ -47,6 +49,7 @@ class NotesFeedList extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: AppCard(
+              onTap: () => context.router.push(NoteDetailsRoute(note: note)),
               child: NoteFeedTile(note: note, now: now),
             ),
           ),

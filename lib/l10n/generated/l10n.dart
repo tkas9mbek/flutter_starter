@@ -792,6 +792,121 @@ class Localizer {
       args: [done, total],
     );
   }
+
+  /// `Note`
+  String get noteDetails {
+    return Intl.message('Note', name: 'noteDetails', desc: '', args: []);
+  }
+
+  /// `Open`
+  String get noteOpen {
+    return Intl.message('Open', name: 'noteOpen', desc: '', args: []);
+  }
+
+  /// `Due date`
+  String get noteDueDate {
+    return Intl.message('Due date', name: 'noteDueDate', desc: '', args: []);
+  }
+
+  /// `Time`
+  String get noteTime {
+    return Intl.message('Time', name: 'noteTime', desc: '', args: []);
+  }
+
+  /// `Location`
+  String get noteLocation {
+    return Intl.message('Location', name: 'noteLocation', desc: '', args: []);
+  }
+
+  /// `Happened on`
+  String get noteHappenedOn {
+    return Intl.message(
+      'Happened on',
+      name: 'noteHappenedOn',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No attachments`
+  String get noteNoAttachments {
+    return Intl.message(
+      'No attachments',
+      name: 'noteNoAttachments',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No preview yet`
+  String get noteNoPreview {
+    return Intl.message(
+      'No preview yet',
+      name: 'noteNoPreview',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Mark as done`
+  String get noteActionComplete {
+    return Intl.message(
+      'Mark as done',
+      name: 'noteActionComplete',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Mark as not done`
+  String get noteActionReopen {
+    return Intl.message(
+      'Mark as not done',
+      name: 'noteActionReopen',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Refresh preview`
+  String get noteActionRefreshPreview {
+    return Intl.message(
+      'Refresh preview',
+      name: 'noteActionRefreshPreview',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Delete note`
+  String get noteActionDelete {
+    return Intl.message(
+      'Delete note',
+      name: 'noteActionDelete',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Are you sure you want to delete this note?`
+  String get deleteNoteConfirmation {
+    return Intl.message(
+      'Are you sure you want to delete this note?',
+      name: 'deleteNoteConfirmation',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Note deleted`
+  String get noteDeleted {
+    return Intl.message(
+      'Note deleted',
+      name: 'noteDeleted',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<Localizer> {

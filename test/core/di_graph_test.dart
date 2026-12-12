@@ -35,6 +35,7 @@ import 'package:starter/features/note/data/api_note_data_source.dart';
 import 'package:starter/features/note/data/mock/mock_note_data_source.dart';
 import 'package:starter/features/note/domain/note_data_source.dart';
 import 'package:starter/features/note/domain/note_repository.dart';
+import 'package:starter/features/note/ui/details/bloc/note_details_bloc.dart';
 import 'package:starter/features/note/ui/feed/bloc/notes_feed_bloc.dart';
 import 'package:starter/features/profile/domain/profile_repository.dart';
 import 'package:starter/features/profile/ui/overview/bloc/user_bloc.dart';
@@ -152,6 +153,7 @@ void main() {
     expect(getIt<TaskCreationBloc>(), isA<TaskCreationBloc>());
     expect(getIt<TaskDeleteBloc>(), isA<TaskDeleteBloc>());
     expect(getIt<NotesFeedBloc>(), isA<NotesFeedBloc>());
+    expect(getIt<NoteDetailsBloc>(), isA<NoteDetailsBloc>());
     expect(getIt<LoginBloc>(), isA<LoginBloc>());
     expect(getIt<RegistrationBloc>(), isA<RegistrationBloc>());
     expect(getIt<OtpBloc>(), isA<OtpBloc>());

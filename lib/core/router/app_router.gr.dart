@@ -59,6 +59,53 @@ class LoginRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [NoteDetailsScreen]
+class NoteDetailsRoute extends PageRouteInfo<NoteDetailsRouteArgs> {
+  NoteDetailsRoute({
+    required Note note,
+    Key? key,
+    List<PageRouteInfo>? children,
+  }) : super(
+         NoteDetailsRoute.name,
+         args: NoteDetailsRouteArgs(note: note, key: key),
+         initialChildren: children,
+       );
+
+  static const String name = 'NoteDetailsRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<NoteDetailsRouteArgs>();
+      return NoteDetailsScreen(note: args.note, key: args.key);
+    },
+  );
+}
+
+class NoteDetailsRouteArgs {
+  const NoteDetailsRouteArgs({required this.note, this.key});
+
+  final Note note;
+
+  final Key? key;
+
+  @override
+  String toString() {
+    return 'NoteDetailsRouteArgs{note: $note, key: $key}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! NoteDetailsRouteArgs) return false;
+    return note == other.note && key == other.key;
+  }
+
+  @override
+  int get hashCode => note.hashCode ^ key.hashCode;
+}
+
+/// generated route for
 /// [NotesFeedScreen]
 class NotesFeedRoute extends PageRouteInfo<void> {
   const NotesFeedRoute({List<PageRouteInfo>? children})
