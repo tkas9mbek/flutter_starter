@@ -3,17 +3,23 @@ import 'dart:async';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:starter/features/task/domain/task_data_source.dart';
 import 'package:starter/features/task/domain/task_repository.dart';
 import 'package:starter/features/task/model/task.dart';
 import 'package:starter/features/task/ui/search/bloc/tasks_search_bloc.dart';
+import 'package:starter_test_support/dispatch_twice_while_held.dart';
 import 'package:starter_toolkit/data/exceptions/app_exception.dart';
 import 'package:starter_toolkit/data/model/paginated_list_items.dart';
+import 'package:starter_toolkit/data/repository_executor/raw_repository_executor.dart';
+import 'package:starter_toolkit/data/repository_executor/repository_executor_extensions.dart';
 import 'package:starter_toolkit/utils/bloc/bloc_load_state.dart';
 import 'package:starter_toolkit/utils/bloc/paginated_data.dart';
 
 import '../model/task_mock_models.dart';
 
 class MockTaskRepository extends Mock implements TaskRepository {}
+
+class MockTaskDataSource extends Mock implements TaskDataSource {}
 
 PaginatedListItems<Task> _page(List<Task> tasks, {int countPages = 1}) =>
     PaginatedListItems(
@@ -411,6 +417,59 @@ void main() {
       ),
       act: (bloc) => bloc.add(const TasksSearchEvent.loadMoreRequested()),
       expect: () => <TasksSearchState>[],
+    );
+
+    late MockTaskDataSource dataSource;
+    late Completer<PaginatedListItems<Task>> heldPage;
+
+    blocTest<TasksSearchBloc, TasksSearchState>(
+      'drops a second load-more while the first is pending',
+      build: () {
+        dataSource = MockTaskDataSource();
+        heldPage = Completer<PaginatedListItems<Task>>();
+        when(
+          () => dataSource.searchTasks(query, page: 2),
+        ).thenAnswer((_) => heldPage.future);
+
+        return TasksSearchBloc(
+          TaskRepository(
+            const RawRepositoryExecutor().withErrorHandling(),
+            dataSource,
+          ),
+        );
+      },
+      seed: () => resultsState,
+      act: (bloc) => dispatchTwiceWhileHeld(
+        bloc,
+        const TasksSearchEvent.loadMoreRequested(),
+        () => heldPage.complete(secondPage),
+      ),
+      expect: () => [
+        resultsState.copyWith(
+          status: TasksSearchStatus.results(
+            data: firstPageData,
+            query: query,
+            loadMoreState: BlocLoadState.loading,
+          ),
+        ),
+        isA<TasksSearchState>().having(
+          (state) => state.status,
+          'status',
+          isA<ResultsTasksSearchStatus>()
+              .having(
+                (status) => status.data.items,
+                'items',
+                TaskMockModels.allTasks,
+              )
+              .having(
+                (status) => status.loadMoreState,
+                'loadMoreState',
+                BlocLoadState.loaded,
+              ),
+        ),
+      ],
+      verify: (_) =>
+          verify(() => dataSource.searchTasks(query, page: 2)).called(1),
     );
   });
 

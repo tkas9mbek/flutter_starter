@@ -1,11 +1,19 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:starter/features/task/domain/task_data_source.dart';
 import 'package:starter/features/task/domain/task_repository.dart';
 import 'package:starter/features/task/ui/details/bloc/task_delete_bloc.dart';
+import 'package:starter_test_support/dispatch_twice_while_held.dart';
 import 'package:starter_toolkit/data/exceptions/app_exception.dart';
+import 'package:starter_toolkit/data/repository_executor/raw_repository_executor.dart';
+import 'package:starter_toolkit/data/repository_executor/repository_executor_extensions.dart';
 
 class MockTaskRepository extends Mock implements TaskRepository {}
+
+class MockTaskDataSource extends Mock implements TaskDataSource {}
 
 void main() {
   late TaskDeleteBloc taskDeleteBloc;
@@ -90,6 +98,33 @@ void main() {
         const TaskDeleteState.loading(),
         const TaskDeleteState.failure(ForbiddenException()),
       ],
+    );
+
+    late MockTaskDataSource dataSource;
+    late Completer<void> heldDelete;
+
+    blocTest<TaskDeleteBloc, TaskDeleteState>(
+      'drops a second delete while the first is pending',
+      build: () {
+        dataSource = MockTaskDataSource();
+        heldDelete = Completer<void>();
+        when(
+          () => dataSource.deleteTask(taskId),
+        ).thenAnswer((_) => heldDelete.future);
+
+        return TaskDeleteBloc(
+          TaskRepository(
+            const RawRepositoryExecutor().withErrorHandling(),
+            dataSource,
+          ),
+        );
+      },
+      act: (bloc) => dispatchTwiceWhileHeld(bloc, event, heldDelete.complete),
+      expect: () => [
+        const TaskDeleteState.loading(),
+        const TaskDeleteState.success(),
+      ],
+      verify: (_) => verify(() => dataSource.deleteTask(taskId)).called(1),
     );
   });
 

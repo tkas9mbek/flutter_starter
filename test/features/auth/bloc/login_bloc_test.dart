@@ -1,5 +1,7 @@
 // ignore_for_file: avoid_implementing_value_types
 
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -11,6 +13,7 @@ import 'package:starter/features/auth/model/auth_login_request_body.dart';
 import 'package:starter/features/auth/model/auth_token.dart';
 import 'package:starter/features/auth/ui/login/bloc/login_bloc.dart';
 import 'package:starter/features/auth/ui/login/model/login_form.dart';
+import 'package:starter_test_support/dispatch_twice_while_held.dart';
 import 'package:starter_toolkit/data/exceptions/app_exception.dart';
 import 'package:starter_toolkit/data/repository_executor/raw_repository_executor.dart';
 import 'package:starter_toolkit/data/repository_executor/repository_executor_extensions.dart';
@@ -127,6 +130,31 @@ void main() {
         verify(() => unauthorizedDataSource.login(requestBody)).called(1);
         verify(() => localDataSource.saveToken(authToken)).called(1);
       },
+    );
+
+    late Completer<AuthToken> heldLogin;
+
+    blocTest<LoginBloc, LoginState>(
+      'drops a second submit while the first is pending',
+      build: () {
+        heldLogin = Completer<AuthToken>();
+        when(
+          () => unauthorizedDataSource.login(requestBody),
+        ).thenAnswer((_) => heldLogin.future);
+        when(
+          () => localDataSource.saveToken(authToken),
+        ).thenAnswer((_) async {});
+
+        return loginBloc;
+      },
+      act: (bloc) => dispatchTwiceWhileHeld(
+        bloc,
+        event,
+        () => heldLogin.complete(authToken),
+      ),
+      expect: () => [const LoginState.loading(), const LoginState.success()],
+      verify: (_) =>
+          verify(() => unauthorizedDataSource.login(requestBody)).called(1),
     );
   });
 
