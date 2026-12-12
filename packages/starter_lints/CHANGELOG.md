@@ -8,6 +8,8 @@ All notable changes to starter_lints will be documented in this file.
 - `// ignore_for_file: <rule> — reason` is honoured by every rule (custom_lint read it as one unknown rule name, so four suppressions in this repo were dead)
 
 ### Added
+- Six INFO lints: `no_manual_copy_with`, `avoid_abstract_name_prefix`, `bloc_inline_event_handler`, `no_manual_bloc_hierarchy`, `match_file_name_to_class`, `prefer_named_parameters` (fires at 5 positional parameters)
+- **Breaking**: four ERROR lints: `ui_skips_data_layer`, `avoid_getit_outside_ui`, `no_raw_http_calls`, `repository_data_source_roles`
 - `StarterLintRule` base class, shared `layer_paths` helpers and a `lint_fixtures/` project with `// expect_lint:` fixtures
 
 ## [3.0.0] - 2026-07-08

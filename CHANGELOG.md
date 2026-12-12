@@ -14,10 +14,14 @@ All notable changes to this project will be documented in this file.
 - Architecture specs in `test/architecture/` with shrink-only allowlists: feature boundaries, ui-to-data imports, repository and bloc dependencies, and every `Api*DataSource` having a `Mock*` twin
 - `utils/coverage.sh` counts files no test imports (probe test) and reads `utils/coverage_exclude.txt`; `utils/slowest_tests.dart` reports slow tests and slow-to-load files; `utils/lint_report.dart` groups analyzer and `custom_lint` output
 - ARB key and placeholder parity test for the app, `starter_toolkit` and `starter_uikit`
+- Notebook tab (fifth bottom tab) in `lib/features/note/ui/feed/`: one feed of all five note kinds with search, kind filter chips, pagination, pull-to-refresh and per-kind row presentation
+- Double-submit test for every `droppable()` handler (login, OTP, registration, task create/delete, task search)
+- `Dio.useProxy()` routes traffic through `HTTP_PROXY` in debug builds; `dart_test.yaml` declares the `golden` and `live` tags; the CI example reports the slowest tests and runs the lint fixtures
 
 ### Changed
 - **Breaking**: requests to `http://` URLs are rejected by `CleartextInterceptor`, which is first in the Dio interceptor chain
 - `// ignore_for_file: <rule> — reason` now silences `starter_lints` rules (it was read as one unknown rule name before)
+- **Breaking**: `SettingsDataSource` moved from `settings/data/` to `settings/domain/`; four new `starter_lints` errors guard the layer rules (see `starter_lints`)
 - Analyzer excludes `**/*.gr.dart`
 
 ## [3.2.0] - 2026-10-21
