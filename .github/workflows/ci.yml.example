@@ -69,10 +69,11 @@
 #     strategy:
 #       fail-fast: false
 #       matrix:
-#         # Root app is "." — packages/starter_lints is excluded, it has no test/ directory.
+#         # Root app is "." — packages/starter_lints is pure Dart and runs in the starter-lints job.
 #         package:
 #           - .
 #           - packages/request_logger
+#           - packages/starter_test_support
 #           - packages/starter_toolkit
 #           - packages/starter_uikit
 #
@@ -92,4 +93,43 @@
 #
 #       - name: Test
 #         working-directory: ${{ matrix.package }}
-#         run: flutter test --no-pub --reporter compact --concurrency 4
+#         # Tags are declared in dart_test.yaml; `live` tests call real services and stay local-only.
+#         run: >-
+#           flutter test --no-pub --reporter compact --concurrency 4
+#           --exclude-tags live
+#           --file-reporter json:build/test_report.json
+#
+#       - name: Slowest tests
+#         if: ${{ !cancelled() }}
+#         run: dart run utils/slowest_tests.dart ${{ matrix.package }}/build/test_report.json
+#
+#   starter-lints:
+#     name: starter_lints (rules + fixtures)
+#     runs-on: ubuntu-latest
+#
+#     steps:
+#       - name: Checkout
+#         uses: actions/checkout@v4
+#
+#       - name: Set up Flutter
+#         uses: subosito/flutter-action@v2
+#         with:
+#           # Keep in sync with .fvmrc
+#           flutter-version: '3.44.5'
+#           cache: true
+#
+#       - name: Install dependencies
+#         run: flutter pub get
+#
+#       - name: Install fixture dependencies
+#         # lint_fixtures is standalone (not a workspace member), so it resolves on its own.
+#         working-directory: packages/starter_lints/lint_fixtures
+#         run: dart pub get
+#
+#       - name: Lint fixtures (fails on a missed or unexpected lint)
+#         working-directory: packages/starter_lints/lint_fixtures
+#         run: dart run custom_lint
+#
+#       - name: Unit tests
+#         working-directory: packages/starter_lints
+#         run: dart test
