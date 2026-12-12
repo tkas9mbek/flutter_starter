@@ -1,5 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:starter/core/teaching/model/teaching_screen.dart';
+import 'package:starter/core/teaching/ui/sheet/widget/teaching_button.dart';
 import 'package:starter/features/settings/ui/language/widget/language_settings_tile.dart';
 import 'package:starter/features/settings/ui/menu/widget/about_settings_section.dart';
 import 'package:starter/features/settings/ui/menu/widget/section_header.dart';
@@ -17,7 +19,10 @@ class SettingsScreen extends StatelessWidget {
     final localizer = Localizer.of(context);
 
     return Scaffold(
-      appBar: TitleAppBar(title: localizer.settings),
+      appBar: TitleAppBar(
+        title: localizer.settings,
+        actions: const [TeachingButton(screen: TeachingScreen.settings)],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [

@@ -4,6 +4,8 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:starter/core/global/global_variables.dart';
+import 'package:starter/core/teaching/model/teaching_screen.dart';
+import 'package:starter/core/teaching/ui/sheet/widget/teaching_button.dart';
 import 'package:starter/features/task/model/task.dart';
 import 'package:starter/features/task/ui/details/bloc/task_delete_bloc.dart';
 import 'package:starter/features/task/ui/details/widget/task_details_content.dart';
@@ -50,7 +52,10 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
           }
         },
         child: Scaffold(
-          appBar: TitleAppBar(title: localizer.taskDetails),
+          appBar: TitleAppBar(
+            title: localizer.taskDetails,
+            actions: const [TeachingButton(screen: TeachingScreen.taskDetails)],
+          ),
           body: Column(
             children: [
               Expanded(child: TaskDetailsContent(task: widget.task)),

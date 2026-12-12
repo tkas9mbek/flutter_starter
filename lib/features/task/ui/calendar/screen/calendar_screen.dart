@@ -2,6 +2,8 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:starter/core/global/global_variables.dart';
+import 'package:starter/core/teaching/model/teaching_screen.dart';
+import 'package:starter/core/teaching/ui/sheet/widget/teaching_button.dart';
 import 'package:starter/features/task/ui/calendar/bloc/calendar_bloc.dart';
 import 'package:starter/features/task/ui/calendar/widget/calendar_horizontal_date_picker.dart';
 import 'package:starter/features/task/ui/calendar/widget/calendar_status_body.dart';
@@ -57,7 +59,10 @@ class _CalendarView extends StatelessWidget {
         }
       },
       child: Scaffold(
-        appBar: TitleAppBar(title: localizer.calendar),
+        appBar: TitleAppBar(
+          title: localizer.calendar,
+          actions: const [TeachingButton(screen: TeachingScreen.calendar)],
+        ),
         body: BlocBuilder<CalendarBloc, CalendarState>(
           builder: (context, state) => Column(
             children: [

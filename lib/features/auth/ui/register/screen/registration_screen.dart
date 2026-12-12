@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:starter/core/global/global_variables.dart';
 import 'package:starter/core/router/app_router.dart';
+import 'package:starter/core/teaching/model/teaching_screen.dart';
+import 'package:starter/core/teaching/ui/sheet/widget/teaching_button.dart';
 import 'package:starter/features/application/environment/ui/switcher/widget/dev_mode_activator.dart';
 import 'package:starter/features/auth/ui/register/bloc/registration_bloc.dart';
 import 'package:starter/features/auth/ui/register/model/registration_form.dart';
@@ -36,6 +38,10 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
           key: formKey,
           child: DevModeActivator(
             child: Scaffold(
+              floatingActionButtonLocation: FloatingActionButtonLocation.endTop,
+              floatingActionButton: const TeachingButton(
+                screen: TeachingScreen.registration,
+              ),
               body: RegistrationBody(
                 onLoginTap: () => context.router.replace(const LoginRoute()),
                 onRegisterPressed: () => onSubmitted(context),

@@ -4,6 +4,8 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:starter/core/global/global_variables.dart';
+import 'package:starter/core/teaching/model/teaching_screen.dart';
+import 'package:starter/core/teaching/ui/sheet/widget/teaching_button.dart';
 import 'package:starter/features/auth/ui/otp/bloc/otp_bloc.dart';
 import 'package:starter/features/auth/ui/otp/widget/otp_body.dart';
 import 'package:starter/l10n/generated/l10n.dart';
@@ -114,7 +116,10 @@ class _OtpViewState extends State<_OtpView> {
       },
       builder: (context, state) => Scaffold(
         backgroundColor: ThemeProvider.of(context).theme.background,
-        appBar: const TitleAppBar(title: ''),
+        appBar: const TitleAppBar(
+          title: '',
+          actions: [TeachingButton(screen: TeachingScreen.otp)],
+        ),
         body: Padding(
           padding: EdgeInsets.only(
             bottom: MediaQuery.paddingOf(context).bottom,

@@ -2,6 +2,8 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:starter/core/teaching/model/teaching_screen.dart';
+import 'package:starter/core/teaching/ui/sheet/widget/teaching_button.dart';
 import 'package:starter/features/application/global/bloc/auth_bloc.dart';
 import 'package:starter/features/application/root/widget/user_provider.dart';
 import 'package:starter/features/profile/ui/overview/widget/profile_header.dart';
@@ -21,7 +23,10 @@ class ProfileScreen extends StatelessWidget {
     final localizer = Localizer.of(context);
 
     return Scaffold(
-      appBar: TitleAppBar(title: localizer.profile),
+      appBar: TitleAppBar(
+        title: localizer.profile,
+        actions: const [TeachingButton(screen: TeachingScreen.profile)],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [

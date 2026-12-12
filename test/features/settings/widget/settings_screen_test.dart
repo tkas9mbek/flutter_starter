@@ -109,5 +109,12 @@ void main() {
 
       expect(find.widgetWithText(AppListTile, 'Patterns'), matcher);
     });
+
+    testWidgets('the Why button in ${environment.name}', (tester) async {
+      await useEnvironment(environment);
+      await pumpSettings(tester);
+
+      expect(find.byTooltip('Why is this built this way?'), matcher);
+    });
   }
 }

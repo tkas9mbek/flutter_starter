@@ -4,6 +4,8 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:starter/core/global/global_variables.dart';
+import 'package:starter/core/teaching/model/teaching_screen.dart';
+import 'package:starter/core/teaching/ui/sheet/widget/teaching_button.dart';
 import 'package:starter/features/task/ui/create/bloc/task_creation_bloc.dart';
 import 'package:starter/features/task/ui/create/model/task_create_form.dart';
 import 'package:starter/features/task/ui/create/widget/task_create_form_fields.dart';
@@ -74,7 +76,12 @@ class _TaskCreateViewState extends State<_TaskCreateView> {
         key: formKey,
         child: UnfocusArea(
           child: Scaffold(
-            appBar: TitleAppBar(title: localizer.createTask),
+            appBar: TitleAppBar(
+              title: localizer.createTask,
+              actions: const [
+                TeachingButton(screen: TeachingScreen.taskCreate),
+              ],
+            ),
             body: Column(
               children: [
                 const Expanded(

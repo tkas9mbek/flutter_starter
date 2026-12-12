@@ -2,6 +2,8 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:starter/core/global/global_variables.dart';
+import 'package:starter/core/teaching/model/teaching_screen.dart';
+import 'package:starter/core/teaching/ui/sheet/widget/teaching_button.dart';
 import 'package:starter/features/task/ui/details/bloc/task_delete_bloc.dart';
 import 'package:starter/features/task/ui/search/bloc/tasks_search_bloc.dart';
 import 'package:starter/features/task/ui/search/widget/recent_queries_list.dart';
@@ -78,7 +80,10 @@ class _TasksSearchViewState extends State<_TasksSearchView> {
       },
       child: UnfocusArea(
         child: Scaffold(
-          appBar: TitleAppBar(title: localizer.search),
+          appBar: TitleAppBar(
+            title: localizer.search,
+            actions: const [TeachingButton(screen: TeachingScreen.taskSearch)],
+          ),
           body: Column(
             children: [
               Padding(

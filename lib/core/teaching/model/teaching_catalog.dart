@@ -1,4 +1,9 @@
 import 'package:starter/core/router/app_router.dart';
+import 'package:starter/core/teaching/model/entries/account_teachings.dart';
+import 'package:starter/core/teaching/model/entries/auth_teachings.dart';
+import 'package:starter/core/teaching/model/entries/platform_teachings.dart';
+import 'package:starter/core/teaching/model/entries/task_teachings.dart';
+import 'package:starter/core/teaching/model/entries/testing_teachings.dart';
 import 'package:starter/core/teaching/model/teaching.dart';
 import 'package:starter/core/teaching/model/teaching_screen.dart';
 import 'package:starter/core/teaching/model/teaching_topic.dart';
@@ -10,6 +15,11 @@ abstract final class TeachingCatalog {
     ..._composition,
     ..._navigation,
     ..._notesFeed,
+    ...taskTeachings,
+    ...authTeachings,
+    ...accountTeachings,
+    ...platformTeachings,
+    ...testingTeachings,
   ];
 
   static List<Teaching> forScreen(TeachingScreen screen) =>
@@ -35,7 +45,7 @@ const _branching = <Teaching>[
     topic: TeachingTopic.branching,
     ruleIds: ['POLY-2'],
     sources: ['lib/features/task/ui/list/widget/task_status_pill.dart'],
-    screens: {},
+    screens: {TeachingScreen.tasksList, TeachingScreen.taskDetails},
     route: CalendarRoute(),
   ),
   Teaching(
@@ -50,7 +60,7 @@ const _branching = <Teaching>[
       'lib/features/task/ui/calendar/widget/calendar_status_body.dart',
       'lib/features/application/root/screen/authenticated_wrapper.dart',
     ],
-    screens: {},
+    screens: {TeachingScreen.calendar},
     route: CalendarRoute(),
   ),
 ];
@@ -68,7 +78,7 @@ const _composition = <Teaching>[
       'lib/features/task/configs/task_module.dart',
       'lib/core/di/mock_or_prod.dart',
     ],
-    screens: {},
+    screens: {TeachingScreen.tasksList},
   ),
   Teaching(
     id: 'executor-decorator',
@@ -82,7 +92,7 @@ const _composition = <Teaching>[
       'lib/features/profile/configs/profile_module.dart',
       'packages/starter_toolkit/lib/data/repository_executor/repository_executor_decorator.dart',
     ],
-    screens: {},
+    screens: {TeachingScreen.profile},
   ),
   Teaching(
     id: 'refreshable-mixin',
@@ -96,7 +106,7 @@ const _composition = <Teaching>[
       'packages/starter_toolkit/lib/utils/bloc/refreshable_bloc.dart',
       'lib/features/task/ui/list/bloc/tasks_list_bloc.dart',
     ],
-    screens: {},
+    screens: {TeachingScreen.tasksList, TeachingScreen.calendar},
     route: TasksListRoute(),
   ),
   Teaching(

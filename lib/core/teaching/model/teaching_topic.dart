@@ -3,7 +3,11 @@ enum TeachingTopic {
   branching('Branching on a type'),
   composition('Composing behavior'),
   data('Loading data'),
-  navigation('Navigation');
+  forms('Forms and submits'),
+  navigation('Navigation'),
+  networking('Networking'),
+  devTools('Debug tools'),
+  testing('Testing and lints');
 
   const TeachingTopic(this.title);
 

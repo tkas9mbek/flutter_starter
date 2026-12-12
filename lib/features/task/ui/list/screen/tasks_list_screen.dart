@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:starter/core/global/global_variables.dart';
 import 'package:starter/core/router/app_router.dart';
+import 'package:starter/core/teaching/model/teaching_screen.dart';
+import 'package:starter/core/teaching/ui/sheet/widget/teaching_button.dart';
 import 'package:starter/features/task/ui/details/bloc/task_delete_bloc.dart';
 import 'package:starter/features/task/ui/list/bloc/tasks_list_bloc.dart';
 import 'package:starter/features/task/ui/list/widget/tasks_list_status_body.dart';
@@ -67,6 +69,7 @@ class _TasksListView extends StatelessWidget {
               icon: SvgIcon(UiSvgIcons.searchGlyph, color: theme.textPrimary),
               onPressed: () => context.router.push(const TasksSearchRoute()),
             ),
+            const TeachingButton(screen: TeachingScreen.tasksList),
           ],
         ),
         floatingActionButton: FloatingActionButton(
