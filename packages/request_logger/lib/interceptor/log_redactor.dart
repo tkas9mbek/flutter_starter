@@ -1,34 +1,105 @@
-const _hiddenPlaceholder = 'Hidden';
+import 'dart:convert';
 
-/// Redacts configured header/field names to a placeholder before a captured
-/// request ever reaches [HttpLogManager], so tokens never sit in memory.
+import 'package:request_logger/interceptor/log_name_matcher.dart';
+import 'package:request_logger/interceptor/log_redaction.dart';
+import 'package:request_logger/interceptor/log_value_masker.dart';
+
+/// Applies a [LogRedaction] to headers, bodies, query fields and URLs before
+/// a captured call reaches [HttpLogManager], so secrets never sit in memory.
 final class LogRedactor {
-  const LogRedactor({required this.hiddenHeaders, required this.hiddenFields});
+  LogRedactor(LogRedaction redaction)
+    : _headers = LogNameMatcher(
+        exact: redaction.hiddenHeaders,
+        suffixes: redaction.hiddenSuffixes,
+      ),
+      _fields = LogNameMatcher(
+        exact: redaction.hiddenFields,
+        suffixes: redaction.hiddenSuffixes,
+      ),
+      _maskers = redaction.valueMaskers;
 
-  final List<String> hiddenHeaders;
-  final List<String> hiddenFields;
+  static const _hidden = LogRedaction.hiddenValue;
+  static final _formEncoded = RegExp(
+    r'^[^=&\s]+=[^&\s]*(?:&[^=&\s]+=[^&\s]*)*$',
+  );
 
+  final LogNameMatcher _headers;
+  final LogNameMatcher _fields;
+  final List<LogValueMasker> _maskers;
+
+  /// Joins multi-value headers with `, `; non-text values such as flags stay.
   Map<String, dynamic> headers(Map<String, dynamic> headers) => {
-    for (final entry in headers.entries)
-      entry.key: hiddenHeaders.contains(entry.key)
-          ? _hiddenPlaceholder
-          : entry.value,
+    for (final MapEntry(:key, :value) in headers.entries)
+      key: _headers.hides(key) ? _hidden : _headerValue(value),
   };
 
   Map<String, dynamic>? fields(Map<String, dynamic>? fields) =>
       fields == null ? null : _redactMap(fields);
 
-  dynamic body(dynamic body) => body is Map ? _redactMap(body) : body;
+  /// Walks maps and lists at any depth; JSON and form-urlencoded text is
+  /// parsed so its fields are hidden too, and keeps its text form.
+  dynamic body(dynamic value) => switch (value) {
+    final Map<dynamic, dynamic> map => _redactMap(map),
+    final List<dynamic> list => list.map(body).toList(),
+    final String text => _redactText(text),
+    _ => value,
+  };
+
+  /// Hides query values by field name and masks the path.
+  Uri uri(Uri uri) {
+    final path = _mask(uri.path);
+
+    if (!uri.hasQuery) {
+      return uri.replace(path: path);
+    }
+
+    return uri.replace(
+      path: path,
+      queryParameters: {
+        for (final MapEntry(:key, :value) in uri.queryParametersAll.entries)
+          key: value.map((item) => _fields.hides(key) ? _hidden : _mask(item)),
+      },
+    );
+  }
 
   Map<String, dynamic> _redactMap(Map<dynamic, dynamic> map) => {
-    for (final entry in map.entries)
-      entry.key.toString(): hiddenFields.contains(entry.key)
-          ? _hiddenPlaceholder
-          : switch (entry.value) {
-              final Map value => _redactMap(value),
-              final List value =>
-                value.map((e) => e is Map ? _redactMap(e) : e).toList(),
-              final value => value,
-            },
+    for (final MapEntry(:key, :value) in map.entries)
+      '$key': _fields.hides('$key') ? _hidden : body(value),
   };
+
+  String _redactText(String text) {
+    final trimmed = text.trimLeft();
+
+    if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+      try {
+        return jsonEncode(body(jsonDecode(text)));
+      } on FormatException {
+        return _mask(text);
+      }
+    }
+
+    return _formEncoded.hasMatch(text) ? _redactForm(text) : _mask(text);
+  }
+
+  /// Rewrites only hidden pairs, so the rest keeps its original encoding.
+  String _redactForm(String text) => text
+      .split('&')
+      .map((pair) {
+        final rawKey = pair.substring(0, pair.indexOf('='));
+        // Uri.splitQueryString throws on a bad `%` escape; this path doesn't.
+        final key =
+            Uri(query: rawKey).queryParametersAll.keys.firstOrNull ?? rawKey;
+
+        return _fields.hides(key) ? '$rawKey=$_hidden' : _mask(pair);
+      })
+      .join('&');
+
+  dynamic _headerValue(dynamic value) => switch (value) {
+    final Iterable<dynamic> values => _mask(values.join(', ')),
+    final String text => _mask(text),
+    _ => value,
+  };
+
+  String _mask(String text) =>
+      _maskers.fold(text, (masked, masker) => masker.mask(masked));
 }

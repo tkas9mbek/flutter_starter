@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
@@ -63,6 +64,69 @@ void main() {
       expect((responseData['user'] as Map)['name'], 'John');
     },
   );
+
+  group('standard redaction', () {
+    test('hides a secret query value in every stored url', () async {
+      final dio = buildDio(
+        (_) async => FakeAdapter.json({'message': 'gone'}, status: 410),
+      );
+
+      await expectLater(
+        dio.get<dynamic>(
+          '/tasks',
+          queryParameters: {'access_token': 'query-secret', 'page': 2},
+        ),
+        throwsA(isA<DioException>()),
+      );
+
+      final log = manager.logValues().single;
+      final urls = [log.request?.url, log.error?.url, log.error?.response?.url];
+      for (final url in urls) {
+        expect(url?.queryParameters, {'access_token': 'Hidden', 'page': '2'});
+      }
+      expect(log.request?.params, {'access_token': 'Hidden', 'page': 2});
+    });
+
+    test('hides the query in the response url', () async {
+      final dio = buildDio((_) async => FakeAdapter.json({'ok': true}));
+
+      await dio.get<dynamic>('/a', queryParameters: {'apiKey': 'k-secret'});
+
+      final response = manager.logValues().single.response;
+      expect(response?.url.queryParameters, {'apiKey': 'Hidden'});
+    });
+
+    test('a 4xx echoing the password stores no secret anywhere', () async {
+      const secret = 'p4ss-w0rd';
+      final dio = buildDio(
+        (_) async => ResponseBody.fromString(
+          jsonEncode({
+            'message': 'Invalid credentials',
+            'echo': {'password': secret},
+          }),
+          401,
+          headers: {
+            Headers.contentTypeHeader: [Headers.jsonContentType],
+            'set-cookie': ['session=$secret'],
+          },
+        ),
+      );
+
+      await expectLater(
+        dio.post<dynamic>(
+          '/login',
+          data: {'login': 'john', 'password': secret},
+          queryParameters: {'otp': secret},
+          options: Options(headers: {'Cookie': 'session=$secret'}),
+        ),
+        throwsA(isA<DioException>()),
+      );
+
+      final log = manager.logValues().single;
+      expect(log.error?.statusCode, 401);
+      expect(_dump(log), isNot(contains(secret)));
+    });
+  });
 
   test('captures an HTTP error with its status code', () async {
     final dio = buildDio(
@@ -146,7 +210,7 @@ void main() {
       final dio = buildDio(
         (options) async => throw DioException(
           requestOptions: options,
-          error: {'code': 'E42', 'accessToken': 'leaked'},
+          error: {'reason': 'E42', 'accessToken': 'leaked'},
         ),
       );
 
@@ -154,7 +218,7 @@ void main() {
 
       final error = manager.logValues().single.error;
       expect(error?.errorType, 'unknown');
-      expect(error?.errorData, {'code': 'E42', 'accessToken': 'Hidden'});
+      expect(error?.errorData, {'reason': 'E42', 'accessToken': 'Hidden'});
     });
 
     test(
@@ -227,3 +291,27 @@ void main() {
 }
 
 class _OpaqueError {}
+
+/// Every stored part of a call as one string, so a test can assert a secret appears nowhere.
+String _dump(HttpBean log) {
+  final request = log.request;
+  final response = log.response;
+  final error = log.error;
+
+  return [
+    request?.url,
+    request?.headers,
+    request?.params,
+    request?.body,
+    response?.url,
+    response?.headers,
+    response?.data,
+    error?.url,
+    error?.headers,
+    error?.errorMessage,
+    error?.errorData,
+    error?.response?.url,
+    error?.response?.headers,
+    error?.response?.data,
+  ].join('\n');
+}

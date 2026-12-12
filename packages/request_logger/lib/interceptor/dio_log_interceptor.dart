@@ -5,17 +5,23 @@ import 'package:request_logger/data/http_error_bean.dart';
 import 'package:request_logger/data/http_log_manager.dart';
 import 'package:request_logger/data/http_request_bean.dart';
 import 'package:request_logger/data/http_response_bean.dart';
+import 'package:request_logger/interceptor/log_redaction.dart';
 import 'package:request_logger/interceptor/log_redactor.dart';
 
 /// Dio interceptor that mirrors every request/response/error into
 /// [HttpLogManager] for [RequestLogListScreen] to display.
 final class DioLogInterceptor implements Interceptor {
+  /// [redaction] defaults to [LogRedaction.standard]; [hiddenHeaders] and
+  /// [hiddenFields] are exact names hidden on top of it.
   DioLogInterceptor({
     List<String> hiddenHeaders = const [],
     List<String> hiddenFields = const [],
+    LogRedaction? redaction,
   }) : _redactor = LogRedactor(
-         hiddenHeaders: hiddenHeaders,
-         hiddenFields: hiddenFields,
+         (redaction ?? LogRedaction.standard()).withHidden(
+           headers: hiddenHeaders,
+           fields: hiddenFields,
+         ),
        );
 
   final LogRedactor _redactor;
@@ -26,7 +32,7 @@ final class DioLogInterceptor implements Interceptor {
     _logManager.onRequest(
       HttpRequestBean(
         id: options.hashCode,
-        url: options.uri,
+        url: _redactor.uri(options.uri),
         method: options.method,
         contentType: options.contentType,
         headers: _redactor.headers({
@@ -71,7 +77,7 @@ final class DioLogInterceptor implements Interceptor {
         errorData: _redactor.body(errorData),
         statusCode: err.response?.statusCode,
         statusMessage: err.response?.statusMessage,
-        url: err.requestOptions.uri,
+        url: _redactor.uri(err.requestOptions.uri),
         errorTime: DateTime.now(),
         response: switch (err.response) {
           final response? => _responseBean(response),
@@ -86,7 +92,7 @@ final class DioLogInterceptor implements Interceptor {
     id: response.requestOptions.hashCode,
     responseTime: DateTime.now(),
     statusCode: response.statusCode,
-    url: response.requestOptions.uri,
+    url: _redactor.uri(response.requestOptions.uri),
     method: response.requestOptions.method,
     statusMessage: response.statusMessage,
     data: _redactor.body(response.data),
