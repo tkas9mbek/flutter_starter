@@ -15,6 +15,9 @@ All notable changes to this project will be documented in this file.
 - `utils/coverage.sh` counts files no test imports (probe test) and reads `utils/coverage_exclude.txt`; `utils/slowest_tests.dart` reports slow tests and slow-to-load files; `utils/lint_report.dart` groups analyzer and `custom_lint` output
 - ARB key and placeholder parity test for the app, `starter_toolkit` and `starter_uikit`
 - Notebook tab (fifth bottom tab) in `lib/features/note/ui/feed/`: one feed of all five note kinds with search, kind filter chips, pagination, pull-to-refresh and per-kind row presentation
+- Notebook editor (`lib/features/note/ui/editor/`): one `AppForm` that swaps its fields, validation and payload per kind for task, event, checklist and link; Memory creation waits for attachments
+- Notebook details (`lib/features/note/ui/details/`): per-kind sections and an actions strategy (complete or reopen, toggle checklist items, refresh link preview, delete); feed rows open it
+- "Why is this built this way?" button on ten screens with 22 more catalog entries covering the 3.3.0 additions, and a Patterns row in the dev menu
 - Double-submit test for every `droppable()` handler (login, OTP, registration, task create/delete, task search)
 - `Dio.useProxy()` routes traffic through `HTTP_PROXY` in debug builds; `dart_test.yaml` declares the `golden` and `live` tags; the CI example reports the slowest tests and runs the lint fixtures
 

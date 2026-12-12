@@ -1,11 +1,11 @@
 import 'package:starter/core/router/app_router.dart';
 import 'package:starter/core/teaching/model/entries/account_teachings.dart';
 import 'package:starter/core/teaching/model/entries/auth_teachings.dart';
+import 'package:starter/core/teaching/model/entries/note_details_teachings.dart';
 import 'package:starter/core/teaching/model/entries/note_editor_teachings.dart';
 import 'package:starter/core/teaching/model/entries/platform_teachings.dart';
 import 'package:starter/core/teaching/model/entries/task_teachings.dart';
 import 'package:starter/core/teaching/model/entries/testing_teachings.dart';
-import 'package:starter/core/teaching/model/note_details_teachings.dart';
 import 'package:starter/core/teaching/model/teaching.dart';
 import 'package:starter/core/teaching/model/teaching_screen.dart';
 import 'package:starter/core/teaching/model/teaching_topic.dart';

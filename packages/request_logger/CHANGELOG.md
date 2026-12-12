@@ -6,6 +6,7 @@ All notable changes to request_logger will be documented in this file.
 
 ### Added
 - Search by URL, method or status text, an all / success / failed / pending filter and a "Copy cURL" action (single-quote safe; redacted values stay redacted); the button and list rows use `AppTapArea`
+- `RequestLogger.overlay` shows a draggable pill (clamped to the safe area, failed-call badge) that opens and closes the log; the dev menu has a "Floating log pill" switch
 
 ### Changed
 - **Breaking**: `HttpLogManager`, the `Http*Bean` classes and `RequestStatus` are replaced by an immutable `RequestLogEntry`, `RequestLogStatus` and a `RequestLogStore` (`InMemoryRequestLogStore`, 100 entries) with a `RequestLogGate`; `RequestLogger` is an instance, `RequestLogger.dioInterceptor()` and `RequestLoggerButton` are unchanged
