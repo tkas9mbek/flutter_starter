@@ -26,6 +26,7 @@ class DioApiClient implements ApiClient {
     dynamic body,
     Map<String, dynamic>? queryParameters,
     Map<String, dynamic>? headers,
+    void Function(int sent, int total)? onSendProgress,
   }) async {
     final response = await _request(
       method: method,
@@ -34,6 +35,7 @@ class DioApiClient implements ApiClient {
       queryParameters: queryParameters,
       headers: headers,
       responseType: ResponseType.json,
+      onSendProgress: onSendProgress,
     );
 
     final json = response.data as Map<String, dynamic>;
@@ -151,6 +153,7 @@ class DioApiClient implements ApiClient {
     dynamic body,
     Map<String, dynamic>? queryParameters,
     Map<String, dynamic>? headers,
+    ProgressCallback? onSendProgress,
   }) {
     final url = _buildUrl(path);
     final options = Options(headers: headers, responseType: responseType);
@@ -169,6 +172,7 @@ class DioApiClient implements ApiClient {
           data: body,
           queryParameters: queryParameters,
           options: options,
+          onSendProgress: onSendProgress,
         );
 
       case HttpMethod.put:
@@ -177,6 +181,7 @@ class DioApiClient implements ApiClient {
           data: body,
           queryParameters: queryParameters,
           options: options,
+          onSendProgress: onSendProgress,
         );
 
       case HttpMethod.patch:
@@ -185,6 +190,7 @@ class DioApiClient implements ApiClient {
           data: body,
           queryParameters: queryParameters,
           options: options,
+          onSendProgress: onSendProgress,
         );
 
       case HttpMethod.delete:

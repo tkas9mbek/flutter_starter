@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -159,6 +160,46 @@ void main() {
         'which requestStream casts straight to Stream<List<int>> and throws',
   );
 
+  group('requestJson onSendProgress', () {
+    late _DrainingAdapter drainingAdapter;
+
+    setUp(() {
+      drainingAdapter = _DrainingAdapter();
+      client = DioApiClient(
+        dio: Dio()..httpClientAdapter = drainingAdapter,
+        baseUrl: _baseUrl,
+      );
+    });
+
+    test('reports the body as it is sent, ending at the full size', () async {
+      final progress = <(int, int)>[];
+
+      await client.requestJson(
+        method: HttpMethod.post,
+        path: '/uploads',
+        body: {'title': 'Saved'},
+        fromJson: TitleItem.fromJson,
+        onSendProgress: (sent, total) => progress.add((sent, total)),
+      );
+
+      expect(progress, isNotEmpty);
+      final (sent, total) = progress.last;
+      expect(total, greaterThan(0));
+      expect(sent, total);
+    });
+
+    test('without a callback the request carries none', () async {
+      await client.requestJson(
+        method: HttpMethod.post,
+        path: '/uploads',
+        body: {'title': 'Saved'},
+        fromJson: TitleItem.fromJson,
+      );
+
+      expect(drainingAdapter.requests.single.onSendProgress, isNull);
+    });
+  });
+
   group('errors reach the repository executor as AppException', () {
     final executor = const RawRepositoryExecutor().withErrorHandling();
 
@@ -197,4 +238,25 @@ void main() {
       );
     });
   });
+}
+
+// Reads the request body the way a socket would; Dio reports send progress
+// only while its body stream is consumed.
+class _DrainingAdapter implements HttpClientAdapter {
+  final requests = <RequestOptions>[];
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    requests.add(options);
+    await requestStream?.drain<void>();
+
+    return jsonBody({'id': '1', 'title': 'Saved'});
+  }
+
+  @override
+  void close({bool force = false}) {}
 }
