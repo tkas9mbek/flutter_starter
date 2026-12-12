@@ -1,0 +1,30 @@
+# Files utils/coverage.sh leaves out of the coverage report.
+# One glob per line, matched against the lcov path: `**` crosses folders, `*` stays inside one.
+# Every group says why. Never exclude a file because it is hard to test: its gap must stay visible.
+
+# Generated code: rebuilt by build_runner, intl_utils, spider or the exception-mapper generator
+**/*.g.dart
+**/*.freezed.dart
+**/*.gr.dart
+**/*.config.dart
+**/l10n/generated/**
+**/mappers/exception_ui_mapper.dart
+**/mappers/exception_ui_mapper_decorator.dart
+
+# Mock backend twins and their scenarios: test doubles shipped in lib/, covered through feature-flow tests
+**/data/mock/**
+**/*_scenarios.dart
+
+# DI composition roots: they only register and wire, a wrong one fails the DI graph test and app start
+**/configs/*_module.dart
+**/di/**
+
+# App start: needs a device (Firebase, platform channels)
+**/main.dart
+
+# uikit widget gallery: demo screens, no behaviour of their own
+packages/starter_uikit/lib/example/**
+
+# spider-generated asset tables: path constants, no behaviour
+lib/resources/**
+packages/starter_uikit/lib/resources/**

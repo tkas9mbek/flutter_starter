@@ -68,3 +68,6 @@ coverage/
 
 # DevTools
 devtools_options.yaml
+
+# Coverage probe written by utils/coverage.sh during a run
+.coverage_probe/
