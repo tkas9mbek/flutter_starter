@@ -34,6 +34,19 @@ final class RequestLogEntry {
     (null, null) => RequestLogStatus.sending,
   };
 
+  /// Case-insensitive search over the method, the full URL and the status code; a blank query matches all.
+  bool matches(String query) {
+    final needle = query.trim().toLowerCase();
+
+    if (needle.isEmpty) {
+      return true;
+    }
+
+    final haystack = '${request.method} ${request.uri} ${statusCode ?? ''}';
+
+    return haystack.toLowerCase().contains(needle);
+  }
+
   /// The finished copy of this entry; the store swaps it in by [id].
   RequestLogEntry complete({
     required Duration duration,

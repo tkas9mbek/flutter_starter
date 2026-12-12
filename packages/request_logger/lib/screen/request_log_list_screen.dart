@@ -3,63 +3,98 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:request_logger/controller/request_logger.dart';
 import 'package:request_logger/data/request_log_entry.dart';
+import 'package:request_logger/data/request_log_filter.dart';
 import 'package:request_logger/screen/request_log_details_screen.dart';
 import 'package:request_logger/store/request_log_store.dart';
-import 'package:request_logger/widget/request_log_list_item.dart';
+import 'package:request_logger/widget/request_log_entry_list.dart';
+import 'package:request_logger/widget/request_log_filter_bar.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
 import 'package:starter_uikit/widgets/app_bar/title_app_bar.dart';
-import 'package:starter_uikit/widgets/misc/thin_horizontal_divider.dart';
-import 'package:starter_uikit/widgets/status/empty_information_body.dart';
 
-/// Lists every captured HTTP request, newest first, rebuilding on each store change.
-class RequestLogListScreen extends StatelessWidget {
-  /// [store] defaults to the one behind [RequestLogger.dioInterceptor].
-  const RequestLogListScreen({this.store, super.key});
+/// Every captured HTTP request, newest first, with a search and a status filter; rows update live.
+class RequestLogListScreen extends StatefulWidget {
+  /// [logger] defaults to the one behind [RequestLogger.dioInterceptor]; [store] overrides its store.
+  const RequestLogListScreen({this.logger, this.store, super.key});
 
+  final RequestLogger? logger;
   final RequestLogStore? store;
+
+  @override
+  State<RequestLogListScreen> createState() => _RequestLogListScreenState();
+}
+
+class _RequestLogListScreenState extends State<RequestLogListScreen> {
+  final _search = TextEditingController();
+  var _filter = RequestLogFilter.all;
+
+  RequestLogger get _logger => widget.logger ?? RequestLogger.instance;
+
+  RequestLogStore get _store => widget.store ?? _logger.store;
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  void _onFilterChanged(RequestLogFilter filter) =>
+      setState(() => _filter = filter);
+
+  List<RequestLogEntry> _visible(List<RequestLogEntry> entries) => entries
+      .where((entry) => _filter.accepts(entry) && entry.matches(_search.text))
+      .toList();
+
+  void _openDetails(RequestLogEntry entry) => unawaited(
+    Navigator.of(context, rootNavigator: true).push(
+      MaterialPageRoute<void>(
+        builder: (_) => RequestLogDetailsScreen(entry: entry, logger: _logger),
+      ),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
     final theme = ThemeProvider.of(context).theme;
-    final store = this.store ?? RequestLogger.instance.store;
+    final strings = _logger.strings;
+    final store = _store;
 
     return Scaffold(
       backgroundColor: theme.background,
       appBar: TitleAppBar(
-        title: 'Requests',
+        title: strings.title,
         actions: [
           IconButton(
+            tooltip: strings.clear,
             icon: Icon(Icons.delete_outline, color: theme.textPrimary),
             onPressed: store.clear,
           ),
         ],
       ),
-      body: ValueListenableBuilder<List<RequestLogEntry>>(
-        valueListenable: store.entries,
-        builder: (context, entries, _) {
-          if (entries.isEmpty) {
-            return const EmptyInformationBody(text: 'No requests logged yet');
-          }
+      body: Column(
+        children: [
+          RequestLogFilterBar(
+            search: _search,
+            filter: _filter,
+            strings: strings,
+            onFilterChanged: _onFilterChanged,
+          ),
+          Expanded(
+            child: ListenableBuilder(
+              listenable: Listenable.merge([store.entries, _search]),
+              builder: (context, _) {
+                final entries = store.entries.value;
 
-          return ListView.separated(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            itemCount: entries.length,
-            separatorBuilder: (context, index) => const ThinHorizontalDivider(),
-            itemBuilder: (context, index) => RequestLogListItem(
-              entry: entries[index],
-              onTap: () => _openDetails(context, entries[index]),
+                return RequestLogEntryList(
+                  entries: _visible(entries),
+                  isLogEmpty: entries.isEmpty,
+                  strings: strings,
+                  onOpened: _openDetails,
+                );
+              },
             ),
-          );
-        },
+          ),
+        ],
       ),
     );
   }
-
-  void _openDetails(BuildContext context, RequestLogEntry entry) => unawaited(
-    Navigator.of(context, rootNavigator: true).push(
-      MaterialPageRoute<void>(
-        builder: (_) => RequestLogDetailsScreen(entry: entry),
-      ),
-    ),
-  );
 }
