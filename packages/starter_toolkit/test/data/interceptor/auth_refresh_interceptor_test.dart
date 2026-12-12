@@ -224,4 +224,63 @@ void main() {
     expect(maxActiveRefreshes, 1);
     expect(session.logoutCalls, 0);
   });
+
+  test('concurrent 401s share one refresh and both replay fresh', () async {
+    final session = _Session(_acceptFreshToken);
+    final dio = session.buildDio();
+
+    final responses = await Future.wait([
+      dio.get<Map<String, dynamic>>(_url),
+      dio.get<Map<String, dynamic>>(_url),
+    ]);
+
+    expect(responses.map((r) => r.data), [
+      {'name': 'Ann'},
+      {'name': 'Ann'},
+    ]);
+    expect(session.refreshCalls, 1);
+    expect(session.sentTokens, ['stale', 'stale', 'fresh', 'fresh']);
+  });
+
+  test('a request sent after a refresh refreshes again on a 401', () async {
+    var serverToken = 'fresh';
+    final session = _Session(
+      (options) async => options.headers['Authorization'] == serverToken
+          ? jsonBody({'name': 'Ann'})
+          : jsonBody({'message': 'Expired'}, statusCode: 401),
+    );
+    final dio = session.buildDio(
+      tryRefreshToken: () async => session
+        ..refreshCalls += 1
+        ..token = serverToken,
+    );
+
+    await dio.get<Object?>(_url);
+    serverToken = 'rotated';
+    final response = await dio.get<Map<String, dynamic>>(_url);
+
+    expect(response.data, {'name': 'Ann'});
+    expect(session.refreshCalls, 2);
+    expect(session.logoutCalls, 0);
+  });
+
+  test('concurrent 401s are not replayed when the refresh fails', () async {
+    final session = _Session(_acceptFreshToken);
+    final dio = session.buildDio(
+      tryRefreshToken: () async => throw Exception('refresh token expired'),
+    );
+
+    final results = await Future.wait([
+      dio
+          .get<Object?>(_url)
+          .then<Object?>((_) => null, onError: (Object e) => e),
+      dio
+          .get<Object?>(_url)
+          .then<Object?>((_) => null, onError: (Object e) => e),
+    ]);
+
+    expect(results, everyElement(isA<DioException>()));
+    expect(session.adapter.requests, hasLength(2));
+    expect(session.logoutCalls, 2);
+  });
 }
