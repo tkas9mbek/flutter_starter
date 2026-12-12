@@ -6,6 +6,7 @@ import 'package:starter/core/teaching/model/teaching_screen.dart';
 import 'package:starter/core/teaching/ui/sheet/widget/teaching_button.dart';
 import 'package:starter/features/note/model/note_kind.dart';
 import 'package:starter/features/note/ui/feed/bloc/notes_feed_bloc.dart';
+import 'package:starter/features/note/ui/feed/widget/note_create_button.dart';
 import 'package:starter/features/note/ui/feed/widget/note_kind_filter_chips.dart';
 import 'package:starter/features/note/ui/feed/widget/notes_feed_search_field.dart';
 import 'package:starter/features/note/ui/feed/widget/notes_feed_status_body.dart';
@@ -41,6 +42,7 @@ class _NotesFeedView extends StatelessWidget {
           title: Localizer.of(context).notebook,
           actions: const [TeachingButton(screen: TeachingScreen.notesFeed)],
         ),
+        floatingActionButton: const NoteCreateButton(),
         body: Column(
           children: [
             const Padding(

@@ -24,6 +24,15 @@ abstract final class NoteRules {
   ];
 
   static const link = <NoteRule<LinkNoteCreateRequest>>[_urlValid];
+
+  // Also gates the link preview, so the editor never asks for an invalid URL.
+  static bool isWebUrl(String url) {
+    final uri = Uri.tryParse(url.trim());
+
+    return uri != null &&
+        (uri.isScheme('http') || uri.isScheme('https')) &&
+        uri.host.isNotEmpty;
+  }
 }
 
 NoteIssue? _endsAfterStart(EventNoteCreateRequest request) =>
@@ -49,12 +58,8 @@ NoteIssue? _itemsWithinLimit(ChecklistNoteCreateRequest request) =>
     ? NoteIssue.tooManyItems
     : null;
 
-NoteIssue? _urlValid(LinkNoteCreateRequest request) {
-  final uri = Uri.tryParse(request.url.trim());
-  final isWeb = uri != null && (uri.isScheme('http') || uri.isScheme('https'));
-
-  return isWeb && uri.host.isNotEmpty ? null : NoteIssue.urlInvalid;
-}
+NoteIssue? _urlValid(LinkNoteCreateRequest request) =>
+    NoteRules.isWebUrl(request.url) ? null : NoteIssue.urlInvalid;
 
 Iterable<String> _filledItems(ChecklistNoteCreateRequest request) =>
     request.items.where((item) => item.trim().isNotEmpty);

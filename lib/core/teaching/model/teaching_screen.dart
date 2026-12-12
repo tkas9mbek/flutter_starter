@@ -3,6 +3,7 @@ enum TeachingScreen {
   patterns,
   notesFeed,
   noteDetails,
+  noteEditor,
   tasksList,
   calendar,
   taskSearch,

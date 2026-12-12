@@ -106,6 +106,53 @@ class NoteDetailsRouteArgs {
 }
 
 /// generated route for
+/// [NoteEditorScreen]
+class NoteEditorRoute extends PageRouteInfo<NoteEditorRouteArgs> {
+  NoteEditorRoute({
+    required NoteKind kind,
+    Key? key,
+    List<PageRouteInfo>? children,
+  }) : super(
+         NoteEditorRoute.name,
+         args: NoteEditorRouteArgs(kind: kind, key: key),
+         initialChildren: children,
+       );
+
+  static const String name = 'NoteEditorRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<NoteEditorRouteArgs>();
+      return NoteEditorScreen(kind: args.kind, key: args.key);
+    },
+  );
+}
+
+class NoteEditorRouteArgs {
+  const NoteEditorRouteArgs({required this.kind, this.key});
+
+  final NoteKind kind;
+
+  final Key? key;
+
+  @override
+  String toString() {
+    return 'NoteEditorRouteArgs{kind: $kind, key: $key}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! NoteEditorRouteArgs) return false;
+    return kind == other.kind && key == other.key;
+  }
+
+  @override
+  int get hashCode => kind.hashCode ^ key.hashCode;
+}
+
+/// generated route for
 /// [NotesFeedScreen]
 class NotesFeedRoute extends PageRouteInfo<void> {
   const NotesFeedRoute({List<PageRouteInfo>? children})

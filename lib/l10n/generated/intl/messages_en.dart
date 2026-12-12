@@ -27,13 +27,19 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m2(date) => "Due ${date}";
 
-  static String m3(seconds) => "Resend code in ${seconds} sec";
+  static String m3(max) =>
+      "${Intl.plural(max, one: 'No more than ${max} file', other: 'No more than ${max} files')}";
 
-  static String m4(destination) => "We sent the code to: ${destination}";
+  static String m4(max) =>
+      "${Intl.plural(max, one: 'No more than ${max} item', other: 'No more than ${max} items')}";
 
-  static String m5(title) => "${title} deleted";
+  static String m5(seconds) => "Resend code in ${seconds} sec";
 
-  static String m6(count) =>
+  static String m6(destination) => "We sent the code to: ${destination}";
+
+  static String m7(title) => "${title} deleted";
+
+  static String m8(count) =>
       "${Intl.plural(count, one: '${count} year old', other: '${count} years old')}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
@@ -96,6 +102,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "loggingOut": MessageLookupByLibrary.simpleMessage("Logging out..."),
     "login": MessageLookupByLibrary.simpleMessage("Login"),
     "name": MessageLookupByLibrary.simpleMessage("Name"),
+    "newNote": MessageLookupByLibrary.simpleMessage("New note"),
+    "newNoteChecklist": MessageLookupByLibrary.simpleMessage("New checklist"),
+    "newNoteEvent": MessageLookupByLibrary.simpleMessage("New event"),
+    "newNoteLink": MessageLookupByLibrary.simpleMessage("New link"),
+    "newNoteMemory": MessageLookupByLibrary.simpleMessage("New memory"),
+    "newNoteTask": MessageLookupByLibrary.simpleMessage("New task"),
     "noNotesYet": MessageLookupByLibrary.simpleMessage("No notes yet"),
     "noResultsFound": MessageLookupByLibrary.simpleMessage("No results found"),
     "noTasksForDate": MessageLookupByLibrary.simpleMessage(
@@ -112,6 +124,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "Mark as not done",
     ),
     "noteAttachmentCount": m0,
+    "noteChecklistItems": MessageLookupByLibrary.simpleMessage("Items"),
+    "noteChecklistItemsHint": MessageLookupByLibrary.simpleMessage(
+      "One item per line",
+    ),
     "noteChecklistProgress": m1,
     "noteDeleted": MessageLookupByLibrary.simpleMessage("Note deleted"),
     "noteDetails": MessageLookupByLibrary.simpleMessage("Note"),
@@ -119,26 +135,55 @@ class MessageLookup extends MessageLookupByLibrary {
     "noteDue": m2,
     "noteDueDate": MessageLookupByLibrary.simpleMessage("Due date"),
     "noteFilterAll": MessageLookupByLibrary.simpleMessage("All"),
-    "noteHappenedOn": MessageLookupByLibrary.simpleMessage("Happened on"),
+    "noteHappenedOn": MessageLookupByLibrary.simpleMessage("When it happened"),
+    "noteIssueAttachmentTooLarge": MessageLookupByLibrary.simpleMessage(
+      "A file is too large",
+    ),
+    "noteIssueChecklistEmpty": MessageLookupByLibrary.simpleMessage(
+      "Add at least one item",
+    ),
+    "noteIssueEndNotAfterStart": MessageLookupByLibrary.simpleMessage(
+      "The end must be after the start",
+    ),
+    "noteIssueMemoryEmpty": MessageLookupByLibrary.simpleMessage(
+      "Write something or add a file",
+    ),
+    "noteIssueTooManyAttachments": m3,
+    "noteIssueTooManyItems": m4,
+    "noteIssueUrlInvalid": MessageLookupByLibrary.simpleMessage(
+      "Enter a web address that starts with http:// or https://",
+    ),
     "noteKindChecklist": MessageLookupByLibrary.simpleMessage("Checklist"),
     "noteKindEvent": MessageLookupByLibrary.simpleMessage("Event"),
     "noteKindLink": MessageLookupByLibrary.simpleMessage("Link"),
     "noteKindMemory": MessageLookupByLibrary.simpleMessage("Memory"),
     "noteKindTask": MessageLookupByLibrary.simpleMessage("Task"),
+    "noteLinkPreviewLoading": MessageLookupByLibrary.simpleMessage(
+      "Loading the preview",
+    ),
     "noteLocation": MessageLookupByLibrary.simpleMessage("Location"),
     "noteNoAttachments": MessageLookupByLibrary.simpleMessage("No attachments"),
     "noteNoPreview": MessageLookupByLibrary.simpleMessage("No preview yet"),
     "noteOpen": MessageLookupByLibrary.simpleMessage("Open"),
     "noteOverdue": MessageLookupByLibrary.simpleMessage("Overdue"),
+    "noteSaved": MessageLookupByLibrary.simpleMessage("Note saved"),
+    "noteText": MessageLookupByLibrary.simpleMessage("Notes"),
+    "noteTextHint": MessageLookupByLibrary.simpleMessage(
+      "Anything else worth keeping",
+    ),
     "noteTime": MessageLookupByLibrary.simpleMessage("Time"),
+    "noteTitle": MessageLookupByLibrary.simpleMessage("Title"),
+    "noteTitleHint": MessageLookupByLibrary.simpleMessage("What is it about?"),
+    "noteUrl": MessageLookupByLibrary.simpleMessage("Web address"),
+    "noteUrlHint": MessageLookupByLibrary.simpleMessage("https://example.com"),
     "noteVideo": MessageLookupByLibrary.simpleMessage("Video"),
     "notebook": MessageLookupByLibrary.simpleMessage("Notebook"),
     "otpInvalid": MessageLookupByLibrary.simpleMessage(
       "Code is invalid or expired. Try again.",
     ),
     "otpResend": MessageLookupByLibrary.simpleMessage("Resend code"),
-    "otpResendIn": m3,
-    "otpSubtitle": m4,
+    "otpResendIn": m5,
+    "otpSubtitle": m6,
     "otpTitle": MessageLookupByLibrary.simpleMessage("Enter verification code"),
     "password": MessageLookupByLibrary.simpleMessage("Password"),
     "phoneNumber": MessageLookupByLibrary.simpleMessage("Phone Number"),
@@ -171,7 +216,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "taskCreatedSuccessfully": MessageLookupByLibrary.simpleMessage(
       "Task created successfully",
     ),
-    "taskDeleted": m5,
+    "taskDeleted": m7,
     "taskDeletedSuccessfully": MessageLookupByLibrary.simpleMessage(
       "Task deleted successfully",
     ),
@@ -201,6 +246,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "today": MessageLookupByLibrary.simpleMessage("Today"),
     "tomorrow": MessageLookupByLibrary.simpleMessage("Tomorrow"),
     "version": MessageLookupByLibrary.simpleMessage("Version"),
-    "yearsOld": m6,
+    "yearsOld": m8,
   };
 }

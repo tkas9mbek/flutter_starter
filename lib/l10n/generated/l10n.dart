@@ -793,6 +793,220 @@ class Localizer {
     );
   }
 
+  /// `New note`
+  String get newNote {
+    return Intl.message('New note', name: 'newNote', desc: '', args: []);
+  }
+
+  /// `New task`
+  String get newNoteTask {
+    return Intl.message('New task', name: 'newNoteTask', desc: '', args: []);
+  }
+
+  /// `New event`
+  String get newNoteEvent {
+    return Intl.message('New event', name: 'newNoteEvent', desc: '', args: []);
+  }
+
+  /// `New memory`
+  String get newNoteMemory {
+    return Intl.message(
+      'New memory',
+      name: 'newNoteMemory',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `New checklist`
+  String get newNoteChecklist {
+    return Intl.message(
+      'New checklist',
+      name: 'newNoteChecklist',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `New link`
+  String get newNoteLink {
+    return Intl.message('New link', name: 'newNoteLink', desc: '', args: []);
+  }
+
+  /// `Title`
+  String get noteTitle {
+    return Intl.message('Title', name: 'noteTitle', desc: '', args: []);
+  }
+
+  /// `What is it about?`
+  String get noteTitleHint {
+    return Intl.message(
+      'What is it about?',
+      name: 'noteTitleHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Notes`
+  String get noteText {
+    return Intl.message('Notes', name: 'noteText', desc: '', args: []);
+  }
+
+  /// `Anything else worth keeping`
+  String get noteTextHint {
+    return Intl.message(
+      'Anything else worth keeping',
+      name: 'noteTextHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Due date`
+  String get noteDueDate {
+    return Intl.message('Due date', name: 'noteDueDate', desc: '', args: []);
+  }
+
+  /// `Location`
+  String get noteLocation {
+    return Intl.message('Location', name: 'noteLocation', desc: '', args: []);
+  }
+
+  /// `When it happened`
+  String get noteHappenedOn {
+    return Intl.message(
+      'When it happened',
+      name: 'noteHappenedOn',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Items`
+  String get noteChecklistItems {
+    return Intl.message(
+      'Items',
+      name: 'noteChecklistItems',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `One item per line`
+  String get noteChecklistItemsHint {
+    return Intl.message(
+      'One item per line',
+      name: 'noteChecklistItemsHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Web address`
+  String get noteUrl {
+    return Intl.message('Web address', name: 'noteUrl', desc: '', args: []);
+  }
+
+  /// `https://example.com`
+  String get noteUrlHint {
+    return Intl.message(
+      'https://example.com',
+      name: 'noteUrlHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Note saved`
+  String get noteSaved {
+    return Intl.message('Note saved', name: 'noteSaved', desc: '', args: []);
+  }
+
+  /// `Loading the preview`
+  String get noteLinkPreviewLoading {
+    return Intl.message(
+      'Loading the preview',
+      name: 'noteLinkPreviewLoading',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The end must be after the start`
+  String get noteIssueEndNotAfterStart {
+    return Intl.message(
+      'The end must be after the start',
+      name: 'noteIssueEndNotAfterStart',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Write something or add a file`
+  String get noteIssueMemoryEmpty {
+    return Intl.message(
+      'Write something or add a file',
+      name: 'noteIssueMemoryEmpty',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{max, plural, one{No more than {max} file} other{No more than {max} files}}`
+  String noteIssueTooManyAttachments(int max) {
+    return Intl.plural(
+      max,
+      one: 'No more than $max file',
+      other: 'No more than $max files',
+      name: 'noteIssueTooManyAttachments',
+      desc: '',
+      args: [max],
+    );
+  }
+
+  /// `A file is too large`
+  String get noteIssueAttachmentTooLarge {
+    return Intl.message(
+      'A file is too large',
+      name: 'noteIssueAttachmentTooLarge',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Add at least one item`
+  String get noteIssueChecklistEmpty {
+    return Intl.message(
+      'Add at least one item',
+      name: 'noteIssueChecklistEmpty',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{max, plural, one{No more than {max} item} other{No more than {max} items}}`
+  String noteIssueTooManyItems(int max) {
+    return Intl.plural(
+      max,
+      one: 'No more than $max item',
+      other: 'No more than $max items',
+      name: 'noteIssueTooManyItems',
+      desc: '',
+      args: [max],
+    );
+  }
+
+  /// `Enter a web address that starts with http:// or https://`
+  String get noteIssueUrlInvalid {
+    return Intl.message(
+      'Enter a web address that starts with http:// or https://',
+      name: 'noteIssueUrlInvalid',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Note`
   String get noteDetails {
     return Intl.message('Note', name: 'noteDetails', desc: '', args: []);
@@ -803,29 +1017,9 @@ class Localizer {
     return Intl.message('Open', name: 'noteOpen', desc: '', args: []);
   }
 
-  /// `Due date`
-  String get noteDueDate {
-    return Intl.message('Due date', name: 'noteDueDate', desc: '', args: []);
-  }
-
   /// `Time`
   String get noteTime {
     return Intl.message('Time', name: 'noteTime', desc: '', args: []);
-  }
-
-  /// `Location`
-  String get noteLocation {
-    return Intl.message('Location', name: 'noteLocation', desc: '', args: []);
-  }
-
-  /// `Happened on`
-  String get noteHappenedOn {
-    return Intl.message(
-      'Happened on',
-      name: 'noteHappenedOn',
-      desc: '',
-      args: [],
-    );
   }
 
   /// `No attachments`

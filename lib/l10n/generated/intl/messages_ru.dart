@@ -27,13 +27,19 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m2(date) => "До ${date}";
 
-  static String m3(seconds) => "Отправить код через ${seconds} сек";
+  static String m3(max) =>
+      "${Intl.plural(max, one: 'Не больше ${max} файла', few: 'Не больше ${max} файлов', many: 'Не больше ${max} файлов', other: 'Не больше ${max} файла')}";
 
-  static String m4(destination) => "Мы отправили код на: ${destination}";
+  static String m4(max) =>
+      "${Intl.plural(max, one: 'Не больше ${max} пункта', few: 'Не больше ${max} пунктов', many: 'Не больше ${max} пунктов', other: 'Не больше ${max} пункта')}";
 
-  static String m5(title) => "${title} удалена";
+  static String m5(seconds) => "Отправить код через ${seconds} сек";
 
-  static String m6(count) =>
+  static String m6(destination) => "Мы отправили код на: ${destination}";
+
+  static String m7(title) => "${title} удалена";
+
+  static String m8(count) =>
       "${Intl.plural(count, one: '${count} год', few: '${count} года', other: '${count} лет')}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
@@ -94,6 +100,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "loggingOut": MessageLookupByLibrary.simpleMessage("Выход из системы..."),
     "login": MessageLookupByLibrary.simpleMessage("Вход"),
     "name": MessageLookupByLibrary.simpleMessage("Имя"),
+    "newNote": MessageLookupByLibrary.simpleMessage("Новая заметка"),
+    "newNoteChecklist": MessageLookupByLibrary.simpleMessage("Новый список"),
+    "newNoteEvent": MessageLookupByLibrary.simpleMessage("Новое событие"),
+    "newNoteLink": MessageLookupByLibrary.simpleMessage("Новая ссылка"),
+    "newNoteMemory": MessageLookupByLibrary.simpleMessage("Новое воспоминание"),
+    "newNoteTask": MessageLookupByLibrary.simpleMessage("Новая задача"),
     "noNotesYet": MessageLookupByLibrary.simpleMessage("Заметок пока нет"),
     "noResultsFound": MessageLookupByLibrary.simpleMessage("Ничего не найдено"),
     "noTasksForDate": MessageLookupByLibrary.simpleMessage(
@@ -112,6 +124,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "Вернуть в работу",
     ),
     "noteAttachmentCount": m0,
+    "noteChecklistItems": MessageLookupByLibrary.simpleMessage("Пункты"),
+    "noteChecklistItemsHint": MessageLookupByLibrary.simpleMessage(
+      "Один пункт на строку",
+    ),
     "noteChecklistProgress": m1,
     "noteDeleted": MessageLookupByLibrary.simpleMessage("Заметка удалена"),
     "noteDetails": MessageLookupByLibrary.simpleMessage("Заметка"),
@@ -119,26 +135,55 @@ class MessageLookup extends MessageLookupByLibrary {
     "noteDue": m2,
     "noteDueDate": MessageLookupByLibrary.simpleMessage("Срок"),
     "noteFilterAll": MessageLookupByLibrary.simpleMessage("Все"),
-    "noteHappenedOn": MessageLookupByLibrary.simpleMessage("Когда"),
+    "noteHappenedOn": MessageLookupByLibrary.simpleMessage("Когда это было"),
+    "noteIssueAttachmentTooLarge": MessageLookupByLibrary.simpleMessage(
+      "Файл слишком большой",
+    ),
+    "noteIssueChecklistEmpty": MessageLookupByLibrary.simpleMessage(
+      "Добавьте хотя бы один пункт",
+    ),
+    "noteIssueEndNotAfterStart": MessageLookupByLibrary.simpleMessage(
+      "Окончание должно быть позже начала",
+    ),
+    "noteIssueMemoryEmpty": MessageLookupByLibrary.simpleMessage(
+      "Напишите что-нибудь или добавьте файл",
+    ),
+    "noteIssueTooManyAttachments": m3,
+    "noteIssueTooManyItems": m4,
+    "noteIssueUrlInvalid": MessageLookupByLibrary.simpleMessage(
+      "Введите веб-адрес, который начинается с http:// или https://",
+    ),
     "noteKindChecklist": MessageLookupByLibrary.simpleMessage("Список"),
     "noteKindEvent": MessageLookupByLibrary.simpleMessage("Событие"),
     "noteKindLink": MessageLookupByLibrary.simpleMessage("Ссылка"),
     "noteKindMemory": MessageLookupByLibrary.simpleMessage("Воспоминание"),
     "noteKindTask": MessageLookupByLibrary.simpleMessage("Задача"),
+    "noteLinkPreviewLoading": MessageLookupByLibrary.simpleMessage(
+      "Загружаем превью",
+    ),
     "noteLocation": MessageLookupByLibrary.simpleMessage("Место"),
     "noteNoAttachments": MessageLookupByLibrary.simpleMessage("Нет вложений"),
     "noteNoPreview": MessageLookupByLibrary.simpleMessage("Превью пока нет"),
     "noteOpen": MessageLookupByLibrary.simpleMessage("Не выполнена"),
     "noteOverdue": MessageLookupByLibrary.simpleMessage("Просрочено"),
+    "noteSaved": MessageLookupByLibrary.simpleMessage("Заметка сохранена"),
+    "noteText": MessageLookupByLibrary.simpleMessage("Заметки"),
+    "noteTextHint": MessageLookupByLibrary.simpleMessage(
+      "Что ещё стоит сохранить",
+    ),
     "noteTime": MessageLookupByLibrary.simpleMessage("Время"),
+    "noteTitle": MessageLookupByLibrary.simpleMessage("Заголовок"),
+    "noteTitleHint": MessageLookupByLibrary.simpleMessage("О чём заметка?"),
+    "noteUrl": MessageLookupByLibrary.simpleMessage("Веб-адрес"),
+    "noteUrlHint": MessageLookupByLibrary.simpleMessage("https://example.com"),
     "noteVideo": MessageLookupByLibrary.simpleMessage("Видео"),
     "notebook": MessageLookupByLibrary.simpleMessage("Блокнот"),
     "otpInvalid": MessageLookupByLibrary.simpleMessage(
       "Код неверен или истёк. Попробуйте ещё раз.",
     ),
     "otpResend": MessageLookupByLibrary.simpleMessage("Отправить код ещё раз"),
-    "otpResendIn": m3,
-    "otpSubtitle": m4,
+    "otpResendIn": m5,
+    "otpSubtitle": m6,
     "otpTitle": MessageLookupByLibrary.simpleMessage(
       "Введите код подтверждения",
     ),
@@ -175,7 +220,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "taskCreatedSuccessfully": MessageLookupByLibrary.simpleMessage(
       "Задача успешно создана",
     ),
-    "taskDeleted": m5,
+    "taskDeleted": m7,
     "taskDeletedSuccessfully": MessageLookupByLibrary.simpleMessage(
       "Задача успешно удалена",
     ),
@@ -207,6 +252,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "today": MessageLookupByLibrary.simpleMessage("Сегодня"),
     "tomorrow": MessageLookupByLibrary.simpleMessage("Завтра"),
     "version": MessageLookupByLibrary.simpleMessage("Версия"),
-    "yearsOld": m6,
+    "yearsOld": m8,
   };
 }

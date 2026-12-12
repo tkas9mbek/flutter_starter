@@ -6,6 +6,8 @@ import 'package:starter/features/note/data/mock/mock_note_data_source.dart';
 import 'package:starter/features/note/domain/note_data_source.dart';
 import 'package:starter/features/note/domain/note_repository.dart';
 import 'package:starter/features/note/ui/details/bloc/note_details_bloc.dart';
+import 'package:starter/features/note/ui/editor/bloc/link_preview_bloc.dart';
+import 'package:starter/features/note/ui/editor/bloc/note_editor_bloc.dart';
 import 'package:starter/features/note/ui/feed/bloc/notes_feed_bloc.dart';
 import 'package:starter_toolkit/data/client/api_client.dart';
 import 'package:starter_toolkit/data/mock/mock_network_behavior.dart';
@@ -21,6 +23,8 @@ class NoteModule extends AppModule {
   List<Unregister> get unregisterCallbacks => [
     unregisterIfRegistered<NotesFeedBloc>,
     unregisterIfRegistered<NoteDetailsBloc>,
+    unregisterIfRegistered<NoteEditorBloc>,
+    unregisterIfRegistered<LinkPreviewBloc>,
     () => unregisterIfRegistered<NoteRepository>(
       disposingFunction: (repository) => repository.dispose(),
     ),
@@ -50,6 +54,8 @@ class NoteModule extends AppModule {
         );
       })
       ..registerFactory(() => NotesFeedBloc(getIt<NoteRepository>()))
-      ..registerFactory(() => NoteDetailsBloc(getIt<NoteRepository>()));
+      ..registerFactory(() => NoteDetailsBloc(getIt<NoteRepository>()))
+      ..registerFactory(() => NoteEditorBloc(getIt<NoteRepository>()))
+      ..registerFactory(() => LinkPreviewBloc(getIt<NoteRepository>()));
   }
 }

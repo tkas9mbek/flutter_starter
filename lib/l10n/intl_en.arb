@@ -147,12 +147,49 @@
       }
     }
   },
+  "newNote": "New note",
+  "newNoteTask": "New task",
+  "newNoteEvent": "New event",
+  "newNoteMemory": "New memory",
+  "newNoteChecklist": "New checklist",
+  "newNoteLink": "New link",
+  "noteTitle": "Title",
+  "noteTitleHint": "What is it about?",
+  "noteText": "Notes",
+  "noteTextHint": "Anything else worth keeping",
+  "noteDueDate": "Due date",
+  "noteLocation": "Location",
+  "noteHappenedOn": "When it happened",
+  "noteChecklistItems": "Items",
+  "noteChecklistItemsHint": "One item per line",
+  "noteUrl": "Web address",
+  "noteUrlHint": "https://example.com",
+  "noteSaved": "Note saved",
+  "noteLinkPreviewLoading": "Loading the preview",
+  "noteIssueEndNotAfterStart": "The end must be after the start",
+  "noteIssueMemoryEmpty": "Write something or add a file",
+  "noteIssueTooManyAttachments": "{max, plural, one{No more than {max} file} other{No more than {max} files}}",
+  "@noteIssueTooManyAttachments": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "noteIssueAttachmentTooLarge": "A file is too large",
+  "noteIssueChecklistEmpty": "Add at least one item",
+  "noteIssueTooManyItems": "{max, plural, one{No more than {max} item} other{No more than {max} items}}",
+  "@noteIssueTooManyItems": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "noteIssueUrlInvalid": "Enter a web address that starts with http:// or https://",
   "noteDetails": "Note",
   "noteOpen": "Open",
-  "noteDueDate": "Due date",
   "noteTime": "Time",
-  "noteLocation": "Location",
-  "noteHappenedOn": "Happened on",
   "noteNoAttachments": "No attachments",
   "noteNoPreview": "No preview yet",
   "noteActionComplete": "Mark as done",

@@ -147,12 +147,49 @@
       }
     }
   },
+  "newNote": "Новая заметка",
+  "newNoteTask": "Новая задача",
+  "newNoteEvent": "Новое событие",
+  "newNoteMemory": "Новое воспоминание",
+  "newNoteChecklist": "Новый список",
+  "newNoteLink": "Новая ссылка",
+  "noteTitle": "Заголовок",
+  "noteTitleHint": "О чём заметка?",
+  "noteText": "Заметки",
+  "noteTextHint": "Что ещё стоит сохранить",
+  "noteDueDate": "Срок",
+  "noteLocation": "Место",
+  "noteHappenedOn": "Когда это было",
+  "noteChecklistItems": "Пункты",
+  "noteChecklistItemsHint": "Один пункт на строку",
+  "noteUrl": "Веб-адрес",
+  "noteUrlHint": "https://example.com",
+  "noteSaved": "Заметка сохранена",
+  "noteLinkPreviewLoading": "Загружаем превью",
+  "noteIssueEndNotAfterStart": "Окончание должно быть позже начала",
+  "noteIssueMemoryEmpty": "Напишите что-нибудь или добавьте файл",
+  "noteIssueTooManyAttachments": "{max, plural, one{Не больше {max} файла} few{Не больше {max} файлов} many{Не больше {max} файлов} other{Не больше {max} файла}}",
+  "@noteIssueTooManyAttachments": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "noteIssueAttachmentTooLarge": "Файл слишком большой",
+  "noteIssueChecklistEmpty": "Добавьте хотя бы один пункт",
+  "noteIssueTooManyItems": "{max, plural, one{Не больше {max} пункта} few{Не больше {max} пунктов} many{Не больше {max} пунктов} other{Не больше {max} пункта}}",
+  "@noteIssueTooManyItems": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "noteIssueUrlInvalid": "Введите веб-адрес, который начинается с http:// или https://",
   "noteDetails": "Заметка",
   "noteOpen": "Не выполнена",
-  "noteDueDate": "Срок",
   "noteTime": "Время",
-  "noteLocation": "Место",
-  "noteHappenedOn": "Когда",
   "noteNoAttachments": "Нет вложений",
   "noteNoPreview": "Превью пока нет",
   "noteActionComplete": "Отметить выполненной",

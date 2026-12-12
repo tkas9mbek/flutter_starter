@@ -1,6 +1,7 @@
 import 'package:starter/core/router/app_router.dart';
 import 'package:starter/core/teaching/model/entries/account_teachings.dart';
 import 'package:starter/core/teaching/model/entries/auth_teachings.dart';
+import 'package:starter/core/teaching/model/entries/note_editor_teachings.dart';
 import 'package:starter/core/teaching/model/entries/platform_teachings.dart';
 import 'package:starter/core/teaching/model/entries/task_teachings.dart';
 import 'package:starter/core/teaching/model/entries/testing_teachings.dart';
@@ -22,6 +23,7 @@ abstract final class TeachingCatalog {
     ...platformTeachings,
     ...testingTeachings,
     ...noteDetailsTeachings,
+    ...noteEditorTeachings,
   ];
 
   static List<Teaching> forScreen(TeachingScreen screen) =>
