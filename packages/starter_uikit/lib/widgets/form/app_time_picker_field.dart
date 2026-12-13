@@ -59,7 +59,9 @@ class _AppTimePickerFieldState extends State<AppTimePickerField> {
     super.initState();
 
     WidgetsBinding.instance.addPostFrameCallback(
-      (_) => textController = FormBuilder.of(context)?.fields[childName],
+      (_) => textController = mounted
+          ? FormBuilder.of(context)?.fields[childName]
+          : null,
     );
   }
 
@@ -96,7 +98,7 @@ class _AppTimePickerFieldState extends State<AppTimePickerField> {
                 initialTime: form.value,
               ),
             ).then((value) {
-              if (value is TimeOfDay) {
+              if (mounted && value is TimeOfDay) {
                 form.didChange(value);
                 updateChildValue(value);
                 widget.onChanged?.call(value);
@@ -109,6 +111,7 @@ class _AppTimePickerFieldState extends State<AppTimePickerField> {
         hint: widget.hint,
         prefix: widget.prefix,
         decoration: widget.decoration,
+        enabled: widget.enabled,
         hideErrorText: widget.hideErrorText,
         colorLabelOnError: widget.colorLabelOnError,
         readOnly: true,

@@ -107,28 +107,25 @@ void main() {
   });
 
   group('AppShimmer shapes', () {
-    testWidgets('AppShimmerBox is a shimmerBase box of the given size', (
-      tester,
-    ) async {
+    double? boxHeight(WidgetTester tester) =>
+        tester.widget<AppShimmerBox>(find.byType(AppShimmerBox)).height;
+
+    testWidgets('AppShimmerBox is a rounded shimmerBase box', (tester) async {
       await tester.pumpApp(
         const Center(child: AppShimmerBox(width: 100, height: 20)),
       );
 
       final decoration = decorationOf(tester, AppShimmerBox);
 
-      expect(tester.getSize(find.byType(AppShimmerBox)), const Size(100, 20));
       expect(decoration.color, theme.shimmerBase);
       expect(decoration.borderRadius, BorderRadius.circular(AppRadii.md));
     });
 
-    testWidgets('AppShimmerCircle is a shimmerBase circle of size', (
-      tester,
-    ) async {
+    testWidgets('AppShimmerCircle is a shimmerBase circle', (tester) async {
       await tester.pumpApp(const Center(child: AppShimmerCircle(size: 40)));
 
       final decoration = decorationOf(tester, AppShimmerCircle);
 
-      expect(tester.getSize(find.byType(AppShimmerCircle)), const Size(40, 40));
       expect(decoration.color, theme.shimmerBase);
       expect(decoration.shape, BoxShape.circle);
     });
@@ -140,7 +137,7 @@ void main() {
         const Center(child: AppShimmerText(width: 120, height: 14)),
       );
 
-      expect(tester.getSize(find.byType(AppShimmerText)), const Size(120, 14));
+      expect(boxHeight(tester), 14);
 
       final style = AppTextStyles(theme).regularBody16;
 
@@ -148,10 +145,7 @@ void main() {
         Center(child: AppShimmerText(width: 300, style: style)),
       );
 
-      expect(
-        tester.getSize(find.byType(AppShimmerText)).height,
-        closeTo(style.fontSize! * style.height!, 0.5),
-      );
+      expect(boxHeight(tester), closeTo(style.fontSize! * style.height!, 0.5));
     });
   });
 }

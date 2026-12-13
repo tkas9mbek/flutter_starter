@@ -77,6 +77,36 @@ void main() {
       expect(formKey.currentState!.fields[fieldName]!.value, 'apple');
     });
 
+    testWidgets('picking after the field is removed does not throw', (
+      tester,
+    ) async {
+      final showField = ValueNotifier(true);
+      addTearDown(showField.dispose);
+
+      await tester.pumpApp(
+        FormBuilder(
+          child: ValueListenableBuilder(
+            valueListenable: showField,
+            builder: (context, visible, _) => visible
+                ? AppDropdownField<String>(
+                    name: fieldName,
+                    options: options,
+                    optionLabelBuilder: labelOf,
+                  )
+                : const SizedBox.shrink(),
+          ),
+        ),
+      );
+      await tester.tap(find.byType(TextField));
+      await tester.pumpAndSettle();
+      showField.value = false;
+      await tester.pump();
+      await tester.tap(find.text('PEAR'));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a disabled field does not open the sheet', (tester) async {
       await pumpField(tester, enabled: false);
 

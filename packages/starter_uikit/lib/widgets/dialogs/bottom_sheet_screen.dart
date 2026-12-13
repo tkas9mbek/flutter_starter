@@ -7,6 +7,7 @@ import 'package:starter_uikit/l10n/generated/l10n.dart';
 import 'package:starter_uikit/theme/app_colors.dart';
 import 'package:starter_uikit/theme/app_radii.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
+import 'package:starter_uikit/widgets/misc/app_tap_area.dart';
 
 const _topRadius = BorderRadius.vertical(top: Radius.circular(AppRadii.xl));
 
@@ -105,12 +106,9 @@ class BottomSheetScreen extends StatelessWidget {
     );
   }
 
-  /// Shows this sheet as a flat bordered `surface` modal with rounded top
-  /// corners.
-  ///
-  /// When [isDismissible] is false the sheet can only be closed
-  /// programmatically: barrier taps, drag, and the system back gesture are
-  /// all blocked.
+  /// Shows [builder] as a flat bordered `surface` modal sheet. With
+  /// [isDismissible] false only code can close it: barrier taps, drag and the
+  /// system back gesture are blocked.
   static Future<T?> show<T>({
     required BuildContext context,
     required Widget Function(BuildContext) builder,
@@ -139,7 +137,7 @@ class BottomSheetScreen extends StatelessWidget {
       enableDrag: isDismissible && enableDrag,
       topControl: const SizedBox.shrink(),
       useRootNavigator: useRootNavigator,
-      barrierColor: theme.border,
+      barrierColor: theme.barrier,
       context: context,
       builder: (context) =>
           PopScope(canPop: isDismissible, child: builder(context)),
@@ -158,8 +156,7 @@ class _CloseButton extends StatelessWidget {
     final theme = ThemeProvider.of(context).theme;
     final textStyles = ThemeProvider.of(context).textStyles;
 
-    return GestureDetector(
-      behavior: HitTestBehavior.translucent,
+    return AppTapArea(
       onTap: onPressed ?? () => Navigator.pop(context),
       child: Text(
         text ?? UikitLocalizer.of(context).back,

@@ -60,46 +60,34 @@ class DialogsExampleRoute extends PageRouteInfo<void> {
 
 /// generated route for
 /// [FormFieldsExampleScreen]
-class FormFieldsExampleRoute extends PageRouteInfo<FormFieldsExampleRouteArgs> {
-  FormFieldsExampleRoute({Key? key, List<PageRouteInfo>? children})
-    : super(
-        FormFieldsExampleRoute.name,
-        args: FormFieldsExampleRouteArgs(key: key),
-        initialChildren: children,
-      );
+class FormFieldsExampleRoute extends PageRouteInfo<void> {
+  const FormFieldsExampleRoute({List<PageRouteInfo>? children})
+    : super(FormFieldsExampleRoute.name, initialChildren: children);
 
   static const String name = 'FormFieldsExampleRoute';
 
   static PageInfo page = PageInfo(
     name,
     builder: (data) {
-      final args = data.argsAs<FormFieldsExampleRouteArgs>(
-        orElse: () => const FormFieldsExampleRouteArgs(),
-      );
-      return FormFieldsExampleScreen(key: args.key);
+      return const FormFieldsExampleScreen();
     },
   );
 }
 
-class FormFieldsExampleRouteArgs {
-  const FormFieldsExampleRouteArgs({this.key});
+/// generated route for
+/// [LayoutWidgetsExampleScreen]
+class LayoutWidgetsExampleRoute extends PageRouteInfo<void> {
+  const LayoutWidgetsExampleRoute({List<PageRouteInfo>? children})
+    : super(LayoutWidgetsExampleRoute.name, initialChildren: children);
 
-  final Key? key;
+  static const String name = 'LayoutWidgetsExampleRoute';
 
-  @override
-  String toString() {
-    return 'FormFieldsExampleRouteArgs{key: $key}';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) return true;
-    if (other is! FormFieldsExampleRouteArgs) return false;
-    return key == other.key;
-  }
-
-  @override
-  int get hashCode => key.hashCode;
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const LayoutWidgetsExampleScreen();
+    },
+  );
 }
 
 /// generated route for

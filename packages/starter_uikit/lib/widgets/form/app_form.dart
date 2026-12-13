@@ -18,18 +18,23 @@ class AppForm extends StatefulWidget {
   State<AppForm> createState() => AppFormState();
 }
 
+/// State of an [AppForm]; read its values and fields through a
+/// `GlobalKey<AppFormState>`.
 class AppFormState extends State<AppForm> {
   final _builderKey = GlobalKey<FormBuilderState>();
   final _watchedFields = <String>{};
   var _autovalidateMode = AutovalidateMode.disabled;
 
+  /// Saved values of every field, by name.
   Map<String, dynamic> get value => _builderKey.currentState!.value;
 
+  /// Registered field states, by name.
   Map<String, FormBuilderFieldState<FormBuilderField<dynamic>, dynamic>>
   get fields => _builderKey.currentState!.fields;
 
   /// Current value of the field called [name], or null.
-  T? fieldValue<T>(String name) => _builderKey.currentState?.fields[name]?.value as T?;
+  T? fieldValue<T>(String name) =>
+      _builderKey.currentState?.fields[name]?.value as T?;
 
   /// Saves and validates every field, scrolling to the first invalid one.
   /// Returns whether the form is valid.

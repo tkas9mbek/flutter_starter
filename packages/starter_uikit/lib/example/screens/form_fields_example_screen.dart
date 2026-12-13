@@ -179,9 +179,12 @@ class _ControllerFieldSectionState extends State<_ControllerFieldSection> {
     ],
   );
 
+  final _iconController = TextEditingController();
+
   @override
   void dispose() {
     _controller.dispose();
+    _iconController.dispose();
 
     super.dispose();
   }
@@ -201,6 +204,17 @@ class _ControllerFieldSectionState extends State<_ControllerFieldSection> {
           validate: (controller) => controller.error,
           onSubmitted: (_) => _controller.validate(),
           suffix: SvgIcon(
+            UiSvgIcons.searchGlyph,
+            size: 20,
+            color: theme.textTertiary,
+          ),
+        ),
+        ControllerTextField(
+          controller: _iconController,
+          hint: 'Search with a leading icon',
+          hasClearButton: true,
+          textInputAction: TextInputAction.search,
+          prefixIcon: SvgIcon(
             UiSvgIcons.searchGlyph,
             size: 20,
             color: theme.textTertiary,
@@ -243,7 +257,17 @@ class _PickerFieldsSection extends StatelessWidget {
           minDate: DateTime(1900),
           maxDate: DateTime.now(),
         ),
+        const AppDatePickerField(
+          name: 'date_disabled',
+          label: 'Disabled date',
+          enabled: false,
+        ),
         const AppTimePickerField(name: 'time_field', label: 'Time'),
+        const AppTimePickerField(
+          name: 'time_disabled',
+          label: 'Disabled time',
+          enabled: false,
+        ),
       ],
     );
   }

@@ -85,8 +85,7 @@ class _BackButtonBar extends StatelessWidget {
   }
 }
 
-/// Frames an app bar over a strip of page background, the way it sits on a
-/// real screen: same plane, no shadow.
+// Frames an app bar over a strip of page background, the way it sits on a real screen: same plane, no shadow.
 class _Preview extends StatelessWidget {
   const _Preview({required this.title, required this.appBar});
 
@@ -119,8 +118,7 @@ class _Preview extends StatelessWidget {
               borderRadius: borderRadius,
               child: Column(
                 children: [
-                  // A real app bar pads for the status bar; the preview
-                  // sits mid-page, so that inset is dropped.
+                  // A real app bar pads for the status bar; this preview sits mid-page, so the inset is dropped.
                   MediaQuery.removePadding(
                     context: context,
                     removeTop: true,

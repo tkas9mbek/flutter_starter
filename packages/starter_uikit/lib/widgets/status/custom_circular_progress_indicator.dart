@@ -3,12 +3,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
 
-/// Centered circular progress indicator, tinted `theme.accent` unless
-/// [color] is set.
-///
-/// Already wraps itself in a [Center] — do not wrap it in another one.
-/// Prefer [CustomCircularProgressIndicator.adaptive], which renders the
-/// platform-native spinner (Cupertino on iOS/macOS, Material elsewhere).
+/// Circular progress indicator that centres itself (do not wrap it in a
+/// [Center]), tinted `theme.accent` unless [color] is set. Prefer the
+/// platform-native [CustomCircularProgressIndicator.adaptive].
 class CustomCircularProgressIndicator extends StatelessWidget {
   const CustomCircularProgressIndicator({this.size = 24, this.color, super.key})
     : _adaptive = false;

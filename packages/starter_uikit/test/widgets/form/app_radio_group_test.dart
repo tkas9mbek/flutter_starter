@@ -42,5 +42,33 @@ void main() {
       expect(isSelected(tester, 'a'), isFalse);
       expect(isSelected(tester, 'b'), isTrue);
     });
+
+    testWidgets('a failing validator shows its error under the group', (
+      tester,
+    ) async {
+      final formKey = GlobalKey<FormBuilderState>();
+
+      await tester.pumpApp(
+        FormBuilder(
+          key: formKey,
+          child: AppRadioGroup<String>(
+            name: 'choice',
+            options: const ['a', 'b'],
+            validator: (value) => value == null ? 'Pick one' : null,
+          ),
+        ),
+      );
+
+      expect(formKey.currentState!.saveAndValidate(), isFalse);
+      await tester.pumpAndSettle();
+
+      expect(tester.fadeOpacityOf(find.text('* Pick one')), 1);
+
+      await tester.tap(find.text('a'));
+      formKey.currentState!.validate();
+      await tester.pumpAndSettle();
+
+      expect(find.text('* Pick one'), findsNothing);
+    });
   });
 }

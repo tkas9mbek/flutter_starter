@@ -2,10 +2,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:starter_uikit/configs/ui_consts.dart';
 
-/// Renders a `UiSvgIcons` asset at [size], tinted with [color].
-///
-/// The only sanctioned way to draw icons — material `Icon`/`Icons` are
-/// forbidden in app UI; every glyph comes from the Figma-exported SVG set.
+/// Renders a `UiSvgIcons` asset at [size], tinted with [color] — the only way
+/// to draw icons; Material `Icon`/`Icons` are forbidden.
 class SvgIcon extends StatelessWidget {
   const SvgIcon(this.icon, {this.size = 24, this.color, super.key});
 

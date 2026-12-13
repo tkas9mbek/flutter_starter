@@ -4,14 +4,9 @@ import 'package:starter_uikit/widgets/button/app_elevated_button.dart';
 import 'package:starter_uikit/widgets/button/app_outlined_button.dart';
 import 'package:starter_uikit/widgets/size/safe_vertical_box.dart';
 
-/// Full-screen terminal outcome (success, error, or similar one-shot result):
-/// a bordered icon circle, title/subtitle, primary and optional secondary action.
-///
-/// Every piece of content is injected via the constructor — icon, copy,
-/// button labels, and callbacks. This widget never reaches for a
-/// `Localizer`, `getIt`, `AppRouter`, or any BLoC internally, so it can
-/// render standalone even when app-level DI or routing has failed to
-/// initialize.
+/// Full-screen one-shot outcome (success, error): a bordered icon circle,
+/// title/subtitle and one or two actions. All content is injected, with no DI,
+/// routing or localizer lookups, so it renders even when app setup failed.
 class AppStatusScreen extends StatelessWidget {
   const AppStatusScreen({
     required this.icon,

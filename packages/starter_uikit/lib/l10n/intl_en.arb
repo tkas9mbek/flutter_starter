@@ -101,5 +101,7 @@
   },
   "endReached": "You reached the end",
   "clearField": "Clear",
-  "togglePasswordVisibility": "Show or hide password"
+  "togglePasswordVisibility": "Show or hide password",
+  "layoutWidgets": "Layout",
+  "layoutWidgetsDescription": "Navigation bar, scroll, inset and keyboard helpers"
 }

@@ -40,6 +40,24 @@ void main() {
       expect(tapped, [1]);
     });
 
+    testWidgets('announces only the active item as selected', (tester) async {
+      final handle = tester.ensureSemantics();
+
+      await tester.pumpApp(buildBar(active: 1, onTap: (_) {}));
+      final items = find.byType(BottomNavItem);
+
+      expect(
+        tester.getSemantics(items.at(1)),
+        isSemantics(isButton: true, isSelected: true),
+      );
+      expect(
+        tester.getSemantics(items.at(0)),
+        isSemantics(isButton: true, isSelected: false),
+      );
+
+      handle.dispose();
+    });
+
     testWidgets('tints the active item accent and the rest tertiary', (
       tester,
     ) async {

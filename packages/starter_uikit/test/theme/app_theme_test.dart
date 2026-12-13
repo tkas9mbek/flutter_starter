@@ -1,10 +1,11 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:starter_uikit/theme/app_theme.dart';
 
-/// WCAG 2.x contrast ratio between two opaque colors.
+// WCAG 2.x contrast ratio between two opaque colors.
 double contrastRatio(Color a, Color b) {
   final lighter = max(a.computeLuminance(), b.computeLuminance());
   final darker = min(a.computeLuminance(), b.computeLuminance());
@@ -29,6 +30,7 @@ Map<String, Color> tokensOf(AppTheme theme) => {
   'shimmerHighlight': theme.shimmerHighlight,
   'border': theme.border,
   'borderStrong': theme.borderStrong,
+  'barrier': theme.barrier,
   'success': theme.success,
   'successText': theme.successText,
   'warning': theme.warning,
@@ -88,8 +90,7 @@ void main() {
           (t) => t.surface,
           _bodyText,
         ),
-        // textTertiary carries captions and icons only: light mode is ~3.7:1,
-        // below the body-text bar, so it is held to the large-text/icon bar.
+        // textTertiary is captions and icons only (~3.7:1 in light), so it is held to the large-text/icon bar.
         (
           'textTertiary on background',
           (t) => t.textTertiary,
@@ -137,7 +138,17 @@ void main() {
 
   modes.forEach(
     (mode, theme) => group('AppTheme.$mode', () {
-      test('every token except selectedSurface is opaque', () {
+      test('onPrimary meets $_bodyText:1 on every avatar fill', () {
+        expect(theme.avatarFills, isNotEmpty);
+
+        for (final fill in theme.avatarFills) {
+          final ratio = contrastRatio(theme.onPrimary, fill);
+
+          expect(ratio, greaterThanOrEqualTo(_bodyText));
+        }
+      });
+
+      test('every token except selectedSurface and barrier is opaque', () {
         final translucent = {
           for (final MapEntry(:key, :value) in tokensOf(theme).entries)
             if (value.a < 1) key: value,
@@ -145,7 +156,7 @@ void main() {
 
         expect(
           translucent.keys,
-          mode == 'dark' ? ['selectedSurface'] : isEmpty,
+          mode == 'dark' ? ['selectedSurface', 'barrier'] : ['barrier'],
         );
       });
 
@@ -162,6 +173,11 @@ void main() {
   test('the themeMode matches the factory', () {
     expect(AppTheme.light().themeMode, ThemeMode.light);
     expect(AppTheme.dark().themeMode, ThemeMode.dark);
+  });
+
+  test('status-bar icons contrast with the background', () {
+    expect(AppTheme.light().systemOverlayStyle, SystemUiOverlayStyle.dark);
+    expect(AppTheme.dark().systemOverlayStyle, SystemUiOverlayStyle.light);
   });
 
   test('light and dark differ on every surface and text token', () {

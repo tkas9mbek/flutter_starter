@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:starter_uikit/theme/app_colors.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
 import 'package:starter_uikit/widgets/app_bar/app_bar_content.dart';
@@ -108,16 +107,13 @@ class _FadingAppBar extends StatelessWidget {
       backgroundColor: AppColors.transparent,
       surfaceTintColor: AppColors.transparent,
       shadowColor: AppColors.transparent,
-      systemOverlayStyle: theme.themeMode == ThemeMode.dark
-          ? SystemUiOverlayStyle.light
-          : SystemUiOverlayStyle.dark,
+      systemOverlayStyle: theme.systemOverlayStyle,
       automaticallyImplyLeading: false,
       titleSpacing: 0,
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: false,
-      // Fades from the page background so content scrolling under the bar
-      // dissolves into the same plane instead of hitting a hard edge.
+      // Fades from the page background so content scrolling under the bar dissolves instead of hitting an edge.
       flexibleSpace: DecoratedBox(
         decoration: BoxDecoration(
           gradient: LinearGradient(

@@ -15,6 +15,7 @@ void main() {
     List<TimeOfDay?>? changes,
     TimeOfDay? initialValue,
     bool required = false,
+    bool enabled = true,
   }) async {
     final formKey = GlobalKey<FormBuilderState>();
 
@@ -26,6 +27,7 @@ void main() {
           name: fieldName,
           label: 'Remind at',
           required: required,
+          enabled: enabled,
           onChanged: changes?.add,
         ),
       ),
@@ -85,6 +87,46 @@ void main() {
 
       expect(formKey.currentState!.fields[fieldName]!.value, nineThirty);
       expect(changes, isEmpty);
+    });
+
+    testWidgets('a disabled field looks disabled and does not open the sheet', (
+      tester,
+    ) async {
+      await pumpField(tester, enabled: false, initialValue: nineThirty);
+
+      expect(tester.widget<TextField>(find.byType(TextField)).enabled, isFalse);
+
+      await tester.tap(find.byType(TextField), warnIfMissed: false);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(TimePickerBottomSheet), findsNothing);
+    });
+
+    testWidgets('confirming after the field is removed does not throw', (
+      tester,
+    ) async {
+      final showField = ValueNotifier(true);
+      addTearDown(showField.dispose);
+
+      await tester.pumpApp(
+        FormBuilder(
+          child: ValueListenableBuilder(
+            valueListenable: showField,
+            builder: (context, visible, _) => visible
+                ? const AppTimePickerField(name: fieldName, label: 'Remind at')
+                : const SizedBox.shrink(),
+          ),
+        ),
+      );
+      await tester.tap(find.byType(TextField));
+      await tester.pumpAndSettle();
+      showField.value = false;
+      await tester.pump();
+      await tester.tap(find.text(tester.uikitL10n.toSelect));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(TimePickerBottomSheet), findsNothing);
     });
 
     testWidgets('required fails validation and shows the error when empty', (

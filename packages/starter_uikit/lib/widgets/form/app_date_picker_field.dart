@@ -70,7 +70,9 @@ class _AppDatePickerFieldState extends State<AppDatePickerField> {
     super.initState();
 
     WidgetsBinding.instance.addPostFrameCallback(
-      (_) => textController = FormBuilder.of(context)?.fields[childName],
+      (_) => textController = mounted
+          ? FormBuilder.of(context)?.fields[childName]
+          : null,
     );
   }
 
@@ -110,7 +112,7 @@ class _AppDatePickerFieldState extends State<AppDatePickerField> {
                 maxDate: widget.maxDate,
               ),
             ).then((value) {
-              if (value is DateTime) {
+              if (mounted && value is DateTime) {
                 form.didChange(value);
                 updateChildValue(value);
                 widget.onChanged?.call(value);

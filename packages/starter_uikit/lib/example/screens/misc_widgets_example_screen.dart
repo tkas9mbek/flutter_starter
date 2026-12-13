@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:starter_uikit/example/widgets/example_section.dart';
 import 'package:starter_uikit/l10n/generated/l10n.dart';
 import 'package:starter_uikit/resources/resources.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
@@ -30,38 +31,51 @@ class MiscWidgetsExampleScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const _Section(title: 'AppCard', child: _CardsDemo()),
-          const _Section(
+          const ExampleSection(title: 'AppCard', children: [_CardsDemo()]),
+          const ExampleSection(
             title: 'GroupedRowsCard · AppListTile',
-            child: _ListTilesDemo(),
+            children: [_ListTilesDemo()],
           ),
-          const _Section(title: 'AppTapArea', child: _TapAreaDemo()),
-          const _Section(title: 'StatusPill', child: _StatusPillsDemo()),
-          _Section(title: localizer.networkAvatar, child: const _AvatarsDemo()),
-          _Section(
+          const ExampleSection(title: 'AppTapArea', children: [_TapAreaDemo()]),
+          const ExampleSection(
+            title: 'StatusPill',
+            children: [_StatusPillsDemo()],
+          ),
+          ExampleSection(
+            title: localizer.networkAvatar,
+            children: const [_AvatarsDemo()],
+          ),
+          ExampleSection(
             title: localizer.thinDivider,
-            child: AppCard(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final (index, item) in ['Item 1', 'Item 2'].indexed) ...[
-                    if (index != 0) ...[const ThinHorizontalDivider()],
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      child: Text(item, style: textStyles.regularBody14),
-                    ),
+            children: [
+              AppCard(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final (index, item) in [
+                      'Item 1',
+                      'Item 2',
+                    ].indexed) ...[
+                      if (index != 0) ...[const ThinHorizontalDivider()],
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        child: Text(item, style: textStyles.regularBody14),
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
-            ),
+            ],
           ),
-          _Section(
+          ExampleSection(
             title: localizer.progressIndicator,
-            child: const SizedBox(
-              height: 64,
-              child: CustomCircularProgressIndicator.adaptive(),
-            ),
+            children: const [
+              SizedBox(
+                height: 64,
+                child: CustomCircularProgressIndicator.adaptive(),
+              ),
+            ],
           ),
         ],
       ),
@@ -264,34 +278,6 @@ class _AvatarsDemo extends StatelessWidget {
         // An unreachable URL shows the initial-letter fallback.
         NetworkImageAvatar(imageUrl: 'invalid-url', name: 'Alex', size: 64),
       ],
-    );
-  }
-}
-
-class _Section extends StatelessWidget {
-  const _Section({required this.title, required this.child});
-
-  final String title;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = ThemeProvider.of(context).theme;
-    final textStyles = ThemeProvider.of(context).textStyles;
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            title,
-            style: textStyles.mediumBody13.copyWith(color: theme.textSecondary),
-          ),
-          const SizedBox(height: 8),
-          child,
-        ],
-      ),
     );
   }
 }

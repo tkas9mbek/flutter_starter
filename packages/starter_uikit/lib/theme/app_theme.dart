@@ -1,14 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:starter_uikit/theme/app_colors.dart';
 import 'package:starter_uikit/theme/app_text_styles.dart';
 import 'package:starter_uikit/theme/theme_data_from_theme.dart';
 
-/// Semantic color tokens for one brightness, read through `ThemeProvider`.
-///
-/// Widgets use these names, never [AppColors] directly, so light/dark stays a
-/// single swap here. The design is flat: `background` is shared by the
-/// scaffold and the app bar, and `surface` areas are separated by `border`,
-/// never by shadow.
+/// Semantic color tokens for one brightness, read through `ThemeProvider`;
+/// widgets never use [AppColors] directly. Flat: [background] is the scaffold
+/// and app bar, and [surface] areas are separated by [border], not shadow.
 class AppTheme {
   AppTheme._({
     required this.themeMode,
@@ -25,6 +23,7 @@ class AppTheme {
     required this.shimmerHighlight,
     required this.border,
     required this.borderStrong,
+    required this.barrier,
     required this.success,
     required this.successText,
     required this.warning,
@@ -36,6 +35,7 @@ class AppTheme {
     required this.textSecondary,
     required this.textTertiary,
     required this.textPlaceholder,
+    required this.avatarFills,
   });
 
   factory AppTheme.light() => AppTheme._(
@@ -53,6 +53,7 @@ class AppTheme {
     shimmerHighlight: AppColors.white,
     border: AppColors.slate200,
     borderStrong: AppColors.slate300,
+    barrier: AppColors.navyScrim,
     success: AppColors.greenDark,
     successText: AppColors.greenDark,
     warning: AppColors.orangeDark,
@@ -64,12 +65,12 @@ class AppTheme {
     textSecondary: AppColors.slate700,
     textTertiary: AppColors.slate500,
     textPlaceholder: AppColors.slate400,
+    avatarFills: _avatarFills,
   );
 
   factory AppTheme.dark() => AppTheme._(
     themeMode: ThemeMode.dark,
-    // Same navy hue as light, one step lighter so a filled button still
-    // separates from the ink background.
+    // Same navy hue as light, one step lighter so a filled button still separates from the ink.
     primary: AppColors.navy500,
     onPrimary: AppColors.white,
     accent: AppColors.navy300,
@@ -83,8 +84,8 @@ class AppTheme {
     shimmerHighlight: AppColors.ink600,
     border: AppColors.ink500,
     borderStrong: AppColors.ink400,
-    // Status fills stay dark green / dark red in both brightnesses with white
-    // on top; the *Text twins are the lighter shades for text on the background.
+    barrier: AppColors.navyScrim,
+    // Status fills stay dark under white in both modes; the *Text twins are lighter, for text on the page.
     success: AppColors.greenDark,
     successText: AppColors.greenLight,
     warning: AppColors.orangeDark,
@@ -96,7 +97,15 @@ class AppTheme {
     textSecondary: AppColors.ink100,
     textTertiary: AppColors.ink200,
     textPlaceholder: AppColors.ink300,
+    avatarFills: _avatarFills,
   );
+
+  // Deep enough for an `onPrimary` initial in both brightnesses, so both themes share them.
+  static const _avatarFills = [
+    AppColors.navy600,
+    AppColors.greenDark,
+    AppColors.cyan700,
+  ];
 
   final ThemeMode themeMode;
 
@@ -126,6 +135,9 @@ class AppTheme {
   final Color border;
   final Color borderStrong;
 
+  /// Translucent scrim that dims the page behind a modal sheet.
+  final Color barrier;
+
   /// Status fills carrying [onStatus]; the *Text twins are for text and icons
   /// drawn directly on [background].
   final Color success;
@@ -139,6 +151,15 @@ class AppTheme {
   final Color textSecondary;
   final Color textTertiary;
   final Color textPlaceholder;
+
+  /// Fills behind an avatar's fallback initial, one picked per avatar; each
+  /// carries [onPrimary].
+  final List<Color> avatarFills;
+
+  /// Status-bar icon style that stays readable on [background].
+  SystemUiOverlayStyle get systemOverlayStyle => themeMode == ThemeMode.dark
+      ? SystemUiOverlayStyle.light
+      : SystemUiOverlayStyle.dark;
 
   /// Converts this AppTheme to Flutter's ThemeData.
   ThemeData toThemeData() {

@@ -12,12 +12,9 @@ import 'package:starter_uikit/widgets/media/svg_icon.dart';
 
 enum _NotificationSnackBarStyle { success, error, information }
 
-/// Top-of-screen flat notification bar with a leading icon and message:
-/// success/error are solid status fills, information is a bordered surface.
-///
-/// Create via [NotificationSnackBar.success], [NotificationSnackBar.error] or
-/// [NotificationSnackBar.information] — each has a default icon that can be
-/// overridden via `iconPath` — and present it with [show].
+/// Top-of-screen flat notification bar with a leading icon and message;
+/// success/error are solid status fills, information a bordered surface.
+/// Create it with a named constructor and present it with [show].
 class NotificationSnackBar extends StatelessWidget {
   const NotificationSnackBar._(
     this._style, {
@@ -148,8 +145,7 @@ class NotificationSnackBar extends StatelessWidget {
   }
 }
 
-/// Slides the notification in from the top, auto-dismisses, and removes its
-/// overlay entry. Tapping dismisses early.
+// Slides in from the top, auto-dismisses and removes its overlay entry; a tap dismisses early.
 class _NotificationOverlay extends StatefulWidget {
   const _NotificationOverlay({required this.child, required this.onDismissed});
 

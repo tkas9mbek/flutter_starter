@@ -6,12 +6,11 @@ import 'package:starter_uikit/theme/theme_provider.dart';
 import 'package:starter_uikit/utils/mappers/exception_ui_mapper.dart';
 import 'package:starter_uikit/widgets/button/app_outlined_button.dart';
 import 'package:starter_uikit/widgets/media/svg_icon.dart';
+import 'package:starter_uikit/widgets/misc/app_tap_area.dart';
 
-/// Displays a localized failure message for an [AppException] with an
-/// optional retry action.
-///
-/// Use [FailureWidget.large] for full-screen failure states and
-/// [FailureWidget.small] for compact inline failure rows.
+/// Localized failure message for an [AppException] with an optional retry:
+/// [FailureWidget.large] for a full-screen state, [FailureWidget.small] for a
+/// compact inline row.
 abstract class FailureWidget extends StatelessWidget {
   const FailureWidget._({required this.exception, this.onRetry, super.key});
 
@@ -54,7 +53,6 @@ class _FailureWidgetLarge extends FailureWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Spacer(),
             SvgIcon(UiSvgIcons.infoCircle, size: 48, color: theme.errorText),
             const SizedBox(height: 16),
             Text(
@@ -84,7 +82,6 @@ class _FailureWidgetLarge extends FailureWidget {
                 ),
               ),
             ],
-            const Spacer(),
           ],
         ),
       ),
@@ -125,9 +122,9 @@ class _FailureWidgetSmall extends FailureWidget {
             ),
             if (uiModel.canRetry && onRetry != null) ...[
               const SizedBox(width: 4),
-              GestureDetector(
-                behavior: HitTestBehavior.translucent,
+              AppTapArea(
                 onTap: onRetry,
+                semanticLabel: UikitLocalizer.of(context).retry,
                 child: Padding(
                   padding: const EdgeInsets.all(12),
                   child: SvgIcon(

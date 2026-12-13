@@ -14,6 +14,7 @@ class ThemeProvider extends InheritedWidget {
   @override
   bool updateShouldNotify(ThemeProvider oldWidget) => theme != oldWidget.theme;
 
+  /// The nearest provider; rebuilds [context] when the theme changes.
   static ThemeProvider of(BuildContext context) {
     final provider = context
         .dependOnInheritedWidgetOfExactType<ThemeProvider>();

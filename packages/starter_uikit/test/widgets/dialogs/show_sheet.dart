@@ -5,8 +5,7 @@ import 'package:starter_uikit/widgets/dialogs/bottom_sheet_screen.dart';
 import '../../support/pump_app.dart';
 
 extension ShowSheetX on WidgetTester {
-  /// Opens [sheet] through `BottomSheetScreen.show`, the way the app does,
-  /// and returns a getter for the value it pops with.
+  // Opens sheet through `BottomSheetScreen.show`, as the app does; returns a getter for the value it pops with.
   Future<T? Function()> showSheet<T>(Widget sheet) async {
     T? result;
 

@@ -16,17 +16,9 @@ enum AppShimmerMode {
   disabled,
 }
 
-/// One shimmer animation for a whole loading area.
-///
-/// Drives a single animation for a group of placeholders instead of one per
-/// shape: wrap the section in one [AppShimmer] filled with static shapes
-/// ([AppShimmerBox]/[AppShimmerCircle]/[AppShimmerText]). That keeps one
-/// `AnimationController` + shader for the group rather than N animated
-/// builders.
-///
-/// Keep real painted surfaces (card backgrounds, dividers, icons, text,
-/// images) outside [AppShimmer] — anything painted inside the child is masked
-/// by the shimmer shader and will appear as part of the skeleton.
+/// One shimmer animation for a whole loading area: fill it with static
+/// [AppShimmerBox]/[AppShimmerCircle]/[AppShimmerText] shapes. Anything else
+/// painted inside is masked into the skeleton, so keep real surfaces outside.
 class AppShimmer extends StatefulWidget {
   const AppShimmer({
     required this.child,
@@ -137,7 +129,6 @@ class AppShimmerCircle extends StatelessWidget {
 }
 
 /// Static single-line text placeholder for use inside an [AppShimmer].
-///
 /// Pass [style] to derive the placeholder height from the real text style it
 /// stands in for, so the skeleton matches the loaded layout.
 class AppShimmerText extends StatelessWidget {
@@ -165,6 +156,8 @@ class AppShimmerText extends StatelessWidget {
     );
   }
 
+  /// Height of [sampleText] in [style] at the current text scale, or [height]
+  /// when no [style] is given.
   double resolveHeight(BuildContext context) {
     final style = this.style;
     if (style == null) {
@@ -177,7 +170,9 @@ class AppShimmerText extends StatelessWidget {
       textDirection: TextDirection.ltr,
       textScaler: MediaQuery.textScalerOf(context),
     )..layout(maxWidth: maxWidth);
+    final lineHeight = textPainter.height;
+    textPainter.dispose();
 
-    return textPainter.height;
+    return lineHeight;
   }
 }

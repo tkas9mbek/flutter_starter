@@ -5,12 +5,9 @@ import 'package:starter_toolkit/utils/bloc/paginated_data.dart';
 import 'package:starter_uikit/widgets/status/custom_circular_progress_indicator.dart';
 import 'package:starter_uikit/widgets/status/failure_widget.dart';
 
-/// Scrollable list that renders paginated [data] and triggers [onLoadMore] as
-/// the user reaches the end, showing a trailing loading or error indicator.
-///
-/// [status] is the load-more state: `initial`/`loaded` request the next page
-/// once the trailing slot becomes visible, `loading` shows the indicator, and
-/// `failure` shows [errorWidget], else a [FailureWidget.small] for [exception] that retries via [onLoadMore].
+/// List of paginated [data] that calls [onLoadMore] as the end comes into view.
+/// The trailing slot follows [status]: a spinner while loading, and on failure
+/// [errorWidget] or a [FailureWidget.small] that retries.
 class PaginatedListView<T> extends StatelessWidget {
   const PaginatedListView({
     required this.data,
@@ -44,6 +41,20 @@ class PaginatedListView<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final itemCount = data.length + (data.canLoadMore ? 1 : 0);
+    final trailing = _LoadMoreIndicator(
+      status: status,
+      onLoadMore: onLoadMore,
+      loadingIndicator: loadingIndicator,
+      errorWidget: errorWidget,
+      exception: exception,
+    );
+
+    Widget itemAt(BuildContext context, int index) => _PaginatedItem(
+      data: data,
+      index: index,
+      itemBuilder: itemBuilder,
+      trailing: trailing,
+    );
 
     if (separator != null) {
       return ListView.separated(
@@ -56,7 +67,7 @@ class PaginatedListView<T> extends StatelessWidget {
             data.canLoadMore && index == data.length - 1
             ? const SizedBox.shrink()
             : separator!,
-        itemBuilder: buildItem,
+        itemBuilder: itemAt,
       );
     }
 
@@ -66,22 +77,8 @@ class PaginatedListView<T> extends StatelessWidget {
       shrinkWrap: shrinkWrap,
       physics: physics,
       itemCount: itemCount,
-      itemBuilder: buildItem,
+      itemBuilder: itemAt,
     );
-  }
-
-  Widget buildItem(BuildContext context, int index) {
-    if (index >= data.length) {
-      return _LoadMoreIndicator(
-        status: status,
-        onLoadMore: onLoadMore,
-        loadingIndicator: loadingIndicator,
-        errorWidget: errorWidget,
-        exception: exception,
-      );
-    }
-
-    return itemBuilder(context, data.items[index], index);
   }
 }
 
@@ -110,27 +107,51 @@ class SliverPaginatedListView<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final itemCount = data.length + (data.canLoadMore ? 1 : 0);
 
-    return SliverList(
-      delegate: SliverChildBuilderDelegate((context, index) {
-        if (index >= data.length) {
-          return _LoadMoreIndicator(
-            status: status,
-            onLoadMore: onLoadMore,
-            loadingIndicator: loadingIndicator,
-            errorWidget: errorWidget,
-            exception: exception,
-          );
-        }
+    final trailing = _LoadMoreIndicator(
+      status: status,
+      onLoadMore: onLoadMore,
+      loadingIndicator: loadingIndicator,
+      errorWidget: errorWidget,
+      exception: exception,
+    );
 
-        return itemBuilder(context, data.items[index], index);
-      }, childCount: itemCount),
+    return SliverList(
+      delegate: SliverChildBuilderDelegate(
+        (context, index) => _PaginatedItem(
+          data: data,
+          index: index,
+          itemBuilder: itemBuilder,
+          trailing: trailing,
+        ),
+        childCount: itemCount,
+      ),
     );
   }
 }
 
-/// Trailing slot after the last item: requests the next page once when it
-/// enters the tree (or its status settles) in a non-loading state, otherwise
-/// renders the loading or error indicator.
+// The item at index, or trailing in the slot after the last item.
+class _PaginatedItem<T> extends StatelessWidget {
+  const _PaginatedItem({
+    required this.data,
+    required this.index,
+    required this.itemBuilder,
+    required this.trailing,
+  });
+
+  final PaginatedData<T> data;
+  final int index;
+  final Widget Function(BuildContext context, T item, int index) itemBuilder;
+  final Widget trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    return index < data.length
+        ? itemBuilder(context, data.items[index], index)
+        : trailing;
+  }
+}
+
+// Requests the next page once on entering the tree (or when its status settles); else shows loading or error.
 class _LoadMoreIndicator extends StatefulWidget {
   const _LoadMoreIndicator({
     required this.status,

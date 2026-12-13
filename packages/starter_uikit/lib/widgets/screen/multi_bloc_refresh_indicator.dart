@@ -3,11 +3,9 @@ import 'package:starter_toolkit/utils/bloc/refresh_blocs.dart';
 import 'package:starter_toolkit/utils/bloc/refreshable_bloc.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
 
-/// Wraps [child] with a [RefreshIndicator] that coordinates multiple BLoCs.
-///
-/// On pull, runs [refreshBlocs] with [blocs] and [onRefresh] (dispatch the reload events there), so
-/// the indicator stays visible until every bloc's refreshing state is false again or the bloc is
-/// disposed. The spinner is a flat `accent` on `surface` disc unless [color]/[backgroundColor] are set.
+/// Pull-to-refresh over several BLoCs: runs [refreshBlocs] with [blocs] and
+/// [onRefresh], and keeps the spinner until every bloc stops refreshing or is
+/// disposed. Flat `accent` on `surface` unless [color]/[backgroundColor] set.
 class MultiBlocRefreshIndicator extends StatefulWidget {
   const MultiBlocRefreshIndicator({
     required this.child,

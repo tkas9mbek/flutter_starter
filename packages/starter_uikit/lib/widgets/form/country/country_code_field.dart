@@ -3,6 +3,7 @@ import 'package:starter_uikit/theme/theme_provider.dart';
 import 'package:starter_uikit/widgets/dialogs/bottom_sheet_screen.dart';
 import 'package:starter_uikit/widgets/form/country/country_code.dart';
 import 'package:starter_uikit/widgets/misc/app_card.dart';
+import 'package:starter_uikit/widgets/misc/app_tap_area.dart';
 import 'package:starter_uikit/widgets/misc/grouped_rows_card.dart';
 
 /// Flag and dial-code prefix for phone inputs; tapping opens a bottom sheet
@@ -36,8 +37,7 @@ class CountryCodeField extends StatelessWidget {
     final theme = ThemeProvider.of(context).theme;
     final textStyles = ThemeProvider.of(context).textStyles;
 
-    return GestureDetector(
-      behavior: HitTestBehavior.translucent,
+    return AppTapArea(
       onTap: () => _pick(context),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -114,9 +114,9 @@ class _CountryRow extends StatelessWidget {
     final theme = ThemeProvider.of(context).theme;
     final textStyles = ThemeProvider.of(context).textStyles;
 
-    return GestureDetector(
-      behavior: HitTestBehavior.translucent,
+    return AppTapArea(
       onTap: onTap,
+      selected: isSelected,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 52),
         child: Padding(

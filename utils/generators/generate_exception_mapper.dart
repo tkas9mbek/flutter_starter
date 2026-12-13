@@ -5,28 +5,19 @@ import 'package:analyzer/dart/analysis/utilities.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 
-/// Exception mapper code generator.
-///
-/// Parses AppException Freezed class and automatically generates:
-/// - ExceptionUiMapper methods with localization
-/// - ExceptionUiMapperDecorator delegations
-///
-/// Run this generator after modifying AppException factories:
-/// ```bash
-/// dart run utils/generators/generate_exception_mapper.dart
-/// ```
+// Writes the mapper and its decorator from AppException's @ExceptionUiConfig subclasses; rerun after changing them.
 Future<void> main() async {
   print('🔍 Analyzing AppException...');
 
-  final exceptionFilePath =
+  const exceptionFilePath =
       'packages/starter_toolkit/lib/data/exceptions/app_exception.dart';
 
-  final factories = await ExceptionAnalyzer.analyze(exceptionFilePath);
-  print('✅ Found ${factories.length} exception factories');
+  final exceptions = await ExceptionAnalyzer.analyze(exceptionFilePath);
+  print('✅ Found ${exceptions.length} exception classes');
 
   print('📝 Generating mapper code...');
 
-  final generator = ExceptionUiMapperGenerator(factories);
+  final generator = ExceptionUiMapperGenerator(exceptions);
 
   await generator.writeToFiles(
     mapperFilePath:
@@ -37,59 +28,56 @@ Future<void> main() async {
 
   print('✅ Code generation complete!');
   print('');
-  print('Don\'t forget to run:');
+  print("Don't forget to run:");
   print('  dart format .');
   print(
     '  fvm flutter pub run build_runner build --delete-conflicting-outputs',
   );
 }
 
-/// Parsed exception class information
-class ExceptionFactory {
-  final String className;
-  final List<FactoryParameter> parameters;
-  final ExceptionUiConfigData config;
-  final bool canRetry;
-
-  ExceptionFactory({
+// One `AppException` subclass with its fields and UI config.
+class ParsedException {
+  ParsedException({
     required this.className,
-    required this.parameters,
+    required this.fields,
     required this.config,
     required this.canRetry,
   });
 
+  final String className;
+  final List<ExceptionField> fields;
+  final ExceptionUiConfigData config;
+
+  // As Dart source: a literal, or an expression that asks the exception itself.
+  final String canRetry;
+
   String get mapperMethodName => 'map${className.replaceAll('Exception', '')}';
 }
 
-class FactoryParameter {
+class ExceptionField {
+  ExceptionField({required this.name, required this.type});
+
   final String name;
   final String type;
-  final bool isRequired;
-
-  FactoryParameter({
-    required this.name,
-    required this.type,
-    required this.isRequired,
-  });
 }
 
 class ExceptionUiConfigData {
+  ExceptionUiConfigData({
+    required this.descriptionKey,
+    this.titleKey,
+    this.snackbarKey,
+  });
+
   final String? titleKey;
   final String descriptionKey;
   final String? snackbarKey;
-
-  ExceptionUiConfigData({
-    this.titleKey,
-    required this.descriptionKey,
-    this.snackbarKey,
-  });
 }
 
-/// Analyzes AppException sealed class hierarchy
+// Collects the `AppException` subclasses annotated with `@ExceptionUiConfig`.
 class ExceptionAnalyzer extends SimpleAstVisitor<void> {
-  final List<ExceptionFactory> factories = [];
+  final List<ParsedException> exceptions = [];
 
-  static Future<List<ExceptionFactory>> analyze(String filePath) async {
+  static Future<List<ParsedException>> analyze(String filePath) async {
     final parseResult = parseFile(
       path: filePath,
       featureSet: FeatureSet.latestLanguageVersion(),
@@ -104,214 +92,225 @@ class ExceptionAnalyzer extends SimpleAstVisitor<void> {
     final visitor = ExceptionAnalyzer();
     parseResult.unit.visitChildren(visitor);
 
-    return visitor.factories;
+    return visitor.exceptions;
   }
 
   @override
   void visitClassDeclaration(ClassDeclaration node) {
-    // Find sealed exception subclasses (not the base AppException class)
     final extendsClause = node.extendsClause;
+
     if (extendsClause != null &&
-        extendsClause.superclass.name2.toString() == 'AppException') {
+        extendsClause.superclass.name.lexeme == 'AppException') {
       _parseExceptionClass(node);
     }
   }
 
   void _parseExceptionClass(ClassDeclaration classNode) {
-    final className = classNode.name.lexeme;
-
     final config = _parseAnnotation(classNode);
-    if (config == null) return;
 
-    // Find fields (which correspond to constructor parameters)
-    final parameters = <FactoryParameter>[];
-    for (final member in classNode.members) {
-      if (member is FieldDeclaration) {
-        for (final variable in member.fields.variables) {
-          final fieldName = variable.name.lexeme;
-          final fieldType = member.fields.type?.toString() ?? 'dynamic';
+    if (config == null) {
+      return;
+    }
 
-          // Skip name and canRetry fields as they are getters
-          if (fieldName == 'name' || fieldName == 'canRetry') continue;
-
-          // Determine if required based on nullability
-          final isRequired = !fieldType.endsWith('?');
-
-          parameters.add(
-            FactoryParameter(
-              name: fieldName,
-              type: fieldType,
-              isRequired: isRequired,
+    final className = classNode.name.lexeme;
+    final fields = [
+      for (final member in classNode.members)
+        if (member is FieldDeclaration)
+          for (final variable in member.fields.variables)
+            ExceptionField(
+              name: variable.name.lexeme,
+              type: member.fields.type?.toSource() ?? 'dynamic',
             ),
-          );
-        }
-      }
-    }
+    ];
 
-    // Find canRetry getter value
-    var canRetry = true; // default
-    for (final member in classNode.members) {
-      if (member is MethodDeclaration &&
-          member.isGetter &&
-          member.name.lexeme == 'canRetry') {
-        final body = member.body;
-        if (body is ExpressionFunctionBody) {
-          final expression = body.expression;
-          if (expression is BooleanLiteral) {
-            canRetry = expression.value;
-          }
-        }
-        break;
-      }
-    }
-
-    factories.add(
-      ExceptionFactory(
+    exceptions.add(
+      ParsedException(
         className: className,
-        parameters: parameters,
+        fields: fields,
         config: config,
-        canRetry: canRetry,
+        canRetry: _parseCanRetry(classNode, fields),
       ),
     );
   }
 
+  // A literal getter is copied; any other is asked at runtime on an exception rebuilt from the mapper's arguments.
+  String _parseCanRetry(
+    ClassDeclaration classNode,
+    List<ExceptionField> fields,
+  ) {
+    final getter = classNode.members
+        .whereType<MethodDeclaration>()
+        .where((member) => member.isGetter && member.name.lexeme == 'canRetry')
+        .firstOrNull;
+
+    if (getter == null) {
+      return 'true';
+    }
+
+    final body = getter.body;
+
+    if (body is ExpressionFunctionBody && body.expression is BooleanLiteral) {
+      return (body.expression as BooleanLiteral).value.toString();
+    }
+
+    return '${_rebuildExpression(classNode, fields)}.canRetry';
+  }
+
+  String _rebuildExpression(
+    ClassDeclaration classNode,
+    List<ExceptionField> fields,
+  ) {
+    final className = classNode.name.lexeme;
+    final constructor = classNode.members
+        .whereType<ConstructorDeclaration>()
+        .where((member) => member.name == null)
+        .firstOrNull;
+
+    if (constructor == null) {
+      throw Exception('$className needs an unnamed constructor');
+    }
+
+    final fieldNames = fields.map((field) => field.name).toSet();
+    final arguments = <String>[];
+
+    for (final parameter in constructor.parameters.parameters) {
+      final name = parameter.name?.lexeme;
+
+      if (name == null || !fieldNames.contains(name)) {
+        throw Exception(
+          '$className: constructor parameter $name is not a field, '
+          'so the generated mapper cannot rebuild it to read canRetry',
+        );
+      }
+
+      arguments.add(parameter.isNamed ? '$name: $name' : name);
+    }
+
+    return '$className(${arguments.join(', ')})';
+  }
+
   ExceptionUiConfigData? _parseAnnotation(ClassDeclaration classNode) {
     for (final annotation in classNode.metadata) {
-      final name = annotation.name.toString();
-      if (name == 'ExceptionUiConfig') {
-        final args = annotation.arguments?.arguments ?? [];
+      if (annotation.name.toSource() != 'ExceptionUiConfig') {
+        continue;
+      }
 
-        String? titleKey;
-        String? descriptionKey;
-        String? snackbarKey;
+      String? titleKey;
+      String? descriptionKey;
+      String? snackbarKey;
 
-        for (final arg in args) {
-          if (arg is NamedExpression) {
-            final argName = arg.name.label.name;
-            final value = arg.expression;
-
-            switch (argName) {
-              case 'titleKey':
-                titleKey = _extractStringValue(value);
-              case 'descriptionKey':
-                descriptionKey = _extractStringValue(value);
-              case 'snackbarKey':
-                snackbarKey = _extractStringValue(value);
-            }
-          }
+      for (final argument in annotation.arguments?.arguments ?? []) {
+        if (argument is! NamedExpression) {
+          continue;
         }
 
-        if (descriptionKey == null) {
-          throw Exception(
-            'ExceptionUiConfig must have descriptionKey for ${classNode.name.lexeme}',
-          );
-        }
+        final value = _extractStringValue(argument.expression);
 
-        return ExceptionUiConfigData(
-          titleKey: titleKey,
-          descriptionKey: descriptionKey,
-          snackbarKey: snackbarKey,
+        switch (argument.name.label.name) {
+          case 'titleKey':
+            titleKey = value;
+          case 'descriptionKey':
+            descriptionKey = value;
+          case 'snackbarKey':
+            snackbarKey = value;
+        }
+      }
+
+      if (descriptionKey == null) {
+        throw Exception(
+          'ExceptionUiConfig must have descriptionKey for ${classNode.name.lexeme}',
         );
       }
+
+      return ExceptionUiConfigData(
+        titleKey: titleKey,
+        descriptionKey: descriptionKey,
+        snackbarKey: snackbarKey,
+      );
     }
 
     return null;
   }
 
-  String? _extractStringValue(Expression expression) {
-    if (expression is SimpleStringLiteral) {
-      return expression.value;
-    }
-    return null;
-  }
+  String? _extractStringValue(Expression expression) =>
+      expression is SimpleStringLiteral ? expression.value : null;
 }
 
-/// Generates ExceptionUiMapper boilerplate code
+// Writes the mapper methods and decorator delegations between their markers.
 class ExceptionUiMapperGenerator {
-  final List<ExceptionFactory> factories;
+  ExceptionUiMapperGenerator(this.exceptions);
 
-  ExceptionUiMapperGenerator(this.factories);
+  final List<ParsedException> exceptions;
 
   String generateMapperMethods() {
-    final buffer = StringBuffer();
+    final buffer = StringBuffer()
+      ..writeln('  /// Maps domain exception to UI model')
+      ..writeln('  ExceptionUiModel map(AppException exception) {')
+      ..writeln('    return switch (exception) {');
 
-    buffer.writeln('  /// Maps domain exception to UI model');
-    buffer.writeln('  ExceptionUiModel map(AppException exception) {');
-    buffer.writeln('    return switch (exception) {');
-
-    for (final factory in factories) {
-      if (factory.parameters.isEmpty) {
+    for (final exception in exceptions) {
+      if (exception.fields.isEmpty) {
         buffer.writeln(
-          '      ${factory.className}() => ${factory.mapperMethodName}(),',
+          '      ${exception.className}() => ${exception.mapperMethodName}(),',
         );
       } else {
-        final destructuredParams = factory.parameters
-            .map((p) => '${p.name}: final ${p.name}')
+        final destructuredFields = exception.fields
+            .map((field) => '${field.name}: final ${field.name}')
             .join(', ');
-        final paramNames = factory.parameters.map((p) => p.name).join(', ');
+        final fieldNames = exception.fields
+            .map((field) => field.name)
+            .join(', ');
         buffer.writeln(
-          '      ${factory.className}($destructuredParams) => ${factory.mapperMethodName}($paramNames),',
+          '      ${exception.className}($destructuredFields) => ${exception.mapperMethodName}($fieldNames),',
         );
       }
     }
 
-    buffer.writeln('    };');
-    buffer.writeln('  }');
-    buffer.writeln();
+    buffer
+      ..writeln('    };')
+      ..writeln('  }')
+      ..writeln();
 
-    for (final factory in factories) {
-      buffer.write(_generateMapMethod(factory));
-      buffer.writeln();
+    for (final exception in exceptions) {
+      buffer
+        ..write(_generateMapMethod(exception))
+        ..writeln();
     }
 
     return buffer.toString();
   }
 
-  String _generateMapMethod(ExceptionFactory factory) {
-    final buffer = StringBuffer();
-
-    buffer.writeln('  /// Maps ${factory.className}');
-    buffer.writeln('  @protected');
-    buffer.write('  ExceptionUiModel ${factory.mapperMethodName}(');
-
-    final params = factory.parameters
-        .map((p) => '${p.type} ${p.name}')
-        .join(', ');
-    buffer.write(params);
-    buffer.writeln(') {');
-
-    final config = factory.config;
-
-    buffer.writeln('    return ExceptionUiModel(');
-
-    // Required parameters first
-    final hasMessage = factory.parameters.any((p) => p.name == 'message');
-    if (hasMessage) {
-      buffer.writeln(
-        '      description: message ?? _localizer.${config.descriptionKey},',
-      );
-    } else {
-      buffer.writeln('      description: _localizer.${config.descriptionKey},');
-    }
-
+  String _generateMapMethod(ParsedException exception) {
+    final config = exception.config;
+    final hasMessage = exception.fields.any((field) => field.name == 'message');
+    final fallback = hasMessage ? 'message ?? ' : '';
     final snackbarKey = config.snackbarKey ?? config.descriptionKey;
-    if (hasMessage) {
-      buffer.writeln(
-        '      snackbarDescription: message ?? _localizer.$snackbarKey,',
-      );
-    } else {
-      buffer.writeln('      snackbarDescription: _localizer.$snackbarKey,');
-    }
+    final parameters = exception.fields
+        .map((field) => '${field.type} ${field.name}')
+        .join(', ');
 
-    // Optional parameters after required
+    final buffer = StringBuffer()
+      ..writeln('  /// Maps ${exception.className}')
+      ..writeln('  @protected')
+      ..writeln(
+        '  ExceptionUiModel ${exception.mapperMethodName}($parameters) {',
+      )
+      ..writeln('    return ExceptionUiModel(')
+      ..writeln(
+        '      description: ${fallback}_localizer.${config.descriptionKey},',
+      )
+      ..writeln(
+        '      snackbarDescription: ${fallback}_localizer.$snackbarKey,',
+      );
+
     if (config.titleKey != null) {
       buffer.writeln('      title: _localizer.${config.titleKey},');
     }
 
-    buffer.writeln('      canRetry: ${factory.canRetry},');
-
-    buffer.writeln('    );');
-    buffer.writeln('  }');
+    buffer
+      ..writeln('      canRetry: ${exception.canRetry},')
+      ..writeln('    );')
+      ..writeln('  }');
 
     return buffer.toString();
   }
@@ -319,22 +318,19 @@ class ExceptionUiMapperGenerator {
   String generateDecoratorDelegations() {
     final buffer = StringBuffer();
 
-    for (final factory in factories) {
-      buffer.writeln('  @override');
-      buffer.write('  ExceptionUiModel ${factory.mapperMethodName}(');
-
-      final params = factory.parameters
-          .map((p) => '${p.type} ${p.name}')
+    for (final exception in exceptions) {
+      final parameters = exception.fields
+          .map((field) => '${field.type} ${field.name}')
           .join(', ');
-      buffer.write(params);
+      final fieldNames = exception.fields.map((field) => field.name).join(', ');
 
-      buffer.write(') => wrapped.${factory.mapperMethodName}(');
-
-      final paramNames = factory.parameters.map((p) => p.name).join(', ');
-      buffer.write(paramNames);
-
-      buffer.writeln(');');
-      buffer.writeln();
+      buffer
+        ..writeln('  @override')
+        ..writeln(
+          '  ExceptionUiModel ${exception.mapperMethodName}($parameters) => '
+          'wrapped.${exception.mapperMethodName}($fieldNames);',
+        )
+        ..writeln();
     }
 
     return buffer.toString();
@@ -344,18 +340,15 @@ class ExceptionUiMapperGenerator {
     required String mapperFilePath,
     required String decoratorFilePath,
   }) async {
-    final mapperFile = File(mapperFilePath);
-    final decoratorFile = File(decoratorFilePath);
-
     await _updateFile(
-      mapperFile,
+      File(mapperFilePath),
       startMarker: '  // START GENERATED METHODS',
       endMarker: '  // END GENERATED METHODS',
       content: generateMapperMethods(),
     );
 
     await _updateFile(
-      decoratorFile,
+      File(decoratorFilePath),
       startMarker: '  // START GENERATED DELEGATIONS',
       endMarker: '  // END GENERATED DELEGATIONS',
       content: generateDecoratorDelegations(),
@@ -372,19 +365,22 @@ class ExceptionUiMapperGenerator {
     final buffer = StringBuffer();
 
     var inGeneratedSection = false;
-    var foundSection = false;
+    var foundStart = false;
+    var foundEnd = false;
 
     for (final line in lines) {
       if (line.contains(startMarker)) {
         inGeneratedSection = true;
-        foundSection = true;
-        buffer.writeln(line);
-        buffer.write(content);
+        foundStart = true;
+        buffer
+          ..writeln(line)
+          ..write(content);
         continue;
       }
 
       if (line.contains(endMarker)) {
         inGeneratedSection = false;
+        foundEnd = foundStart;
         buffer.writeln(line);
         continue;
       }
@@ -394,8 +390,10 @@ class ExceptionUiMapperGenerator {
       }
     }
 
-    if (!foundSection) {
-      throw Exception('Could not find generation markers in ${file.path}');
+    if (!foundStart || !foundEnd) {
+      throw Exception(
+        'Missing "${startMarker.trim()}" or a following "${endMarker.trim()}" in ${file.path}; nothing was written',
+      );
     }
 
     await file.writeAsString(buffer.toString());

@@ -1,8 +1,10 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:starter_uikit/example/widgets/example_section.dart';
 import 'package:starter_uikit/l10n/generated/l10n.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
 import 'package:starter_uikit/widgets/app_bar/title_app_bar.dart';
+import 'package:starter_uikit/widgets/button/app_add_button.dart';
 import 'package:starter_uikit/widgets/button/app_elevated_button.dart';
 import 'package:starter_uikit/widgets/button/app_outlined_button.dart';
 import 'package:starter_uikit/widgets/status/notification_snack_bar.dart';
@@ -48,7 +50,8 @@ class _ButtonsExampleScreenState extends State<ButtonsExampleScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          _Section(
+          ExampleSection(
+            crossAxisAlignment: CrossAxisAlignment.start,
             title: localizer.elevatedButton,
             children: [
               AppElevatedButton.big(
@@ -68,10 +71,16 @@ class _ButtonsExampleScreenState extends State<ButtonsExampleScreen> {
               ),
             ],
           ),
-          _Section(
+          ExampleSection(
+            crossAxisAlignment: CrossAxisAlignment.start,
             title: localizer.outlinedButton,
             children: [
               AppOutlinedButton.big(
+                context: context,
+                text: localizer.outlinedButton,
+                onPressed: _showNotification,
+              ),
+              AppOutlinedButton.medium(
                 context: context,
                 text: localizer.outlinedButton,
                 onPressed: _showNotification,
@@ -83,7 +92,8 @@ class _ButtonsExampleScreenState extends State<ButtonsExampleScreen> {
               ),
             ],
           ),
-          _Section(
+          ExampleSection(
+            crossAxisAlignment: CrossAxisAlignment.start,
             title: localizer.disabledButton,
             children: [
               AppElevatedButton.big(
@@ -98,7 +108,8 @@ class _ButtonsExampleScreenState extends State<ButtonsExampleScreen> {
               ),
             ],
           ),
-          _Section(
+          ExampleSection(
+            crossAxisAlignment: CrossAxisAlignment.start,
             title: localizer.loadingButton,
             children: [
               AppElevatedButton.big(
@@ -113,9 +124,24 @@ class _ButtonsExampleScreenState extends State<ButtonsExampleScreen> {
                 onPressed: _isLoading ? null : _simulateLoading,
                 loading: _isLoading,
               ),
+              // Loading outranks disabled: this one still looks like it is loading.
+              AppElevatedButton.big(
+                context: context,
+                text: localizer.loadingButton,
+                enabled: false,
+                loading: true,
+              ),
             ],
           ),
           _DestructiveSection(onPressed: _showNotification),
+          // One instance only: two floating buttons on a route share a hero tag.
+          ExampleSection(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            title: 'Add button',
+            children: [
+              AppAddButton(tooltip: 'Add item', onPressed: _showNotification),
+            ],
+          ),
         ],
       ),
     );
@@ -133,7 +159,8 @@ class _DestructiveSection extends StatelessWidget {
     final textStyles = ThemeProvider.of(context).textStyles;
 
     // Destructive actions reuse AppElevatedButton with the status fill.
-    return _Section(
+    return ExampleSection(
+      crossAxisAlignment: CrossAxisAlignment.start,
       title: 'Destructive',
       children: [
         AppElevatedButton(
@@ -146,36 +173,6 @@ class _DestructiveSection extends StatelessWidget {
           onPressed: onPressed,
         ),
       ],
-    );
-  }
-}
-
-class _Section extends StatelessWidget {
-  const _Section({required this.title, required this.children});
-
-  final String title;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = ThemeProvider.of(context).theme;
-    final textStyles = ThemeProvider.of(context).textStyles;
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            title,
-            style: textStyles.mediumBody13.copyWith(color: theme.textSecondary),
-          ),
-          for (final child in children) ...[
-            const SizedBox(height: 12),
-            Align(alignment: Alignment.centerLeft, child: child),
-          ],
-        ],
-      ),
     );
   }
 }

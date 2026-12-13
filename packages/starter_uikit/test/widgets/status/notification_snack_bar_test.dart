@@ -14,9 +14,7 @@ void main() {
     ),
   );
 
-  // The bar renders its message inside a RichText next to a WidgetSpan icon, so match by substring.
-  Finder findBarText(String text) =>
-      find.textContaining(text, findRichText: true);
+  Finder findBarText(String text) => find.text(text);
 
   Future<void> trigger(WidgetTester tester) async {
     await tester.tap(find.text('trigger'));

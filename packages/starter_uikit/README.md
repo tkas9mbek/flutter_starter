@@ -7,11 +7,11 @@ Reusable UI components and theme system for Flutter applications, built on a fla
 This package provides:
 
 - **Theme System**: Light/dark `AppTheme` role tokens over the `AppColors` palette, `AppTextStyles`, `AppRadii`, `ThemeProvider` and `themeDataFromTheme`
-- **Surfaces**: `AppCard`, `GroupedRowsCard` + `AppListTile`, `StatusPill`
+- **Surfaces**: `AppCard`, `GroupedRowsCard` + `AppListTile`, `StatusPill`, and `SectionLabel` above them
 - **Tap targets**: `AppTapArea` — an `InkWell` with button semantics for anything tappable (never a bare `GestureDetector`)
 - **Status Widgets**: Loading indicators, empty states, failure widgets, full-screen `AppStatusScreen`, shimmer skeletons
 - **App Bars & Navigation**: Title, base and transparent app bars, back button, bottom nav bar
-- **Buttons**: Elevated and outlined buttons (`big`/`medium`/`small`) with loading states
+- **Buttons**: Elevated and outlined buttons (`big`/`medium`/`small`) with loading states, and the floating `AppAddButton`
 - **Form Components**: Text, dropdown, checkbox, radio/checkbox groups, date/time pickers, OTP and country-code fields
 - **Dialogs**: Bottom sheets (confirmation, dropdown, date, date range, time)
 - **Screen helpers**: Paginated lists (a failed load-more shows a retry row for the passed `exception`), multi-BLoC pull-to-refresh
@@ -216,6 +216,8 @@ AppOutlinedButton.big(
 
 Both use `AppRadii.control` and medium-weight labels; `.big`/`.medium` stretch to full width by default, `.small` hugs its content.
 
+`AppAddButton(tooltip: ..., onPressed: ...)` (`widgets/button/app_add_button.dart`) is the flat floating "+" for a `Scaffold.floatingActionButton`; pass a localized `tooltip`.
+
 ### App Bars
 
 ```dart
@@ -296,7 +298,17 @@ AppDatePickerField(
 )
 ```
 
-Every field paints one shared `TextFieldVisualState` (`idle`, `focused`, `error`, `disabled`) through its `TextFieldDecoration`; custom decorations implement `buildWithState`. Inline validation text is `FieldErrorText`. Other form widgets: `AppCheckboxGroup`, `AppRadioGroup`, `AppTimePickerField`, `ControllerTextField`, `OtpCodeField`, `CountryCodeField`.
+Every field paints one shared `TextFieldVisualState` (`idle`, `focused`, `error`, `disabled`) through its `TextFieldDecoration`; custom decorations implement `buildWithState`. Inline validation text is `FieldErrorText`. With the default `FilledTextFieldDecoration` a single-line field is 52 px tall at text scale 1; more lines or larger text grow it. Other form widgets: `AppCheckboxGroup`, `AppRadioGroup`, `AppTimePickerField`, `ControllerTextField`, `OtpCodeField`, `CountryCodeField`.
+
+`ControllerTextField` takes two kinds of leading content: `prefixIcon` is always shown, centred before the input with an 8 px gap (a search glyph); `prefix` appears once the field is focused or filled, on the text baseline (a dial code).
+
+```dart
+ControllerTextField(
+  controller: searchController,
+  hint: 'Search',
+  prefixIcon: const SvgIcon(UiSvgIcons.searchGlyph, size: 20),
+)
+```
 
 ### Notifications
 
@@ -392,9 +404,10 @@ The menu is a `GroupedRowsCard` of `AppListTile`s (light/dark toggle in the app 
 - **Status Widgets** - Loading, empty, failure states, snackbars, `AppStatusScreen`
 - **App Bars** - Title, base, and transparent app bars
 - **Dialogs** - Date, date range and time pickers, confirmation and dropdown sheets
-- **Text Widgets** - Title/subtitle, auto-formatted text, bulleted lists
+- **Text Widgets** - Title/subtitle, `SectionLabel`, auto-formatted text, bulleted lists
 - **Misc Widgets** - `AppCard`, `AppTapArea`, `GroupedRowsCard`/`AppListTile`, `StatusPill`, avatars, dividers, progress indicators
 - **Pagination** - Paginated list with pull-to-refresh
+- **Layout Widgets** - Bottom nav bar, animated switcher, multi-bloc refresh, sliver list, safe-area box, keyboard helpers
 
 Widget behavior tests live in `test/widgets/` (shared `test/support/pump_app.dart`):
 

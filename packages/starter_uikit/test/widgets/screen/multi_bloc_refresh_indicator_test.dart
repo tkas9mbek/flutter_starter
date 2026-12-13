@@ -20,8 +20,7 @@ void main() {
     ),
   );
 
-  // StreamSubscription.cancel() inside the widget only resolves on the real
-  // event loop, so the fake-async clock alone never lets the refresh finish.
+  // The widget's StreamSubscription.cancel() resolves only on the real event loop, not the fake-async clock.
   Future<void> finishRefresh(
     WidgetTester tester,
     List<_FakeRefreshableBloc> blocs,

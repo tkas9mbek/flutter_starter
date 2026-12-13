@@ -1,12 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:starter_uikit/theme/app_colors.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
 import 'package:starter_uikit/widgets/status/custom_circular_progress_indicator.dart';
-
-// Raw palette on purpose: the fallback needs several fills, each deep enough
-// for the `onPrimary` initial in both brightnesses.
-final _colors = [AppColors.navy600, AppColors.greenDark, AppColors.cyan700];
 
 /// Circular avatar that loads [imageUrl] with caching, showing a spinner
 /// while loading. On error it falls back to [placeholder], or to the first
@@ -29,12 +24,13 @@ class NetworkImageAvatar extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = ThemeProvider.of(context).theme;
     final textStyles = ThemeProvider.of(context).textStyles;
-    final randomColor = _colors[imageUrl.hashCode % _colors.length];
+    final fills = theme.avatarFills;
+    final fill = fills[imageUrl.hashCode % fills.length];
 
     return Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(shape: BoxShape.circle, color: randomColor),
+      decoration: BoxDecoration(shape: BoxShape.circle, color: fill),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(size / 2),
         child: CachedNetworkImage(

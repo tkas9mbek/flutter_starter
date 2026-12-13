@@ -6,10 +6,9 @@ import 'package:starter_uikit/widgets/media/svg_icon.dart';
 import 'package:starter_uikit/widgets/misc/app_tap_area.dart';
 import 'package:starter_uikit/widgets/status/custom_circular_progress_indicator.dart';
 
-/// Row for a `GroupedRowsCard`: leading [icon], [title] with optional
-/// [subtitle], and a trailing [value] label. A tappable, non-[danger] row
-/// without a custom [trailing] ends in a chevron; [loading] swaps it for a
-/// spinner and ignores taps until it clears.
+/// `GroupedRowsCard` row: [icon], [title]/[subtitle] and a [value] label. A
+/// tappable non-[danger] row ends in a chevron unless [trailing] is set;
+/// [loading] swaps it for a spinner and ignores taps.
 class AppListTile extends StatelessWidget {
   const AppListTile({
     required this.title,
@@ -61,8 +60,7 @@ class AppListTile extends StatelessWidget {
                     title: title,
                     subtitle: subtitle,
                     danger: danger,
-                    // Big text: the value and trailing widget go under the
-                    // title instead of squeezing it into one letter per line.
+                    // Big text: value and trailing go under the title instead of squeezing it to a letter per line.
                     stackedValue: context.hasLargeText ? value : null,
                     stackedTrailing: context.hasLargeText ? trailing : null,
                   ),

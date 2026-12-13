@@ -67,6 +67,10 @@ class _AppDropdownFieldState<T extends Object>
     super.initState();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+
       controller = FormBuilder.of(context)?.fields[widget.name];
       textController = FormBuilder.of(context)?.fields[textFieldName];
     });
@@ -88,7 +92,7 @@ class _AppDropdownFieldState<T extends Object>
       ),
     );
 
-    if (selected != null) {
+    if (mounted && selected != null) {
       controller?.didChange(selected);
       textController?.didChange(widget.optionLabelBuilder(selected));
     }

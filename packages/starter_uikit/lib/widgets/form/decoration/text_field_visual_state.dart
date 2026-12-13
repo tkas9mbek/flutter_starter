@@ -28,6 +28,7 @@ enum TextFieldVisualState {
     _ => fill ?? theme.surface,
   };
 
+  /// Container outline: accent while focused, error text color when invalid.
   Color borderColor(AppTheme theme) => switch (this) {
     TextFieldVisualState.idle || TextFieldVisualState.disabled => theme.border,
     TextFieldVisualState.focused => theme.accent,

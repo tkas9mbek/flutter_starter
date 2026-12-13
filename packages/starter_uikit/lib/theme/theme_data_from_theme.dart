@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:starter_uikit/resources/resources.dart';
 import 'package:starter_uikit/theme/app_colors.dart';
 import 'package:starter_uikit/theme/app_radii.dart';
@@ -7,11 +6,9 @@ import 'package:starter_uikit/theme/app_text_styles.dart';
 import 'package:starter_uikit/theme/app_theme.dart';
 import 'package:starter_uikit/widgets/media/svg_icon.dart';
 
-/// Projects an [AppTheme] onto Material's [ThemeData], for the widgets the uikit does not own.
-///
-/// Flat design: no elevation, shadow, ripple or surface tint anywhere, and
-/// every outline is a 1px border. Input borders are stripped because uikit
-/// form fields draw their own container and error state.
+/// Projects an [AppTheme] onto Material's [ThemeData] for widgets the uikit
+/// does not own: flat (no elevation, shadow, ripple or tint), 1px outlines, no
+/// input borders, since uikit fields draw their own box and error state.
 ThemeData themeDataFromTheme({
   required AppTheme theme,
   required AppTextStyles textStyles,
@@ -93,8 +90,7 @@ ThemeData themeDataFromTheme({
     splashFactory: NoSplash.splashFactory,
     highlightColor: AppColors.transparent,
     splashColor: AppColors.transparent,
-    // The app bar is the same color as the scaffold, so the screen reads as
-    // one flat plane that only scrolls beneath it.
+    // Same color as the scaffold, so the screen reads as one flat plane that scrolls beneath it.
     appBarTheme: AppBarTheme(
       backgroundColor: theme.background,
       surfaceTintColor: AppColors.transparent,
@@ -105,9 +101,7 @@ ThemeData themeDataFromTheme({
       titleTextStyle: textStyles.mediumTitle20,
       iconTheme: IconThemeData(color: theme.textPrimary),
       actionsIconTheme: IconThemeData(color: theme.textPrimary),
-      systemOverlayStyle: isDark
-          ? SystemUiOverlayStyle.light
-          : SystemUiOverlayStyle.dark,
+      systemOverlayStyle: theme.systemOverlayStyle,
     ),
     // Keeps the implicit `BackButton` of every pushed screen but swaps Material's glyph for the SVG set's.
     actionIconTheme: const ActionIconThemeData(

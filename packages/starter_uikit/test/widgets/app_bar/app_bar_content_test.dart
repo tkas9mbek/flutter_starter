@@ -68,6 +68,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(backChevron, findsOneWidget);
+      expect(find.bySemanticsLabel(tester.uikitL10n.back), findsOneWidget);
 
       await tester.tap(backChevron);
       await tester.pumpAndSettle();
@@ -93,5 +94,28 @@ void main() {
       expect(find.text('Details'), findsOneWidget);
       expect(backChevron, findsNothing);
     });
+
+    for (final subtitle in [null, const Text('Edited a moment ago')]) {
+      testWidgets(
+        'a long title ${subtitle == null ? '' : 'with an unstyled subtitle '}'
+        'fits the bar at an accessibility text size',
+        (tester) async {
+          await tester.pumpApp(
+            MediaQuery(
+              data: const MediaQueryData(textScaler: TextScaler.linear(3)),
+              child: SizedBox(
+                height: 52,
+                child: AppBarContent(
+                  title: 'A settings screen title that is far too long',
+                  subtitle: subtitle,
+                ),
+              ),
+            ),
+          );
+
+          expect(tester.takeException(), isNull);
+        },
+      );
+    }
   });
 }

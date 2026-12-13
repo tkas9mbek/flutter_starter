@@ -14,6 +14,19 @@ void main() => group('AppBarBackButton', () {
     expect(taps, 1);
   });
 
+  testWidgets('is announced as a localized back button', (tester) async {
+    final handle = tester.ensureSemantics();
+
+    await tester.pumpApp(AppBarBackButton(onTap: () {}));
+
+    expect(
+      tester.getSemantics(find.byType(AppBarBackButton)),
+      isSemantics(label: tester.uikitL10n.back, isButton: true),
+    );
+
+    handle.dispose();
+  });
+
   testWidgets('pops the current route by default', (tester) async {
     await tester.pumpApp(
       Builder(

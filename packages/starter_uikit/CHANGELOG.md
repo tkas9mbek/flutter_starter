@@ -6,12 +6,20 @@ All notable changes to starter_uikit will be documented in this file.
 
 ### Added
 - `PaginatedListView` and `SliverPaginatedListView` take an `exception` and render a retry row for a failed load-more
+- `SectionLabel` and `AppAddButton`; `ControllerTextField.prefixIcon` (always visible, centred, 8 px before the input); `OtpCodeField.onChanged`
+- Theme tokens `avatarFills` and `barrier`; a "Layout" gallery screen and the missing disabled and loading states
 
 ### Changed
 - `MultiBlocRefreshIndicator` delegates to `refreshBlocs()` and no longer hangs on a bloc closed mid-refresh
+- Single-line text, picker and dropdown fields are 52 px tall instead of 65–66; more lines and large text still grow them
+- Bottom sheets dim the page instead of covering it
+- Removed `PaginatedListView.buildItem`
 
 ### Fixed
 - A title app bar rebuilt while another screen covered it gained a back chevron and kept it after that screen closed
+- Icon-only taps are reachable by screen readers and keyboards; the bottom nav announces the selected tab
+- Loading and disabled buttons, the disabled time field, OTP backspace and paste, app bar titles at large text sizes, `FailureWidget.large` in scroll views and `AppRadioGroup` errors
+- Picker and dropdown fields no longer throw when removed while their sheet is open; a picker error reaches the caller and the EXIF fix keeps format and quality
 
 ## [3.2.0] - 2026-10-21
 
