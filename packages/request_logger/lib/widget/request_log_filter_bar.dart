@@ -36,7 +36,7 @@ class RequestLogFilterBar extends StatelessWidget {
             hint: strings.searchHint,
             hasClearButton: true,
             textInputAction: TextInputAction.search,
-            prefix: SvgIcon(
+            prefixIcon: SvgIcon(
               UiSvgIcons.searchGlyph,
               size: 20,
               color: theme.textTertiary,

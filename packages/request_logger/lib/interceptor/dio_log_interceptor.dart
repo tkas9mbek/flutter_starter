@@ -10,9 +10,8 @@ import 'package:request_logger/interceptor/request_log_dio_mapper.dart';
 import 'package:request_logger/store/request_log_store.dart';
 
 /// Mirrors every Dio call into a [RequestLogStore], redacted before it is stored.
-///
-/// Add it LAST so it sees the final request and the final response or error. Logging never breaks a call:
-/// every capture is guarded and the handler always continues, exactly once.
+/// Add it LAST so it sees the final request and the final response or error.
+/// Logging never breaks a call: every capture is guarded and the handler always continues, exactly once.
 final class DioLogInterceptor extends Interceptor {
   /// [redaction] defaults to [LogRedaction.standard]; [hiddenHeaders] and
   /// [hiddenFields] are exact names hidden on top of it.
@@ -85,7 +84,7 @@ final class DioLogInterceptor extends Interceptor {
     handler.next(err);
   }
 
-  /// A failing gate counts as closed.
+  // A failing gate counts as closed.
   Future<void> _open(RequestOptions options) async {
     try {
       if (await _gate.isEnabled()) {

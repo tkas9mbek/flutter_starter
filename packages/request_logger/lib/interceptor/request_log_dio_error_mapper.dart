@@ -10,7 +10,7 @@ import 'package:request_logger/interceptor/request_log_dio_mapper.dart';
 final class RequestLogDioErrorMapper {
   const RequestLogDioErrorMapper(this._mapper);
 
-  /// Host lookup failed (7 Android, 8 iOS), network down or unreachable (50, 51, 100, 101), aborted (103).
+  // Host lookup failed (7 Android, 8 iOS), network down or unreachable (50, 51, 100, 101), aborted (103).
   static const _offlineOsCodes = {7, 8, 50, 51, 100, 101, 103};
 
   final RequestLogDioMapper _mapper;
@@ -23,15 +23,25 @@ final class RequestLogDioErrorMapper {
     final message =
         error.message ??
         (cause == null ? null : RequestLogValueConverter.describe(cause));
+    final mappedCause = cause == null ? null : _mapper.mapBody(cause);
 
     return RequestLogError(
       type: error.type.name,
       status: _status(error, osErrorCode),
-      message: message == null ? null : '${_mapper.redactor.body(message)}',
-      cause: cause == null ? null : _mapper.mapBody(cause),
+      message: message == null
+          ? null
+          : _hideUrl(error, '${_mapper.redactor.redactBody(message)}'),
+      cause: mappedCause is String ? _hideUrl(error, mappedCause) : mappedCause,
       statusCode: error.response?.statusCode,
       osErrorCode: osErrorCode,
     );
+  }
+
+  // An error text may quote the request URL, whose query values the redactor hides only by field name.
+  String _hideUrl(DioException error, String text) {
+    final uri = error.requestOptions.uri;
+
+    return text.replaceAll('$uri', '${_mapper.redactor.redactUri(uri)}');
   }
 
   RequestLogStatus _status(DioException error, int? osErrorCode) {
@@ -50,7 +60,7 @@ final class RequestLogDioErrorMapper {
         : RequestLogStatus.failed;
   }
 
-  /// A refused connection or a TLS failure reached the network, so only lookup, route and connect failures count.
+  // A refused connection or a TLS failure reached the network, so only lookup, route and connect failures count.
   bool _isNoInternet(DioException error, int? osErrorCode) {
     if (error.response != null) {
       return false;

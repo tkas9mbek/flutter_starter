@@ -35,6 +35,12 @@ void main() {
     ),
   );
   final pending = _entry(pending: true);
+  final cancelled = _entry(
+    error: const RequestLogError(
+      type: 'cancel',
+      status: RequestLogStatus.cancelled,
+    ),
+  );
 
   group('RequestLogFilter.accepts', () {
     test(
@@ -50,11 +56,13 @@ void main() {
       expect(RequestLogFilter.success.accepts(failed), isFalse);
       expect(RequestLogFilter.success.accepts(offline), isFalse);
       expect(RequestLogFilter.success.accepts(pending), isFalse);
+      expect(RequestLogFilter.success.accepts(cancelled), isFalse);
     });
 
-    test('failed accepts error codes and transport failures', () {
+    test('failed accepts error codes, transport failures and cancels', () {
       expect(RequestLogFilter.failed.accepts(failed), isTrue);
       expect(RequestLogFilter.failed.accepts(offline), isTrue);
+      expect(RequestLogFilter.failed.accepts(cancelled), isTrue);
       expect(RequestLogFilter.failed.accepts(success), isFalse);
       expect(RequestLogFilter.failed.accepts(pending), isFalse);
     });

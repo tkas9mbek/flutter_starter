@@ -8,8 +8,10 @@ import 'package:request_logger/screen/request_log_details_screen.dart';
 import 'package:request_logger/store/request_log_store.dart';
 import 'package:request_logger/widget/request_log_entry_list.dart';
 import 'package:request_logger/widget/request_log_filter_bar.dart';
+import 'package:starter_uikit/resources/resources.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
 import 'package:starter_uikit/widgets/app_bar/title_app_bar.dart';
+import 'package:starter_uikit/widgets/media/svg_icon.dart';
 
 /// Every captured HTTP request, newest first, with a search and a status filter; rows update live.
 class RequestLogListScreen extends StatefulWidget {
@@ -57,15 +59,31 @@ class _RequestLogListScreenState extends State<RequestLogListScreen> {
     final theme = ThemeProvider.of(context).theme;
     final strings = _logger.strings;
     final store = _store;
+    final onSettings = _logger.onSettings;
 
     return Scaffold(
       backgroundColor: theme.background,
       appBar: TitleAppBar(
         title: strings.title,
         actions: [
+          if (onSettings != null) ...[
+            IconButton(
+              tooltip: strings.settings,
+              icon: SvgIcon(
+                UiSvgIcons.menuBars,
+                size: 24,
+                color: theme.textPrimary,
+              ),
+              onPressed: () => onSettings(context),
+            ),
+          ],
           IconButton(
             tooltip: strings.clear,
-            icon: Icon(Icons.delete_outline, color: theme.textPrimary),
+            icon: SvgIcon(
+              UiSvgIcons.trashDelete,
+              size: 24,
+              color: theme.textPrimary,
+            ),
             onPressed: store.clear,
           ),
         ],

@@ -9,7 +9,6 @@ import 'package:starter_uikit/theme/theme_provider.dart';
 import 'package:starter_uikit/widgets/status/notification_snack_bar.dart';
 
 /// App bar actions of the details screen: copy the call as cURL, or copy the open tab.
-///
 /// Must sit under the screen's [DefaultTabController] to know which tab is open.
 class RequestLogCopyActions extends StatelessWidget {
   const RequestLogCopyActions({

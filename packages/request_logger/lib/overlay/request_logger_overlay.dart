@@ -15,9 +15,8 @@ final class RequestLoggerOverlay {
   bool get isShown => _host?.mounted ?? false;
 
   /// Puts the pill in the root overlay of [context]; does nothing while it is already shown.
-  ///
-  /// The overlay sits outside any route, so the log is pushed through [navigatorKey]. [label] defaults to
-  /// the log title.
+  /// The overlay sits outside any route, so the log is pushed through [navigatorKey].
+  /// [label] defaults to the log title.
   void show(
     BuildContext context, {
     required GlobalKey<NavigatorState> navigatorKey,
@@ -43,7 +42,7 @@ final class RequestLoggerOverlay {
 
   void dismiss() => _remove();
 
-  /// Also drops an entry left in an overlay that is gone, so a later [show] starts clean.
+  // Also drops an entry left in an overlay that is gone, so a later [show] starts clean.
   void _remove() {
     _entry
       ?..remove()

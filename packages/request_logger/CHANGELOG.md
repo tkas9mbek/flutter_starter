@@ -7,12 +7,18 @@ All notable changes to request_logger will be documented in this file.
 ### Added
 - Search by URL, method or status text, an all / success / failed / pending filter and a "Copy cURL" action (single-quote safe; redacted values stay redacted); the button and list rows use `AppTapArea`
 - `RequestLogger.overlay` shows a draggable pill (clamped to the safe area, failed-call badge) that opens and closes the log; the dev menu has a "Floating log pill" switch
+- Optional `RequestLogger.onSettings` shows a settings action in the log's top bar
 
 ### Changed
 - **Breaking**: `HttpLogManager`, the `Http*Bean` classes and `RequestStatus` are replaced by an immutable `RequestLogEntry`, `RequestLogStatus` and a `RequestLogStore` (`InMemoryRequestLogStore`, 100 entries) with a `RequestLogGate`; `RequestLogger` is an instance, `RequestLogger.dioInterceptor()` and `RequestLoggerButton` are unchanged
 - A retried request is logged as its own entry; log ids no longer come from `options.hashCode`; form data, binary, stream and oversized bodies are normalized before they are stored, and a failing capture never blocks the request
 - Redaction matches names case-insensitively, ignoring `-` and `_`, by exact name or suffix (`password`, `token`, `secret`, `apiKey`, `otp`, `pin`), at any map and list depth; JSON and form-urlencoded string bodies are parsed; bearer and JWT fragments in text are masked; secrets in the URL query are hidden on request, response and error
 - Configured through `LogRedaction` (`LogRedaction.standard()` by default); the `hiddenHeaders` / `hiddenFields` constructor parameters still work
+- The banner pill toggles the log and shares its open state with the floating pill through `RequestLogger.navigation`, so either one closes the log and any screen over it
+- `LogRedactor` methods are renamed to verbs
+
+### Fixed
+- Wider redaction (name fragments, more fields, URL user info, the URL inside error text); cancelled calls fall under Failed; the details screen updates live
 
 ## [0.1.0] - 2026-10-08
 

@@ -19,7 +19,7 @@ void main() {
     List<Interceptor> before = const [],
   }) {
     final dio = Dio(BaseOptions(baseUrl: 'https://api.test'));
-    dio.httpClientAdapter = FakeAdapter(handler);
+    dio.httpClientAdapter = FakeHttpClientAdapter(handler);
     dio.interceptors
       ..addAll(before)
       ..add(logger.interceptor);
@@ -30,7 +30,7 @@ void main() {
   setUp(() => logger = RequestLogger());
 
   test('captures a request and its response with timing', () async {
-    final dio = buildDio((_) async => FakeAdapter.json({'name': 'John'}));
+    final dio = buildDio((_) async => jsonBody({'name': 'John'}));
 
     await dio.get<dynamic>('/profile', queryParameters: {'page': 1});
 
@@ -48,7 +48,7 @@ void main() {
     final shared = RequestLogger.instance.store..clear();
     addTearDown(shared.clear);
     final dio = Dio(BaseOptions(baseUrl: 'https://api.test'))
-      ..httpClientAdapter = FakeAdapter((_) async => FakeAdapter.json({}))
+      ..httpClientAdapter = FakeHttpClientAdapter((_) async => jsonBody({}))
       ..interceptors.add(RequestLogger.dioInterceptor());
 
     await dio.get<dynamic>('/a');
@@ -64,7 +64,7 @@ void main() {
     'redacts the auth header and token fields in request and response',
     () async {
       final dio = buildDio(
-        (_) async => FakeAdapter.json({
+        (_) async => jsonBody({
           'accessToken': 'response-secret',
           'user': {'refreshToken': 'nested-secret', 'name': 'John'},
         }),
@@ -90,7 +90,7 @@ void main() {
   );
 
   test('normalizes a JSON text body before redacting it', () async {
-    final dio = buildDio((_) async => FakeAdapter.json({}));
+    final dio = buildDio((_) async => jsonBody({}));
 
     await dio.post<dynamic>('/login', data: '{"password": "p", "login": "j"}');
 
@@ -98,7 +98,7 @@ void main() {
   });
 
   test('describes a FormData body by fields and file names', () async {
-    final dio = buildDio((_) async => FakeAdapter.json({}));
+    final dio = buildDio((_) async => jsonBody({}));
 
     await dio.post<dynamic>(
       '/upload',
@@ -118,7 +118,7 @@ void main() {
   group('standard redaction', () {
     test('hides a secret query value in the stored url', () async {
       final dio = buildDio(
-        (_) async => FakeAdapter.json({'message': 'gone'}, status: 410),
+        (_) async => jsonBody({'message': 'gone'}, statusCode: 410),
       );
 
       await expectLater(
@@ -135,6 +135,22 @@ void main() {
         'page': '2',
       });
       expect(_dump(entry), isNot(contains('query-secret')));
+    });
+
+    test('an error text quoting the url keeps its query hidden', () async {
+      final dio = buildDio(
+        (options) async =>
+            throw HttpException('Connection closed', uri: options.uri),
+      );
+
+      await expectLater(
+        dio.get<dynamic>('/tasks', queryParameters: {'token': 'url-secret'}),
+        throwsA(isA<DioException>()),
+      );
+
+      final entry = entries().single;
+      expect(entry.error?.message, contains('token=Hidden'));
+      expect(_dump(entry), isNot(contains('url-secret')));
     });
 
     test('a 4xx echoing the password stores no secret anywhere', () async {
@@ -171,7 +187,7 @@ void main() {
 
   test('captures an HTTP error with its status code', () async {
     final dio = buildDio(
-      (_) async => FakeAdapter.json({'message': 'boom'}, status: 500),
+      (_) async => jsonBody({'message': 'boom'}, statusCode: 500),
     );
 
     await expectLater(dio.get<dynamic>('/tasks'), throwsA(isA<DioException>()));
@@ -213,9 +229,8 @@ void main() {
     var calls = 0;
     late Dio dio;
     dio = buildDio(
-      (_) async => calls++ == 0
-          ? FakeAdapter.json({}, status: 503)
-          : FakeAdapter.json({'ok': true}),
+      (_) async =>
+          calls++ == 0 ? jsonBody({}, statusCode: 503) : jsonBody({'ok': true}),
       before: [
         InterceptorsWrapper(
           onError: (error, handler) async {
@@ -239,10 +254,10 @@ void main() {
   group('error payloads', () {
     test('pairs an HTTP error with its response and redacted body', () async {
       final dio = buildDio(
-        (_) async => FakeAdapter.json({
+        (_) async => jsonBody({
           'message': 'Not found',
           'accessToken': 'leaked',
-        }, status: 404),
+        }, statusCode: 404),
       );
 
       await expectLater(
@@ -298,7 +313,7 @@ void main() {
 
     test('an HTTP error keeps its status, type and the server body', () async {
       final dio = buildAppDio(
-        (_) async => FakeAdapter.json({'message': 'Not found'}, status: 404),
+        (_) async => jsonBody({'message': 'Not found'}, statusCode: 404),
       );
 
       await expectLater(
@@ -342,7 +357,7 @@ void main() {
 
 class _OpaqueError {}
 
-/// Every stored part of a call as one string, so a test can assert a secret appears nowhere.
+// Every stored part of a call as one string, so a test can assert a secret appears nowhere.
 String _dump(RequestLogEntry entry) {
   final RequestLogEntry(:request, :response, :error) = entry;
 

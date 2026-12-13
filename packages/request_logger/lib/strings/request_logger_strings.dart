@@ -8,6 +8,7 @@ final class RequestLoggerStrings {
     this.emptySearch = 'Nothing matches the search',
     this.searchHint = 'Search by URL, method or status code',
     this.clear = 'Clear',
+    this.settings = 'Settings',
     this.copy = 'Copy',
     this.copyCurl = 'Copy cURL',
     this.copied = 'Copied to clipboard',
@@ -36,6 +37,9 @@ final class RequestLoggerStrings {
   final String searchHint;
   final String clear;
 
+  /// Tooltip of the top-bar action shown when the host passes `RequestLogger.onSettings`.
+  final String settings;
+
   /// Copies the open details tab.
   final String copy;
   final String copyCurl;
@@ -44,7 +48,7 @@ final class RequestLoggerStrings {
   /// The screen-reader labels of `RequestLoggerButton` and the overlay pill.
   final String openLog;
 
-  /// The overlay pill's screen-reader label while the log it opened is on screen.
+  /// The pills' screen-reader label while the log is on screen.
   final String closeLog;
   final String requestTab;
   final String responseTab;

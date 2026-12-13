@@ -11,10 +11,12 @@ final class LogRedactor {
     : _headers = LogNameMatcher(
         exact: redaction.hiddenHeaders,
         suffixes: redaction.hiddenSuffixes,
+        fragments: redaction.hiddenFragments,
       ),
       _fields = LogNameMatcher(
         exact: redaction.hiddenFields,
         suffixes: redaction.hiddenSuffixes,
+        fragments: redaction.hiddenFragments,
       ),
       _maskers = redaction.valueMaskers;
 
@@ -28,32 +30,34 @@ final class LogRedactor {
   final List<LogValueMasker> _maskers;
 
   /// Joins multi-value headers with `, `; non-text values such as flags stay.
-  Map<String, dynamic> headers(Map<String, dynamic> headers) => {
+  Map<String, dynamic> redactHeaders(Map<String, dynamic> headers) => {
     for (final MapEntry(:key, :value) in headers.entries)
       key: _headers.hides(key) ? _hidden : _headerValue(value),
   };
 
-  Map<String, dynamic>? fields(Map<String, dynamic>? fields) =>
+  Map<String, dynamic>? redactFields(Map<String, dynamic>? fields) =>
       fields == null ? null : _redactMap(fields);
 
   /// Walks maps and lists at any depth; JSON and form-urlencoded text is
   /// parsed so its fields are hidden too, and keeps its text form.
-  dynamic body(dynamic value) => switch (value) {
+  dynamic redactBody(dynamic value) => switch (value) {
     final Map<dynamic, dynamic> map => _redactMap(map),
-    final List<dynamic> list => list.map(body).toList(),
+    final List<dynamic> list => list.map(redactBody).toList(),
     final String text => _redactText(text),
     _ => value,
   };
 
-  /// Hides query values by field name and masks the path.
-  Uri uri(Uri uri) {
+  /// Hides user info and query values by field name, and masks the path.
+  Uri redactUri(Uri uri) {
     final path = _mask(uri.path);
+    final userInfo = uri.userInfo.isEmpty ? '' : _hidden;
 
     if (!uri.hasQuery) {
-      return uri.replace(path: path);
+      return uri.replace(userInfo: userInfo, path: path);
     }
 
     return uri.replace(
+      userInfo: userInfo,
       path: path,
       queryParameters: {
         for (final MapEntry(:key, :value) in uri.queryParametersAll.entries)
@@ -64,7 +68,7 @@ final class LogRedactor {
 
   Map<String, dynamic> _redactMap(Map<dynamic, dynamic> map) => {
     for (final MapEntry(:key, :value) in map.entries)
-      '$key': _fields.hides('$key') ? _hidden : body(value),
+      '$key': _fields.hides('$key') ? _hidden : redactBody(value),
   };
 
   String _redactText(String text) {
@@ -72,7 +76,7 @@ final class LogRedactor {
 
     if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
       try {
-        return jsonEncode(body(jsonDecode(text)));
+        return jsonEncode(redactBody(jsonDecode(text)));
       } on FormatException {
         return _mask(text);
       }
@@ -81,7 +85,7 @@ final class LogRedactor {
     return _formEncoded.hasMatch(text) ? _redactForm(text) : _mask(text);
   }
 
-  /// Rewrites only hidden pairs, so the rest keeps its original encoding.
+  // Rewrites only hidden pairs, so the rest keeps its original encoding.
   String _redactForm(String text) => text
       .split('&')
       .map((pair) {

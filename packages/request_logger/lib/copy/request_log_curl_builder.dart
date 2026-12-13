@@ -4,7 +4,6 @@ import 'package:request_logger/capture/request_log_value_converter.dart';
 import 'package:request_logger/data/request_log_request.dart';
 
 /// Rebuilds a stored request as a bash `curl` command.
-///
 /// The store holds only redacted data, so hidden values stay placeholders: replace them before running it.
 final class RequestLogCurlBuilder {
   const RequestLogCurlBuilder();

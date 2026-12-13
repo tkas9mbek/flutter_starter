@@ -21,18 +21,31 @@ void main() {
       'x_api_key',
       'code',
       'smsCode',
+      'passwordConfirmation',
+      'password_confirmation',
+      'confirmPassword',
+      'secretKey',
+      'clientSecret',
+      'x-api-key',
+      'privateKey',
+      'accessKey',
+      'key',
+      'signature',
+      'cvv',
+      'cardNumber',
+      'sessionId',
     ];
 
     for (final name in hiddenNames) {
       test(
         'hides $name',
-        () => expect(redactor.body({name: 'secret'}), {name: _hidden}),
+        () => expect(redactor.redactBody({name: 'secret'}), {name: _hidden}),
       );
     }
 
     test(
       'keeps names that only contain a secret word',
-      () => expect(redactor.body({'page': 2, 'tokenizer': 'bpe'}), {
+      () => expect(redactor.redactBody({'page': 2, 'tokenizer': 'bpe'}), {
         'page': 2,
         'tokenizer': 'bpe',
       }),
@@ -40,7 +53,7 @@ void main() {
 
     test(
       'hides a number under a hidden name',
-      () => expect(redactor.body({'pin': 1234, 'id': 7}), {
+      () => expect(redactor.redactBody({'pin': 1234, 'id': 7}), {
         'pin': _hidden,
         'id': 7,
       }),
@@ -49,7 +62,7 @@ void main() {
     test(
       'hides the whole value of a hidden name, even a nested one',
       () => expect(
-        redactor.body({
+        redactor.redactBody({
           'password': {'old': 'a', 'new': 'b'},
         }),
         {'password': _hidden},
@@ -58,13 +71,13 @@ void main() {
 
     test(
       'stringifies non-string map keys',
-      () => expect(redactor.body({1: 'one'}), {'1': 'one'}),
+      () => expect(redactor.redactBody({1: 'one'}), {'1': 'one'}),
     );
   });
 
   group('nesting', () {
     test('hides a secret inside map → list → list → map', () {
-      final body = redactor.body({
+      final body = redactor.redactBody({
         'groups': [
           [
             {'accessToken': 'deep-secret', 'name': 'John'},
@@ -86,7 +99,7 @@ void main() {
     test(
       'redacts query fields at any depth',
       () => expect(
-        redactor.fields({
+        redactor.redactFields({
           'filter': {'apiKey': 'k', 'status': 'open'},
           'page': 1,
         }),
@@ -98,14 +111,14 @@ void main() {
     );
 
     test('passes null fields through', () {
-      expect(redactor.fields(null), isNull);
-      expect(redactor.body(null), isNull);
+      expect(redactor.redactFields(null), isNull);
+      expect(redactor.redactBody(null), isNull);
     });
   });
 
   group('headers', () {
     test('hides auth, cookie and api-key headers in any case', () {
-      final headers = redactor.headers({
+      final headers = redactor.redactHeaders({
         'AUTHORIZATION': 'Bearer abc',
         'Cookie': 'sid=1',
         'Set-Cookie': ['sid=2', 'theme=dark'],
@@ -125,7 +138,7 @@ void main() {
     test(
       'joins a multi-value header with a comma',
       () => expect(
-        redactor.headers({
+        redactor.redactHeaders({
           'vary': ['Accept', 'Origin'],
         }),
         {'vary': 'Accept, Origin'},
@@ -134,7 +147,7 @@ void main() {
 
     test(
       'keeps non-text values such as flags',
-      () => expect(redactor.headers({'followRedirects': true}), {
+      () => expect(redactor.redactHeaders({'followRedirects': true}), {
         'followRedirects': true,
       }),
     );
@@ -142,7 +155,7 @@ void main() {
 
   group('string bodies', () {
     test('parses JSON text and hides its fields', () {
-      final body = redactor.body(
+      final body = redactor.redactBody(
         jsonEncode({
           'password': 'p4ss',
           'items': [
@@ -164,7 +177,7 @@ void main() {
     test(
       'parses form-urlencoded text and hides its fields',
       () => expect(
-        redactor.body('username=john&password=p4ss&grant_type=password'),
+        redactor.redactBody('username=john&password=p4ss&grant_type=password'),
         'username=john&password=$_hidden&grant_type=password',
       ),
     );
@@ -172,25 +185,30 @@ void main() {
     test(
       'masks a bearer credential inside plain text and keeps the rest',
       () => expect(
-        redactor.body('token rejected: Bearer abc.def-123'),
+        redactor.redactBody('token rejected: Bearer abc.def-123'),
         'token rejected: Bearer $_hidden',
       ),
     );
 
     test('masks a JWT inside plain text and string values', () {
-      expect(redactor.body('bad jwt $_jwt here'), 'bad jwt $_hidden here');
-      expect(redactor.body({'note': 'jwt=$_jwt'}), {'note': 'jwt=$_hidden'});
+      expect(
+        redactor.redactBody('bad jwt $_jwt here'),
+        'bad jwt $_hidden here',
+      );
+      expect(redactor.redactBody({'note': 'jwt=$_jwt'}), {
+        'note': 'jwt=$_hidden',
+      });
     });
 
     test(
       'leaves broken JSON as masked plain text',
-      () => expect(redactor.body('{"password": '), '{"password": '),
+      () => expect(redactor.redactBody('{"password": '), '{"password": '),
     );
   });
 
   group('uri', () {
     test('hides secret query values and keeps the rest', () {
-      final uri = redactor.uri(
+      final uri = redactor.redactUri(
         Uri.parse('https://api.test/a?access_token=abc&page=2'),
       );
 
@@ -199,15 +217,26 @@ void main() {
     });
 
     test('masks a JWT in the path', () {
-      final uri = redactor.uri(Uri.parse('https://api.test/verify/$_jwt'));
+      final uri = redactor.redactUri(
+        Uri.parse('https://api.test/verify/$_jwt'),
+      );
 
       expect(uri.path, '/verify/$_hidden');
+    });
+
+    test('hides credentials before the host', () {
+      final uri = redactor.redactUri(
+        Uri.parse('https://ann:p4ss@api.test/tasks'),
+      );
+
+      expect(uri.userInfo, _hidden);
+      expect(uri.toString(), isNot(contains('p4ss')));
     });
 
     test('returns a query-less uri unchanged', () {
       final uri = Uri.parse('https://api.test/tasks/1');
 
-      expect(redactor.uri(uri), uri);
+      expect(redactor.redactUri(uri), uri);
     });
   });
 
@@ -215,10 +244,28 @@ void main() {
     test('none hides nothing', () {
       final none = LogRedactor(const LogRedaction.none());
 
-      expect(none.body({'password': 'p'}), {'password': 'p'});
-      expect(none.headers({'Authorization': 'Bearer abc'}), {
+      expect(none.redactBody({'password': 'p'}), {'password': 'p'});
+      expect(none.redactHeaders({'Authorization': 'Bearer abc'}), {
         'Authorization': 'Bearer abc',
       });
+    });
+
+    test('withHidden adds suffixes and fragments on top of a preset', () {
+      final extended = LogRedactor(
+        const LogRedaction.none().withHidden(
+          suffixes: ['Iban'],
+          fragments: ['card'],
+        ),
+      );
+
+      expect(
+        extended.redactBody({
+          'payoutIban': 'DE00',
+          'cardHolder': 'Ann',
+          'name': 'Ann',
+        }),
+        {'payoutIban': _hidden, 'cardHolder': _hidden, 'name': 'Ann'},
+      );
     });
 
     test('withHidden adds exact names on top of a preset', () {
@@ -229,11 +276,11 @@ void main() {
         ),
       );
 
-      expect(extended.headers({'x-tenant': 't', 'Accept': 'a'}), {
+      expect(extended.redactHeaders({'x-tenant': 't', 'Accept': 'a'}), {
         'x-tenant': _hidden,
         'Accept': 'a',
       });
-      expect(extended.body({'email': 'a@b.c', 'emailVerified': true}), {
+      expect(extended.redactBody({'email': 'a@b.c', 'emailVerified': true}), {
         'email': _hidden,
         'emailVerified': true,
       });

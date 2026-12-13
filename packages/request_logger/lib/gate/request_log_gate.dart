@@ -1,5 +1,4 @@
 /// Decides per request whether it is logged; asked before every request, so a host gate must cache anything slow.
-///
 /// A gate that throws counts as closed.
 abstract interface class RequestLogGate {
   /// Logs everything.

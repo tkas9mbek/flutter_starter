@@ -23,8 +23,8 @@ final class RequestLogDioMapper {
 
     return RequestLogRequest(
       method: options.method,
-      uri: redactor.uri(options.uri),
-      headers: redactor.headers(options.headers),
+      uri: redactor.redactUri(options.uri),
+      headers: redactor.redactHeaders(options.headers),
       body: mapBody(
         data,
         contentType: contentType,
@@ -44,7 +44,7 @@ final class RequestLogDioMapper {
 
     return RequestLogResponse(
       receivedAt: DateTime.now(),
-      headers: redactor.headers(headers.map),
+      headers: redactor.redactHeaders(headers.map),
       statusCode: response.statusCode,
       statusMessage: response.statusMessage,
       body: mapBody(
@@ -65,7 +65,7 @@ final class RequestLogDioMapper {
       contentLength: contentLength,
     );
 
-    return _normalizer.truncate(redactor.body(normalized));
+    return _normalizer.truncate(redactor.redactBody(normalized));
   }
 
   static int? _contentLength(Object? header) =>

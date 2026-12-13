@@ -9,7 +9,8 @@ screen lists them with their headers, bodies and timing. Credentials are redacte
 - Redacts credentials and one-time codes before they reach memory
 - List screen: newest first, live, search, filter by outcome, clear
 - Details screen: `Request` and `Response` (or `Error`) tabs, copy a tab, copy the call as cURL
-- A pill button for a banner, and a draggable floating pill for every screen
+- A pill button for a banner, and a draggable floating pill for every screen; either one opens and closes the list
+- An optional settings button in the list's top bar, for the host's own settings
 - Keeps the newest 100 calls in memory; nothing is written to disk
 
 ## Installation
@@ -51,7 +52,8 @@ A call that never goes through Dio is not listed. That includes every mock data 
 
 ### Open the log
 
-The dev menu has a `Request log` row and a `Floating log pill` switch. From your own code:
+The dev menu has a `Request log` row and a `Floating log pill` switch. Both pills toggle the log: a tap opens the
+list, the next tap on either pill closes it, and the pill shows a close icon while it is open. From your own code:
 
 ```dart
 import 'package:request_logger/controller/request_logger.dart';
@@ -63,9 +65,23 @@ RequestLoggerButton(label: env.name, navigatorKey: navigatorKey);
 // A draggable pill above every route, with a count of failed calls.
 RequestLogger.instance.overlay.show(context, navigatorKey: navigatorKey);
 RequestLogger.instance.overlay.dismiss();
+
+// Without a pill. It shares the open list with both pills.
+RequestLogger.instance.navigation.open(Navigator.of(context, rootNavigator: true));
+RequestLogger.instance.navigation.close();
 ```
 
-The app puts the button in `EnvironmentBannerStack`, in `lib/core/environment/ui/switcher/widget/`.
+The app puts the button in `EnvironmentBannerStack`, in `lib/core/environment/ui/switcher/widget/`, which floats it
+over the screen near the status bar.
+
+### A settings button in the log
+
+`onSettings` adds a settings button to the list's top bar; while it is null the button is hidden. It gets a context
+under the host's `Navigator`. The app points it at the dev menu in `DataModule`, only when `env.showBanner` is true:
+
+```dart
+RequestLogger.instance.onSettings = env.showBanner ? DevMenuSheet.show : null;
+```
 
 ### Redaction
 
@@ -108,19 +124,21 @@ RequestLoggerButton(label: 'log', navigatorKey: navigatorKey, logger: logger);
   shown as fields and file descriptions; binary and stream bodies are described, not stored.
 - `strings` (`RequestLoggerStrings`): the screen texts, English by default.
 - `clipboard` (`RequestLogClipboard`): where copied text goes.
+- `onSettings`: the callback behind the list's settings button (see above); also settable later.
 
 ## Public API
 
 | Class | File | Role |
 |---|---|---|
-| `RequestLogger` | `controller/request_logger.dart` | One log: interceptor, store, overlay. `RequestLogger.instance` is the default |
+| `RequestLogger` | `controller/request_logger.dart` | One log: interceptor, store, overlay, navigation, optional `onSettings`. `RequestLogger.instance` is the default |
+| `RequestLogNavigation` | `controller/request_log_navigation.dart` | `RequestLogger.navigation`: `open`, `close`, `toggle` and `isOpen` for the list |
 | `DioLogInterceptor` | `interceptor/dio_log_interceptor.dart` | The Dio `Interceptor`; needs a `store` |
 | `LogRedaction` | `interceptor/log_redaction.dart` | What to hide |
 | `RequestLogGate` | `gate/request_log_gate.dart` | Whether a request is logged |
 | `RequestLogStore`, `InMemoryRequestLogStore` | `store/` | Where entries live |
 | `RequestLogEntry`, `RequestLogStatus` | `data/` | One captured call and its outcome |
 | `RequestLogListScreen`, `RequestLogDetailsScreen` | `screen/` | The two screens |
-| `RequestLoggerButton` | `widget/request_logger_button.dart` | Pill that opens the list |
+| `RequestLoggerButton` | `widget/request_logger_button.dart` | Pill that toggles the list |
 | `RequestLoggerOverlay` | `overlay/request_logger_overlay.dart` | The floating pill |
 
 ## Development

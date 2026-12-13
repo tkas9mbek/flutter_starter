@@ -39,8 +39,8 @@ Widget _app(Widget home, {GlobalKey<NavigatorState>? navigatorKey}) =>
 
 Future<void> _logCall(String path, {int status = 200}) async {
   final dio = Dio(BaseOptions(baseUrl: 'https://api.test'))
-    ..httpClientAdapter = FakeAdapter(
-      (_) async => FakeAdapter.json({'ok': status < 400}, status: status),
+    ..httpClientAdapter = FakeHttpClientAdapter(
+      (_) async => jsonBody({'ok': status < 400}, statusCode: status),
     )
     ..interceptors.add(RequestLogger.dioInterceptor());
 
@@ -53,7 +53,7 @@ Future<void> _logCall(String path, {int status = 200}) async {
 
 Future<void> _logConnectionFailure(String path) async {
   final dio = Dio(BaseOptions(baseUrl: 'https://api.test'))
-    ..httpClientAdapter = FakeAdapter(
+    ..httpClientAdapter = FakeHttpClientAdapter(
       (options) async => throw DioException.connectionError(
         requestOptions: options,
         reason: 'Failed host lookup',
@@ -142,7 +142,7 @@ void main() {
   testWidgets('reads a given store instead of the shared one', (tester) async {
     final logger = RequestLogger();
     final dio = Dio(BaseOptions(baseUrl: 'https://api.test'))
-      ..httpClientAdapter = FakeAdapter((_) async => FakeAdapter.json({}))
+      ..httpClientAdapter = FakeHttpClientAdapter((_) async => jsonBody({}))
       ..interceptors.add(logger.interceptor);
     await tester.runAsync(() => dio.get<dynamic>('/own'));
     await tester.runAsync(() => _logCall('/shared'));
@@ -177,7 +177,7 @@ void main() {
     await tester.pumpWidget(_app(const RequestLogListScreen()));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byIcon(Icons.delete_outline));
+    await tester.tap(find.byTooltip('Clear'));
     await tester.pumpAndSettle();
 
     expect(find.text('No requests logged yet'), findsOneWidget);
@@ -281,6 +281,31 @@ void main() {
     expect(await visibleAfter('Failed'), ['/boom']);
     expect(await visibleAfter('Pending'), ['/waiting']);
     expect(await visibleAfter('All'), ['/ok', '/boom', '/waiting']);
+  });
+
+  testWidgets('details of a pending call update when its response lands', (
+    tester,
+  ) async {
+    final pending = _entry(1, '/tasks');
+    final logger = _loggerWith([pending]);
+    await tester.pumpWidget(
+      _app(RequestLogDetailsScreen(entry: pending, logger: logger)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Status: —', findRichText: true), findsOneWidget);
+
+    logger.store.update(
+      pending.complete(
+        duration: const Duration(milliseconds: 5),
+        response: RequestLogResponse(
+          receivedAt: DateTime(2026),
+          statusCode: 201,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Status: 201', findRichText: true), findsOneWidget);
   });
 
   testWidgets('the cURL action copies the built command', (tester) async {

@@ -35,7 +35,7 @@ final class RequestLogValueConverter {
     };
   }
 
-  /// Fields keep their names so redaction can hide them; files are described, never read.
+  // Fields keep their names so redaction can hide them; files are described, never read.
   Map<String, Object?> _formData(FormData form) {
     final fields = <String, Object>{};
 
@@ -62,7 +62,7 @@ final class RequestLogValueConverter {
     };
   }
 
-  /// A model with `toJson()` goes through JSON; anything else through `toString()`.
+  // A model with `toJson()` goes through JSON; anything else through `toString()`.
   Object? _object(Object value, int depth) {
     try {
       return convert(jsonDecode(jsonEncode(value)), depth + 1);

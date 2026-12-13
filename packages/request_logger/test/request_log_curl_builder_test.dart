@@ -94,7 +94,7 @@ void main() {
   test('keeps redacted placeholders and never the secret', () async {
     final logger = RequestLogger();
     final dio = Dio(BaseOptions(baseUrl: 'https://api.test'))
-      ..httpClientAdapter = FakeAdapter((_) async => FakeAdapter.json({}))
+      ..httpClientAdapter = FakeHttpClientAdapter((_) async => jsonBody({}))
       ..interceptors.add(logger.interceptor);
 
     await dio.post<dynamic>(

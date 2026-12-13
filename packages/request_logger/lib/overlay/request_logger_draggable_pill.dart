@@ -1,11 +1,9 @@
-import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:request_logger/controller/request_logger.dart';
 import 'package:request_logger/data/request_log_filter.dart';
-import 'package:request_logger/screen/request_log_list_screen.dart';
 import 'package:starter_uikit/resources/resources.dart';
 import 'package:starter_uikit/theme/app_radii.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
@@ -13,7 +11,6 @@ import 'package:starter_uikit/widgets/media/svg_icon.dart';
 import 'package:starter_uikit/widgets/misc/app_tap_area.dart';
 
 /// The overlay's pill: drag it anywhere inside the safe area, tap toggles the log, a badge counts failed calls.
-///
 /// Only the pill hit-tests, so the rest of the screen under the overlay keeps getting its touches.
 class RequestLoggerDraggablePill extends StatefulWidget {
   const RequestLoggerDraggablePill({
@@ -42,13 +39,10 @@ class _RequestLoggerDraggablePillState
     extends State<RequestLoggerDraggablePill> {
   final _buttonKey = GlobalKey();
 
-  /// Null keeps the pill at its top right start spot until the first drag.
+  // Null keeps the pill at its top right start spot until the first drag.
   Offset? _offset;
 
-  /// The log list this pill opened; set while it is on the navigator, so a second tap closes it.
-  Route<void>? _logRoute;
-
-  /// The keyboard covers the home indicator, so the larger of the two bounds the bottom.
+  // The keyboard covers the home indicator, so the larger of the two bounds the bottom.
   EdgeInsets get _insets {
     final padding = MediaQuery.paddingOf(context);
     final keyboard = MediaQuery.viewInsetsOf(context).bottom;
@@ -72,33 +66,6 @@ class _RequestLoggerDraggablePillState
     );
   }
 
-  void _toggleLog() {
-    final open = _logRoute;
-
-    if (open == null) {
-      unawaited(_openLog());
-
-      return;
-    }
-
-    // Details pushed from the list close with it.
-    widget.navigatorKey.currentState
-      ?..popUntil((route) => route == open)
-      ..pop();
-  }
-
-  Future<void> _openLog() async {
-    final route = MaterialPageRoute<void>(
-      builder: (_) => RequestLogListScreen(logger: widget.logger),
-    );
-    setState(() => _logRoute = route);
-    await widget.navigatorKey.currentState?.push(route);
-
-    if (mounted) {
-      setState(() => _logRoute = null);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return CustomSingleChildLayout(
@@ -107,12 +74,15 @@ class _RequestLoggerDraggablePillState
         opacity: RequestLoggerDraggablePill.opacity,
         child: Listener(
           onPointerMove: _drag,
-          child: _PillButton(
-            key: _buttonKey,
-            logger: widget.logger,
-            label: widget.label ?? widget.logger.strings.title,
-            isLogOpen: _logRoute != null,
-            onTap: _toggleLog,
+          child: ValueListenableBuilder(
+            valueListenable: widget.logger.navigation.isOpen,
+            builder: (context, isLogOpen, _) => _PillButton(
+              key: _buttonKey,
+              logger: widget.logger,
+              label: widget.label ?? widget.logger.strings.title,
+              isLogOpen: isLogOpen,
+              onTap: () => widget.logger.navigation.toggle(widget.navigatorKey),
+            ),
           ),
         ),
       ),
@@ -120,9 +90,7 @@ class _RequestLoggerDraggablePillState
   }
 }
 
-/// Puts the pill at [offset] inside the area left by [insets], pulled back so all of it stays visible.
-///
-/// It clamps on every layout, so a rotation, a smaller window or the keyboard never pushes the pill off screen.
+// Clamps the pill inside the area left by insets on every layout, so rotation or the keyboard never push it off screen.
 class _PillLayout extends SingleChildLayoutDelegate {
   const _PillLayout({required this.offset, required this.insets});
 
@@ -145,7 +113,7 @@ class _PillLayout extends SingleChildLayoutDelegate {
     pill: pill,
   );
 
-  /// A pill larger than the area sticks to its start.
+  // A pill larger than the area sticks to its start.
   static Offset clamp(
     Offset offset, {
     required Size area,

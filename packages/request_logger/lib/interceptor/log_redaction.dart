@@ -7,6 +7,7 @@ final class LogRedaction {
     this.hiddenHeaders = const {},
     this.hiddenFields = const {},
     this.hiddenSuffixes = const {},
+    this.hiddenFragments = const {},
     this.valueMaskers = const [],
   });
 
@@ -26,6 +27,7 @@ final class LogRedaction {
       'pinCode',
       'confirmationCode',
       'verificationCode',
+      'key',
     },
     hiddenSuffixes: const {
       'token',
@@ -34,7 +36,15 @@ final class LogRedaction {
       'apiKey',
       'otp',
       'pin',
+      'privateKey',
+      'accessKey',
+      'signature',
+      'cvv',
+      'cvc',
+      'cardNumber',
+      'sessionId',
     },
+    hiddenFragments: const {'password', 'secret'},
     valueMaskers: [
       LogValueMasker.bearerToken(placeholder: hiddenValue),
       LogValueMasker.jwt(placeholder: hiddenValue),
@@ -56,17 +66,24 @@ final class LogRedaction {
   /// `refreshToken` and `x-auth-token`.
   final Set<String> hiddenSuffixes;
 
+  /// Hides any header or field whose name contains one: `password` covers
+  /// `passwordConfirmation`. Kept to words that never occur by chance.
+  final Set<String> hiddenFragments;
+
   /// Applied in order to every stored string.
   final List<LogValueMasker> valueMaskers;
 
-  /// This redaction plus extra exact header and field names.
+  /// This redaction plus extra exact header and field names, name suffixes and name fragments.
   LogRedaction withHidden({
     Iterable<String> headers = const [],
     Iterable<String> fields = const [],
+    Iterable<String> suffixes = const [],
+    Iterable<String> fragments = const [],
   }) => LogRedaction(
     hiddenHeaders: {...hiddenHeaders, ...headers},
     hiddenFields: {...hiddenFields, ...fields},
-    hiddenSuffixes: hiddenSuffixes,
+    hiddenSuffixes: {...hiddenSuffixes, ...suffixes},
+    hiddenFragments: {...hiddenFragments, ...fragments},
     valueMaskers: valueMaskers,
   );
 }

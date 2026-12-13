@@ -20,14 +20,34 @@ class RequestLogDetailsScreen extends StatelessWidget {
   /// [logger] defaults to the one behind [RequestLogger.dioInterceptor]; it supplies strings and the clipboard.
   const RequestLogDetailsScreen({required this.entry, this.logger, super.key});
 
+  /// The call to show; the screen follows its latest copy in the store, so a pending call updates in place.
   final RequestLogEntry entry;
   final RequestLogger? logger;
 
   @override
   Widget build(BuildContext context) {
+    final logger = this.logger ?? RequestLogger.instance;
+
+    return ValueListenableBuilder(
+      valueListenable: logger.store.entries,
+      builder: (context, _, _) => _RequestLogDetailsView(
+        entry: logger.store.find(entry.id) ?? entry,
+        logger: logger,
+      ),
+    );
+  }
+}
+
+class _RequestLogDetailsView extends StatelessWidget {
+  const _RequestLogDetailsView({required this.entry, required this.logger});
+
+  final RequestLogEntry entry;
+  final RequestLogger logger;
+
+  @override
+  Widget build(BuildContext context) {
     final theme = ThemeProvider.of(context).theme;
     final textStyles = ThemeProvider.of(context).textStyles;
-    final logger = this.logger ?? RequestLogger.instance;
     final strings = logger.strings;
 
     return DefaultTabController(

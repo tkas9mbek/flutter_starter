@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:request_logger/capture/request_log_value_converter.dart';
 
 /// Turns any Dio body into a JSON-safe value (map, list, text, number, bool or a `<...>` description).
-///
 /// Never throws and never returns empty text for a non-empty body: whatever cannot be shown says so.
 /// Runs before redaction, so JSON text arrives as a tree whose field names can be hidden.
 class RequestLogBodyNormalizer {
@@ -36,7 +35,6 @@ class RequestLogBodyNormalizer {
   }
 
   /// Cuts text, or a map or list as its JSON text, longer than [maxTextLength].
-  ///
   /// Runs after redaction: cut JSON text can no longer be parsed to hide its fields.
   Object? truncate(Object? value) {
     try {

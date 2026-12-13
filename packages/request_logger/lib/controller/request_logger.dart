@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/widgets.dart';
 import 'package:request_logger/capture/request_log_body_normalizer.dart';
+import 'package:request_logger/controller/request_log_navigation.dart';
 import 'package:request_logger/copy/request_log_clipboard.dart';
 import 'package:request_logger/copy/system_request_log_clipboard.dart';
 import 'package:request_logger/gate/request_log_gate.dart';
@@ -19,6 +21,7 @@ final class RequestLogger {
     RequestLogClipboard clipboard = const SystemRequestLogClipboard(),
     LogRedaction? redaction,
     RequestLogStore? store,
+    void Function(BuildContext context)? onSettings,
   }) {
     final resolvedStore = store ?? InMemoryRequestLogStore();
 
@@ -32,6 +35,7 @@ final class RequestLogger {
         normalizer: normalizer,
         redaction: redaction ?? LogRedaction.standard(),
       ),
+      onSettings: onSettings,
     );
   }
 
@@ -40,6 +44,7 @@ final class RequestLogger {
     required this.strings,
     required this.clipboard,
     required this.interceptor,
+    required this.onSettings,
   });
 
   /// Behind [dioInterceptor] and the screens' default store, so a host wiring only those sees one log.
@@ -54,8 +59,15 @@ final class RequestLogger {
   /// Add it to Dio after every other interceptor.
   final DioLogInterceptor interceptor;
 
+  /// Opens the host's settings from the log's top bar, with a context under the host's Navigator; null hides it.
+  /// Settable, so a host that only uses [instance] wires it at startup.
+  void Function(BuildContext context)? onSettings;
+
   /// The floating pill that opens this log from any screen.
   late final overlay = RequestLoggerOverlay(this);
+
+  /// Which list is open, shared by the fixed and the floating pill so either one closes it.
+  late final navigation = RequestLogNavigation(this);
 
   /// Always the same interceptor: one attempt tracker keeps entry ids unique across Dio clients.
   static Interceptor dioInterceptor() => instance.interceptor;

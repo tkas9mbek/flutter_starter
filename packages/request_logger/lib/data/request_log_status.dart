@@ -18,9 +18,11 @@ enum RequestLogStatus {
 
   bool get isPending => this == sending;
 
+  /// A cancelled call counts as failed, as the list and details screens already show it.
   bool get isFailure =>
       this == clientError ||
       this == serverError ||
       this == failed ||
-      this == noInternet;
+      this == noInternet ||
+      this == cancelled;
 }

@@ -7,9 +7,7 @@ import 'package:starter_test_support/fake_http_client_adapter.dart';
 void main() {
   Future<(RequestLogger, Response<dynamic>)> send(RequestLogGate gate) async {
     final logger = RequestLogger(gate: gate);
-    final adapter = FakeHttpClientAdapter(
-      (_) async => FakeHttpClientAdapter.json({'ok': true}),
-    );
+    final adapter = FakeHttpClientAdapter((_) async => jsonBody({'ok': true}));
     final dio = fakeDio(adapter, interceptors: [logger.interceptor]);
 
     return (logger, await dio.get<dynamic>('https://api.test/a'));
