@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
-# Builds a release APK and uploads it to Firebase App Distribution via fastlane. No jetjat
-# precedent (jetjat_mobile has zero Android CD) — this is new for flutter_starter.
+# Builds a release APK and uploads it to Firebase App Distribution via fastlane.
 #
-# Usage: utils/deploy_android.sh   (from repo root)
+# Usage: utils/deploy/deploy_android.sh   (from repo root)
 #
 # Requires (see docs/guides/deployment.md's secrets table for how to obtain each one):
 #   - ANDROID_KEYSTORE_PATH, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
@@ -27,7 +26,7 @@ export LC_ALL=en_US.UTF-8
 : "${FIREBASE_APP_ID:?FIREBASE_APP_ID must be set}"
 : "${FIREBASE_SERVICE_ACCOUNT_JSON_PATH:?FIREBASE_SERVICE_ACCOUNT_JSON_PATH must be set}"
 
-REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$REPO_ROOT"
 
 current=$(grep '^version:' pubspec.yaml | sed -E 's/.*\+([0-9]+)$/\1/')

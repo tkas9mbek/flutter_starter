@@ -5,8 +5,7 @@
 #
 # # Ships a TestFlight build (iOS) and a Firebase App Distribution build (Android) once CI is green
 # # on main. Runs on GitHub-hosted runners by default — see docs/guides/deployment.md's "Choosing a
-# # runner" section for why this differs from jetjat_mobile's self-hosted-macOS setup, and how to
-# # switch if you provision your own runner.
+# # runner" section for how to switch to a self-hosted runner if you provision your own.
 # on:
 #   workflow_run:
 #     workflows: [CI]
@@ -49,7 +48,7 @@
 #           IOS_PROVISIONING_PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
 #         run: |
 #           # Standard "temp keychain per CI run" recipe (no persistent runner to keep a keychain
-#           # loaded, unlike jetjat's self-hosted box) — see docs/guides/deployment.md for details.
+#           # loaded) — see docs/guides/deployment.md for details.
 #           KEYCHAIN_PATH="$RUNNER_TEMP/signing.keychain-db"
 #           KEYCHAIN_PASSWORD="$(uuidgen)"
 #           CERTIFICATE_PATH="$RUNNER_TEMP/dist_certificate.p12"
@@ -76,7 +75,7 @@
 #         run: flutter pub get
 #
 #       - name: Deploy to TestFlight
-#         run: utils/deploy_ios.sh
+#         run: utils/deploy/deploy_ios.sh
 #         env:
 #           APPSTORE_API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
 #           APPSTORE_ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
@@ -135,7 +134,7 @@
 #           working-directory: android
 #
 #       - name: Deploy to Firebase App Distribution
-#         run: utils/deploy_android.sh
+#         run: utils/deploy/deploy_android.sh
 #         env:
 #           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
 #           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}

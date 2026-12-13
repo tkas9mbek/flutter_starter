@@ -11,7 +11,7 @@ import 'lint_runners.dart';
 typedef LintRun = Future<(int, String)> Function();
 
 const lintReportUsage =
-    'usage: fvm dart run utils/lint_report.dart [--only starter|flutter] '
+    'usage: fvm dart run utils/lint_report/run.dart [--only starter|flutter] '
     '[--level error|warning|info]... [--rule <name>] [--path <substring>] '
     '[--summary] [--starter-input <saved custom_lint output>] '
     '[--flutter-input <saved flutter analyze output>]';

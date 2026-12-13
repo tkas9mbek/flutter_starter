@@ -1,4 +1,4 @@
-// Reads the `--file-reporter json:<file>` report of a run, e.g. `utils/coverage.sh`; a report, so it always exits 0.
+// Reads the `--file-reporter json:<file>` report of a run, e.g. `utils/testing/coverage.sh`; a report, so it always exits 0.
 library;
 
 import 'dart:convert';
@@ -29,7 +29,7 @@ int runSlowestTests(List<String> args, StringSink out) {
   if (report.tests.isEmpty && report.loads.isEmpty) {
     out.writeln(
       'No test report found in ${paths.join(', ')}, so there is nothing to '
-      'show. Run utils/coverage.sh, or `fvm flutter test '
+      'show. Run utils/testing/coverage.sh, or `fvm flutter test '
       '--file-reporter json:$defaultReportPath`, first.',
     );
 

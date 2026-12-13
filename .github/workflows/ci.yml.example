@@ -101,7 +101,7 @@
 #
 #       - name: Slowest tests
 #         if: ${{ !cancelled() }}
-#         run: dart run utils/slowest_tests.dart ${{ matrix.package }}/build/test_report.json
+#         run: dart run utils/testing/slowest_tests.dart ${{ matrix.package }}/build/test_report.json
 #
 #   starter-lints:
 #     name: starter_lints (rules + fixtures)

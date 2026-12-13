@@ -64,9 +64,9 @@ const testingTeachings = <Teaching>[
     topic: TeachingTopic.testing,
     ruleIds: ['T8'],
     sources: [
-      'utils/coverage.sh',
-      'utils/coverage_exclude.txt',
-      'utils/slowest_tests.dart',
+      'utils/testing/coverage.sh',
+      'utils/testing/coverage_exclude.txt',
+      'utils/testing/slowest_tests.dart',
     ],
     screens: {},
   ),

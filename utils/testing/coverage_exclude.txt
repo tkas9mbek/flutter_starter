@@ -1,4 +1,4 @@
-# Files utils/coverage.sh leaves out of the coverage report.
+# Files utils/testing/coverage.sh leaves out of the coverage report.
 # One glob per line, matched against the lcov path: `**` crosses folders, `*` stays inside one.
 # Every group says why. Never exclude a file because it is hard to test: its gap must stay visible.
 

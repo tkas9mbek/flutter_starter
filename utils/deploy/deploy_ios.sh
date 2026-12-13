@@ -1,20 +1,18 @@
 #!/usr/bin/env bash
 # Builds the release IPA, uploads dSYMs to Firebase Crashlytics (best-effort — a failed upload
 # only degrades native-frame symbolication, so it never blocks the release), and uploads the IPA
-# to TestFlight via fastlane. Mirrors jetjat_mobile's utils/deploy.sh iOS half, but single-app: no
-# package argument, and the build number always bumps (no --bump flag to opt in/out of).
+# to TestFlight via fastlane. It takes no arguments and always bumps the build number.
 #
-# Usage: utils/deploy_ios.sh   (from repo root)
+# Usage: utils/deploy/deploy_ios.sh   (from repo root)
 #
 # Requires (see docs/guides/deployment.md's secrets table for how to obtain each one):
 #   - APPSTORE_API_KEY_ID, APPSTORE_ISSUER_ID, APPSTORE_API_KEY_BASE64   env vars
 #   - A signing identity + provisioning profile already installed in the active keychain
 #     (CI does this in a prior workflow step; locally, install them via Xcode/Keychain Access).
 #
-# NOTE: this bumps the build number in the working tree's pubspec.yaml for the build, but — unlike
-# jetjat's workflow, which commits the bump back to main as a coordinated multi-app step — it does
-# NOT commit the change back to git. See docs/guides/deployment.md's "Choosing a runner" /
-# troubleshooting notes for why, and for how to add a commit-back step if you need one.
+# NOTE: this bumps the build number in the working tree's pubspec.yaml for the build but does NOT
+# commit the change back to git. See docs/guides/deployment.md for why, and for how to add a
+# commit-back step if you need one.
 set -euo pipefail
 
 export LANG=en_US.UTF-8
@@ -24,7 +22,7 @@ export LC_ALL=en_US.UTF-8
 : "${APPSTORE_ISSUER_ID:?APPSTORE_ISSUER_ID must be set}"
 : "${APPSTORE_API_KEY_BASE64:?APPSTORE_API_KEY_BASE64 must be set}"
 
-REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$REPO_ROOT"
 
 current=$(grep '^version:' pubspec.yaml | sed -E 's/.*\+([0-9]+)$/\1/')
