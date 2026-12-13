@@ -2,6 +2,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:request_logger/widget/request_logger_button.dart';
 import 'package:starter/core/environment/model/app_environment.dart';
 import 'package:starter/core/environment/ui/switcher/bloc/environment_cubit.dart';
 import 'package:starter/core/environment/ui/switcher/widget/environment_banner_stack.dart';
@@ -45,16 +46,18 @@ void main() {
     return contentTopInset;
   }
 
-  testWidgets('puts the banner above the content and takes the status inset', (
+  testWidgets('floats the pill over a screen that keeps the whole window', (
     tester,
   ) async {
     final contentTopInset = await pumpBanner(tester, AppEnvironment.mock());
 
     expect(find.text('mock'), findsOneWidget);
-    expect(contentTopInset, 0);
+    expect(contentTopInset, statusBar.top);
+    expect(tester.getTopLeft(find.byKey(const ValueKey('app-content'))).dy, 0);
+    // The pill ends above an app-bar title, which starts 12 below the inset.
     expect(
-      tester.getBottomLeft(find.text('mock')).dy,
-      lessThanOrEqualTo(tester.getTopLeft(find.text('content')).dy),
+      tester.getBottomLeft(find.byType(RequestLoggerButton)).dy,
+      lessThanOrEqualTo(statusBar.top + 12),
     );
   });
 
