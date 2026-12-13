@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file.
 ## [3.3.0] - 2026-12-13
 
 ### Added
+- MIT `LICENSE`
 - App renamed **Starter Notebook** with a new notebook logo (app icons, launch images and `assets/external/logo.png`); the Dart package stays `starter`
 - Dev menu sheet with Environment, Theme, Language, Text scale (applied on release, not persisted), Request log and UI Kit Examples rows
 - Offline banner (`lib/core/connectivity/`, `connectivity_plus`); the mock environment always reports online
@@ -24,6 +25,7 @@ All notable changes to this project will be documented in this file.
 - An architecture spec that keeps feature-to-feature imports in the documented direction
 
 ### Changed
+- **Breaking:** the bundled font is Inter 4.1 (SIL Open Font License) instead of Apple's SF UI Text, so `FontFamily.sfuitext` is now `FontFamily.inter`
 - **Breaking**: requests to `http://` URLs are rejected by `CleartextInterceptor`, which is first in the Dio interceptor chain
 - `// ignore_for_file: <rule> — reason` now silences `starter_lints` rules (it was read as one unknown rule name before)
 - **Breaking**: four new `starter_lints` errors guard the layer rules (see `starter_lints`)

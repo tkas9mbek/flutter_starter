@@ -651,4 +651,4 @@ fvm flutter test --coverage
 
 ## License
 
-Private package for internal use.
+[MIT](./LICENSE).

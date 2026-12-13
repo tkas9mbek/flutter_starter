@@ -523,6 +523,4 @@ Preview changes in the UIKit example app (gallery). Widgets must read `AppTheme`
 
 ## License
 
-No license file is currently included — treat this repository as all-rights-reserved
-until one is added. Add a `LICENSE` file matching your intended terms (e.g. MIT)
-before relying on others being able to freely use or fork this template.
+[MIT](./LICENSE). The bundled [Inter](https://github.com/rsms/inter) font keeps its own [SIL Open Font License](./packages/starter_uikit/assets/fonts/Inter/LICENSE.txt).

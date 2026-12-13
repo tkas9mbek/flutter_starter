@@ -7,6 +7,7 @@ All notable changes to starter_uikit will be documented in this file.
 Accessibility, large-text and form field fixes on top of 3.2.0. One public method was removed.
 
 ### Added
+- MIT `LICENSE`
 - `SectionLabel` and `AppAddButton`
 - `PaginatedListView` and `SliverPaginatedListView` take an `exception` and render a retry row for a failed load-more
 - `ControllerTextField.prefixIcon` (always visible, centred, 8 px before the input), `OtpCodeField.onChanged` and `AppRadioGroup.hideErrorText`
@@ -14,6 +15,7 @@ Accessibility, large-text and form field fixes on top of 3.2.0. One public metho
 - A "Layout Widgets" gallery screen and the missing disabled and loading states
 
 ### Changed
+- **Breaking:** the bundled font is Inter 4.1 (SIL Open Font License) instead of Apple's SF UI Text, so `FontFamily.sfuitext` is now `FontFamily.inter`
 - **Breaking:** removed the public method `PaginatedListView.buildItem`; pass `itemBuilder` instead
 - Single-line text, picker and dropdown fields are 52 px tall instead of 65–66; more lines and large text still grow them
 - Bottom sheets dim the page instead of covering it

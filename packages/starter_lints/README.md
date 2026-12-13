@@ -449,3 +449,7 @@ A request method (`get`, `post`, `put`, `patch`, `delete`, `head`, `request`, `f
 ### repository_data_source_roles
 
 The class name tells the role: a `*Repository` is concrete (A1); a `*DataSource` is abstract in `domain/` and implemented in `data/` (A2). `abstract`, `interface` and `sealed` count as abstract. Mock twins and `Mock*`/`Fake*` classes are skipped.
+
+## License
+
+[MIT](./LICENSE).

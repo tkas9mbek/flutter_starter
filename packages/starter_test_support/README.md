@@ -115,4 +115,4 @@ fvm flutter test
 
 ## License
 
-Private package for internal use.
+[MIT](./LICENSE).

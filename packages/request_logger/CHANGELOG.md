@@ -7,6 +7,7 @@ All notable changes to request_logger will be documented in this file.
 A rewrite of the capture and storage layer, with wider redaction and a list you can search, filter and open from a floating pill. Contains breaking changes.
 
 ### Added
+- MIT `LICENSE`
 - `RequestLogger` instances with their own store and interceptor; configurable `gate`, `normalizer`, `strings` (`RequestLoggerStrings`), `clipboard`, `redaction`, `store` and `onSettings`
 - `LogRedaction` (`standard()`, `withHidden()`, `none()`)
 - List search by URL, method or status text, and an all / success / failed / pending filter

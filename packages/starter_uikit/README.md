@@ -581,4 +581,4 @@ fvm flutter pub run build_runner build --delete-conflicting-outputs
 
 ## License
 
-Private package for internal use.
+[MIT](./LICENSE). The bundled [Inter](https://github.com/rsms/inter) font keeps its own [SIL Open Font License](./assets/fonts/Inter/LICENSE.txt).

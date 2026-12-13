@@ -166,4 +166,4 @@ The tests need no network: they run against the fake Dio adapter from
 
 ## License
 
-Private package for internal use.
+[MIT](./LICENSE).

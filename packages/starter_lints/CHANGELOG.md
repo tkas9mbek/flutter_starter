@@ -7,6 +7,7 @@ All notable changes to starter_lints will be documented in this file.
 New architecture and style lints, and stricter versions of several existing ones. No rule was removed or renamed; code that passed 3.0.0 can now be reported.
 
 ### Added
+- MIT `LICENSE`
 - **Breaking:** four ERROR lints: `ui_skips_data_layer`, `avoid_getit_outside_ui`, `no_raw_http_calls`, `repository_data_source_roles`
 - Six INFO lints: `no_manual_copy_with`, `avoid_abstract_name_prefix`, `bloc_inline_event_handler` (subscribing through `emit.forEach`/`emit.onEach` is allowed), `no_manual_bloc_hierarchy`, `match_file_name_to_class`, `prefer_named_parameters` (fires at 5 positional parameters)
 - `blank_line_before_emit` (INFO)
