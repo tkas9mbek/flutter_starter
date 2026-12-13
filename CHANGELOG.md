@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## [3.3.0] - Unreleased
+## [3.3.0] - 2026-12-13
 
 ### Added
 - App renamed **Starter Notebook** with a new notebook logo (app icons, launch images and `assets/external/logo.png`); the Dart package stays `starter`

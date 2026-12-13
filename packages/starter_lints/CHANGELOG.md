@@ -2,7 +2,7 @@
 
 All notable changes to starter_lints will be documented in this file.
 
-## [3.3.0] - Unreleased
+## [3.3.0] - 2026-12-13
 
 ### Fixed
 - `// ignore_for_file: <rule> — reason` is honoured by every rule (custom_lint read it as one unknown rule name, so four suppressions in this repo were dead)

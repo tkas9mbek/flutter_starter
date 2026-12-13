@@ -2,7 +2,7 @@
 
 All notable changes to request_logger will be documented in this file.
 
-## [0.2.0] - Unreleased
+## [0.2.0] - 2026-12-13
 
 ### Added
 - Search by URL, method or status text, an all / success / failed / pending filter and a "Copy cURL" action (single-quote safe; redacted values stay redacted); the button and list rows use `AppTapArea`

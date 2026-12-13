@@ -2,7 +2,7 @@
 
 All notable changes to starter_toolkit will be documented in this file.
 
-## [3.3.0] - Unreleased
+## [3.3.0] - 2026-12-13
 
 ### Added
 - `refreshBlocs()` — raises `refreshing` on every bloc, awaits the refresh and always clears the flags, also when a bloc is closed mid-refresh

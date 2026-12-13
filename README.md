@@ -1,6 +1,6 @@
 # Flutter Starter Template
 
-> **Version 3.2.0** - [View Changelog](CHANGELOG.md)
+> **Version 3.3.0** - [View Changelog](CHANGELOG.md)
 
 A production-ready Flutter template for building small to medium-sized applications.
 

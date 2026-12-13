@@ -4,7 +4,7 @@ description: "In-app HTTP request/response logger with a custom UI."
 
 publish_to: 'none'
 
-version: 0.1.0
+version: 0.2.0
 
 resolution: workspace
 

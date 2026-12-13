@@ -3,7 +3,7 @@ description: Custom lint rules for flutter_starter project
 
 publish_to: 'none'
 
-version: 3.0.0
+version: 3.3.0
 
 resolution: workspace
 

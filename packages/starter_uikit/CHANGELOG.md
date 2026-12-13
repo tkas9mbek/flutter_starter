@@ -2,7 +2,7 @@
 
 All notable changes to starter_uikit will be documented in this file.
 
-## [3.3.0] - Unreleased
+## [3.3.0] - 2026-12-13
 
 ### Added
 - `PaginatedListView` and `SliverPaginatedListView` take an `exception` and render a retry row for a failed load-more
