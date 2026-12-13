@@ -43,15 +43,15 @@ Deliverables:
 ## When to use — illustrative examples from this repo's domain
 
 Prompts like these are yours:
-- "Should we move `TaskPriority` out of the `task` feature and into `starter_toolkit`?"
-  / "Should the OTP resend cooldown live in `AppSettings` or stay local to `OtpBloc`?"
+- "Should we move `NoteKind` out of the `note` feature into `starter_toolkit`?"
+  / "Should the OTP resend cooldown stay local to `OtpBloc` or move to the repository?"
   (judgment calls — answer with a short recommendation + reasoning; implementer executes
   after my "yes")
-- "What's the difference between `TaskListBloc` and `TaskSearchBloc`? Would other
+- "What's the difference between `CalendarBloc` and `TasksSearchBloc`? Would other
   names be better?"
 - "Re-implement the task-reminder feature on this branch" → you write work/plans/ for
   it first.
-- "Investigate why `RegisterBloc` re-validates on every keystroke instead of debouncing
+- "Investigate why `RegistrationBloc` re-validates on every keystroke instead of debouncing
   like `LoginBloc` — is the difference intentional?" (the why/whether part, after
   explorer returns the usage facts)
 - "In `work/`, create an MD listing the expected merge conflicts and options for
@@ -59,7 +59,7 @@ Prompts like these are yours:
 
 NOT yours: applying any of it (that goes to implementer with your plan). Judging an
 already-finished diff, or writing permanent documentation under `docs/`, is `reviewer`'s
-job — "Do a quick review of this branch" / "Create `docs/guide/`..." are not yours.
+job — "Do a quick review of this branch" / "Write a guide under `docs/guides/`" are not yours.
 
 Hard rules:
 - Never write or edit source code — no .dart, .swift, .kt, .yaml, no "quick fixes".

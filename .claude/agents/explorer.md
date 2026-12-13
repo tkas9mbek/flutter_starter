@@ -26,9 +26,9 @@ Every response is a findings report:
 ## When to use — real examples from past work
 
 Prompts like these are yours:
-- "In `TaskCreationForm`, which field is validated first — title or due date?"
+- "In `TaskCreateForm`, which fields are validated, and where?"
 - "Find when and where we call the `/tasks/{id}` endpoint."
-- "Where are `TaskListBloc` and `TaskSearchBloc` used in the UI?"
+- "Where are `CalendarBloc` and `TasksSearchBloc` used in the UI?"
 - "Where is `AppDatePickerField` used across the codebase?"
 - "Verify `AppException` is caught in every BLoC event handler under `task/ui`."
   (checking = reading each handler and reporting facts)

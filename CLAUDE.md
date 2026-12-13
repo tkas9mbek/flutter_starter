@@ -18,7 +18,7 @@ Prefer delegating to the matching subagent (`.claude/agents/*.md`) over doing th
 | "Where is X", "what calls Y", "which files touch Z" — fact-finding only | `explorer` | Reports file:line findings. Never diagnoses or edits. |
 | Plan before implementing, root-cause an unknown failure, judge a naming/design choice | `planner` | Writes Markdown under `work/` (plans, analyses). Never touches source, never `docs/`. |
 | Write a code review report on finished work, or author architecture/reference docs | `reviewer` | Writes Markdown under `work/` (or `docs/` only if explicitly asked). Never touches source. |
-| Apply an existing plan, or a change the prompt spec already fully describes | `implementer` | Needs a plan (a `work/` file or the prompt's own steps) — writes code + tests, verifies with `fvm flutter analyze`/`test`. |
+| Apply an existing plan, or a change the prompt spec already fully describes | `implementer` | Needs a plan (a `work/` file or the prompt's own steps) — writes code + tests, verifies with `fvm flutter analyze`, `fvm dart run custom_lint` and `fvm flutter test`. |
 | Rename a class/file, move a declaration, mass find-and-replace, update imports everywhere | `mechanic` | Change is already decided; job is completeness, not judgment. |
 | Add/trim/remove comments and doc comments only | `documenter` | Applies the `comment-rules` skill. Never changes behavior. |
 
@@ -34,7 +34,7 @@ Typical chain: `explorer` gathers facts → `planner` turns them into a plan (`w
 | `/com_fix` | Fix every analyzer + `starter_lints` error across the app and `packages/`. |
 | `/com_format` | `dart format` + analyze (incl. `starter_lints`) on branch-changed files, a path, or a described scope. |
 | `/com_cleanup` | Remove temp artifacts (stray untracked scratch/logs) and analyzer-confirmed dead code. Never deletes tracked files under `work/`. |
-| `/com_review` | Delegates to `reviewer`; writes `work/review.md` following `docs/ai-context/code_review.md` exactly (rule IDs, severities, Verdict). |
+| `/com_review` | Delegates to `reviewer`; writes `work/review.md` with the rule IDs and severities of `docs/ai-context/code_review.md`, ending in a Verdict. |
 | `/com_read_branch` | Delegates to `explorer`; writes `work/branch_context.md` — a neutral handover doc (what changed, how to verify, edge cases), not a review. |
 | `/com_to_test` | Writes a Russian, non-technical test note in Confluence markup to `work/test_note.txt`, for testers/PMs. |
 

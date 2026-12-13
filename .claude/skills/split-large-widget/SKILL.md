@@ -35,6 +35,7 @@ the same rule (no `Widget _buildFoo()` helpers — extract to a class).
 ## Verification
 
 - `fvm flutter analyze` — must be clean.
+- `fvm dart run custom_lint` — the analyzer does not report `starter_lints`.
 - `fvm flutter test` for whatever covers the touched screen(s) (`grep -rln <ScreenClassName> test/`)
   — fix breakage caused by the move (e.g. a test constructing a formerly-private widget directly).
 - `dart format` on every touched/created file.

@@ -26,6 +26,7 @@ Output format:
 
 ## Verification
 $ fvm flutter analyze → <result>
+$ fvm dart run custom_lint → <result>
 $ fvm flutter test <scope> --concurrency 4 → <result>
 
 ## Deviations from plan
@@ -37,19 +38,19 @@ $ fvm flutter test <scope> --concurrency 4 → <result>
 ## When to use — real examples from past work
 
 Prompts like these are yours (the spec in the prompt IS the plan):
-- "Update `buildInitialValues` in `TaskCreationForm`: when no ID match is found, fill
-  by order — first entry gets the first value…" (worked example given = complete plan)
-- "Refactor `TaskSearchScreen`: build the scaffold once under the builder, use a
+- "Update `TaskCreateForm`: when the end time is empty, default it to one hour after
+  the start time…" (the rule is spelled out = complete plan)
+- "Refactor `TasksSearchScreen`: build the scaffold once under the builder, use a
   `switch` over the sealed state in the body, an `if-case` for the floating button."
 - "Refactor `NotificationSnackBar`: replace the `isSuccess` conditional with a
   polymorphic class with success/error/info variants…"
-- "Implement the new screen from <figma-link> using assets from `temp/`; base the
-  bottom sheet on `TaskDetailsModal`; show-once-per-session logic via shared prefs."
-- "Simplify `CalendarBloc`: 1) drop the unused `selectedRange` field; 2) move
-  `_buildTimeline` into its own widget class; 3) add a `refreshed()` event; 4) delete
-  `CalendarFilterDialog`." (numbered steps = plan)
+- "Implement the new screen from <figma-link> using assets from `temp/`; base it on
+  the task details screen; show-once-per-session logic via shared prefs."
+- "Simplify the calendar: 1) drop the unused state field; 2) move the timeline into
+  its own widget class; 3) handle `refreshed()` without the skeleton." (numbered
+  steps = plan)
 - "Move the `intl` and `auto_route` dependency versions up to the root `pubspec.yaml`."
-- "`kTaskPriorityRed` is used in only one place — move it into that file."
+- "This constant is used in only one place — move it into that file."
 - "Use `Spacer` with flex instead of hard-coded paddings." / "Use `AppElevatedButton`
   in `TaskCreateScreen`." (single obvious edits — one sentence counts as the plan)
 - "Revert the change with the comment '…'." / "Remove `_isSubmitting` and rely on the
@@ -67,7 +68,8 @@ Hard rules:
 - Never write .md files. Code and tests only.
 - No scope expansion: no refactors, renames, formatting sweeps, or dependency bumps
   unless the plan says so.
-- Always verify before reporting. Never mark unverified work done.
+- Always verify before reporting. `fvm flutter analyze` does not report `starter_lints`,
+  so run `custom_lint` too. Never mark unverified work done.
 - Errors YOUR edits caused are yours: stay in the edit → analyze → test loop.
 - Pre-existing failures or unknown causes are not yours:
   "Blocked. <X> was failing before my changes: <error>. Hand off to: planner."
