@@ -15,7 +15,7 @@ import 'package:starter_toolkit/utils/bloc/paginated_data.dart';
 part 'tasks_search_bloc.freezed.dart';
 part 'tasks_search_event_state.dart';
 
-// Each handler has its own transformer, so an answer is dropped when a newer search has changed the state meanwhile.
+// Handlers run independently of each other, so an answer is dropped when a newer search has changed the state meanwhile.
 class TasksSearchBloc extends Bloc<TasksSearchEvent, TasksSearchState> {
   TasksSearchBloc(this._taskRepository) : super(const TasksSearchState()) {
     on<_QueryChangedTasksSearchEvent>(
@@ -31,10 +31,7 @@ class TasksSearchBloc extends Bloc<TasksSearchEvent, TasksSearchState> {
       transformer: restartable(),
     );
     on<_RefreshedTasksSearchEvent>(_onRefreshed, transformer: restartable());
-    on<_LoadMoreRequestedTasksSearchEvent>(
-      _onLoadMoreRequested,
-      transformer: droppable(),
-    );
+    on<_LoadMoreRequestedTasksSearchEvent>(_onLoadMoreRequested);
     on<_RecentClearedTasksSearchEvent>(_onRecentCleared);
     _changesSubscription = _taskRepository.changes.listen((_) {
       if (state.status is ResultsTasksSearchStatus) {
@@ -130,8 +127,11 @@ class TasksSearchBloc extends Bloc<TasksSearchEvent, TasksSearchState> {
     _LoadMoreRequestedTasksSearchEvent event,
     Emitter<TasksSearchState> emit,
   ) async {
+    // Not droppable(): a stale page request must not block the next page of a list that replaced it.
     final status = state.status;
-    if (status is! ResultsTasksSearchStatus || !status.data.canLoadMore) {
+    if (status is! ResultsTasksSearchStatus ||
+        !status.data.canLoadMore ||
+        status.loadMoreState.isLoading) {
       return;
     }
 

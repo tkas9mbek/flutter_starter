@@ -194,8 +194,8 @@ const _notesFeed = <Teaching>[
     id: 'note-feed-pagination',
     pattern: 'Paged feed with search and filter',
     summary:
-        'One private _load serves every first page; load-more is droppable '
-        'and a failed page keeps the list and shows a retry row.',
+        'One private _load serves every first page; load-more runs one page '
+        'at a time and a failed page keeps the list and shows a retry row.',
     topic: TeachingTopic.data,
     ruleIds: ['PAG-2', 'PAG-4', 'PAG-6', 'PAG-7', 'PAG-8', 'BLOC-14'],
     sources: [

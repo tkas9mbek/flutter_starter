@@ -41,11 +41,11 @@ const taskTeachings = <Teaching>[
   ),
   Teaching(
     id: 'task-search-transformers',
-    pattern: 'Restartable search, droppable load-more',
+    pattern: 'Restartable search, guarded load-more',
     summary:
         'A newer query cancels the one in flight, and emit.isDone drops its '
-        'late result. Load-more is droppable, so fast scrolling asks for one '
-        'page at a time.',
+        'late result. Load-more returns early while a page is loading, so '
+        'fast scrolling asks for one page at a time.',
     topic: TeachingTopic.data,
     ruleIds: ['BLOC-14', 'PAG-3', 'PAG-4'],
     sources: ['lib/features/task/ui/search/bloc/tasks_search_bloc.dart'],

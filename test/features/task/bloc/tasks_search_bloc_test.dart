@@ -330,6 +330,33 @@ void main() {
   });
 
   group('on loadMoreRequested() event', () {
+    test(
+      'asks for the next page of a list that replaced a loading one',
+      () async {
+        final stalePage = Completer<PaginatedListItems<Task>>();
+        when(
+          () => repository.searchTasks(any(), page: 2),
+        ).thenAnswer((_) => stalePage.future);
+        when(
+          () => repository.searchTasks(any(), page: 1),
+        ).thenAnswer((_) async => firstPage);
+        final bloc = TasksSearchBloc(repository)
+          ..add(const TasksSearchEvent.querySubmitted(query));
+        await pumpEventQueue();
+        bloc.add(const TasksSearchEvent.loadMoreRequested());
+        await pumpEventQueue();
+        bloc.add(const TasksSearchEvent.querySubmitted('other'));
+        await pumpEventQueue();
+
+        bloc.add(const TasksSearchEvent.loadMoreRequested());
+        await pumpEventQueue();
+
+        verify(() => repository.searchTasks('other', page: 2)).called(1);
+        stalePage.complete(secondPage);
+        await bloc.close();
+      },
+    );
+
     final resultsState = TasksSearchState(
       query: query,
       status: TasksSearchStatus.results(data: firstPageData, query: query),
