@@ -1,5 +1,5 @@
 import 'package:get_it/get_it.dart';
-import 'package:starter/features/application/environment/model/app_environment.dart';
+import 'package:starter/core/environment/model/app_environment.dart';
 
 final getIt = GetIt.instance;
 

@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:starter/core/environment/model/app_environment.dart';
 import 'package:starter/core/global/core_consts.dart';
 import 'package:starter/core/global/global_variables.dart';
 import 'package:starter/core/global/storage_keys.dart';
@@ -10,7 +11,6 @@ import 'package:starter/core/preferences/model/language_option.dart';
 import 'package:starter/core/preferences/model/theme_mode_option.dart';
 import 'package:starter/core/preferences/ui/language/bloc/language_cubit.dart';
 import 'package:starter/core/preferences/ui/theme/bloc/theme_cubit.dart';
-import 'package:starter/features/application/environment/model/app_environment.dart';
 import 'package:starter/features/settings/ui/menu/screen/settings_screen.dart';
 import 'package:starter/l10n/generated/l10n.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';

@@ -4,10 +4,6 @@ import 'helpers/feature_scan.dart';
 import 'helpers/shrink_only_allowlist.dart';
 
 const _allowlist = {
-  'auth/ui/register/screen/registration_screen.dart → application/environment/ui/switcher/widget/dev_mode_activator.dart':
-      'dev-only tap target that opens the environment switcher it lives with',
-  'auth/ui/login/screen/login_screen.dart → application/environment/ui/switcher/widget/dev_mode_activator.dart':
-      'dev-only tap target that opens the environment switcher it lives with',
   'application/root/screen/authenticated_wrapper.dart → profile/ui/overview/bloc/user_bloc.dart':
       'the authenticated shell provides the signed-in user to every tab',
 };

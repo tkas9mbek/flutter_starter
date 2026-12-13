@@ -72,9 +72,9 @@ const authTeachings = <Teaching>[
     topic: TeachingTopic.devTools,
     ruleIds: ['POLY-2', 'POLY-3'],
     sources: [
-      'lib/features/application/environment/model/app_environment.dart',
-      'lib/features/application/environment/ui/switcher/widget/dev_mode_activator.dart',
-      'lib/features/application/environment/ui/dev_menu/widget/dev_menu_sheet.dart',
+      'lib/core/environment/model/app_environment.dart',
+      'lib/core/dev_tools/ui/dev_menu/widget/dev_mode_activator.dart',
+      'lib/core/dev_tools/ui/dev_menu/widget/dev_menu_sheet.dart',
     ],
     screens: {TeachingScreen.login, TeachingScreen.registration},
   ),

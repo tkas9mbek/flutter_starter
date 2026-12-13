@@ -1,11 +1,11 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:starter/core/environment/model/app_environment.dart';
 import 'package:starter/core/global/global_variables.dart';
 import 'package:starter/core/teaching/model/teaching_catalog.dart';
 import 'package:starter/core/teaching/model/teaching_screen.dart';
 import 'package:starter/core/teaching/ui/sheet/widget/teaching_sheet.dart';
-import 'package:starter/features/application/environment/model/app_environment.dart';
 import 'package:starter/features/application/global/bloc/auth_bloc.dart';
 import 'package:starter/features/application/root/widget/user_provider.dart';
 import 'package:starter/features/profile/ui/overview/screen/profile_screen.dart';

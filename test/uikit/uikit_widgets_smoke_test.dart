@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:starter/core/connectivity/ui/banner/bloc/connectivity_cubit.dart';
 import 'package:starter/core/connectivity/ui/banner/widget/connectivity_banner.dart';
-import 'package:starter/features/application/environment/ui/dev_menu/widget/dev_menu_sheet.dart';
+import 'package:starter/core/dev_tools/ui/dev_menu/widget/dev_menu_sheet.dart';
 import 'package:starter_toolkit/data/exceptions/app_exception.dart';
 import 'package:starter_toolkit/utils/bloc/bloc_load_state.dart';
 import 'package:starter_toolkit/utils/bloc/paginated_data.dart';
@@ -42,7 +42,7 @@ import 'package:starter_uikit/widgets/text/auto_formatted_text.dart';
 import 'package:starter_uikit/widgets/text/bulleted_text_list.dart';
 import 'package:starter_uikit/widgets/text/title_subtitle.dart';
 
-import '../features/application/support/dev_menu_providers.dart';
+import '../core/dev_tools/support/dev_menu_providers.dart';
 import '../support/pump.dart';
 
 class _FakeRefreshableBloc with RefreshableBloc {}

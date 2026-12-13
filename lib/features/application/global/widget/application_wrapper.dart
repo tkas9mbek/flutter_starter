@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:nested/nested.dart';
 import 'package:starter/core/connectivity/ui/banner/widget/connectivity_banner_stack.dart';
-import 'package:starter/features/application/environment/ui/switcher/widget/environment_banner_stack.dart';
+import 'package:starter/core/environment/ui/switcher/widget/environment_banner_stack.dart';
 import 'package:starter_uikit/widgets/misc/input_accessory_view_wrapper.dart';
 
 /// Unfocuses on outside taps and hosts the environment banner, the offline

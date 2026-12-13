@@ -8,6 +8,8 @@ import 'package:starter/core/connectivity/data/plus_connectivity_data_source.dar
 import 'package:starter/core/connectivity/domain/connectivity_data_source.dart';
 import 'package:starter/core/connectivity/domain/connectivity_repository.dart';
 import 'package:starter/core/di/app_configurator.dart';
+import 'package:starter/core/environment/domain/environment_repository.dart';
+import 'package:starter/core/environment/model/app_environment.dart';
 import 'package:starter/core/global/global_variables.dart';
 import 'package:starter/core/global/instance_names.dart';
 import 'package:starter/core/notifications/data/api_push_token_data_source.dart';
@@ -26,8 +28,6 @@ import 'package:starter/core/remote_config/domain/remote_config_repository.dart'
 import 'package:starter/core/remote_config/model/remote_general_settings.dart';
 import 'package:starter/core/remote_config/model/remote_phone_codes.dart';
 import 'package:starter/core/remote_config/ui/bloc/remote_configs_bloc.dart';
-import 'package:starter/features/application/environment/domain/environment_repository.dart';
-import 'package:starter/features/application/environment/model/app_environment.dart';
 import 'package:starter/features/auth/domain/auth_repository.dart';
 import 'package:starter/features/auth/ui/login/bloc/login_bloc.dart';
 import 'package:starter/features/auth/ui/otp/bloc/otp_bloc.dart';
