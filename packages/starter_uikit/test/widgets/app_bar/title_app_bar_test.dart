@@ -64,6 +64,32 @@ void main() {
       expect(find.text('Details'), findsNothing);
     });
 
+    testWidgets('a rebuild under a pushed screen leaves no back chevron', (
+      tester,
+    ) async {
+      final title = ValueNotifier('Settings');
+      addTearDown(title.dispose);
+      await tester.pumpApp(
+        ValueListenableBuilder(
+          valueListenable: title,
+          builder: (context, value, _) => Scaffold(
+            appBar: TitleAppBar(title: value),
+            body: pushing(const TitleAppBar(title: 'Details')),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+
+      title.value = 'Preferences';
+      await tester.pumpAndSettle();
+      await tester.tap(backChevron);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Preferences'), findsOneWidget);
+      expect(backChevron, findsNothing);
+    });
+
     testWidgets('automaticallyImplyLeading: false drops the back chevron', (
       tester,
     ) async {

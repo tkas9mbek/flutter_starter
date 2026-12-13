@@ -28,7 +28,10 @@ class AppBarContent extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        if (automaticallyImplyLeading && Navigator.canPop(context)) ...[
+        // Asks about this route, not the navigator: a screen covered by another
+        // route would otherwise gain a chevron and keep it after the pop.
+        if (automaticallyImplyLeading &&
+            (ModalRoute.canPopOf(context) ?? false)) ...[
           Align(
             alignment: Alignment.topLeft,
             child: GestureDetector(

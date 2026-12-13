@@ -10,6 +10,9 @@ All notable changes to starter_uikit will be documented in this file.
 ### Changed
 - `MultiBlocRefreshIndicator` delegates to `refreshBlocs()` and no longer hangs on a bloc closed mid-refresh
 
+### Fixed
+- A title app bar rebuilt while another screen covered it gained a back chevron and kept it after that screen closed
+
 ## [3.2.0] - 2026-10-21
 
 Adds `AppForm` and makes tiles, tabs and buttons hold up at large text sizes. No breaking changes.
