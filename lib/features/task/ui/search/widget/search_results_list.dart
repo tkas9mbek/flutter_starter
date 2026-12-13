@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:starter/features/task/model/task.dart';
-import 'package:starter/features/task/ui/list/widget/task_list_item_tile.dart';
+import 'package:starter/features/task/ui/common/widget/task_list_item_tile.dart';
 import 'package:starter/features/task/ui/search/bloc/tasks_search_bloc.dart';
 import 'package:starter/l10n/generated/l10n.dart';
 import 'package:starter_toolkit/data/exceptions/app_exception.dart';

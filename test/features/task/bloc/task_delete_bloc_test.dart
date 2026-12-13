@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:starter/features/task/domain/task_data_source.dart';
 import 'package:starter/features/task/domain/task_repository.dart';
-import 'package:starter/features/task/ui/details/bloc/task_delete_bloc.dart';
+import 'package:starter/features/task/ui/common/bloc/task_delete_bloc.dart';
 import 'package:starter_test_support/dispatch_twice_while_held.dart';
 import 'package:starter_toolkit/data/exceptions/app_exception.dart';
 import 'package:starter_toolkit/data/repository_executor/raw_repository_executor.dart';

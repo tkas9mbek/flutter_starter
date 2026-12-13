@@ -50,7 +50,7 @@ const _branching = <Teaching>[
         'A type for them would add code without removing a switch.',
     topic: TeachingTopic.branching,
     ruleIds: ['POLY-2'],
-    sources: ['lib/features/task/ui/list/widget/task_status_pill.dart'],
+    sources: ['lib/features/task/ui/common/widget/task_status_pill.dart'],
     screens: {TeachingScreen.tasksList, TeachingScreen.taskDetails},
     route: CalendarRoute(),
   ),

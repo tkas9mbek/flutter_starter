@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:starter/core/global/global_variables.dart';
 import 'package:starter/core/teaching/model/teaching_screen.dart';
 import 'package:starter/core/teaching/ui/sheet/widget/teaching_button.dart';
-import 'package:starter/features/task/ui/details/bloc/task_delete_bloc.dart';
+import 'package:starter/features/task/ui/common/bloc/task_delete_bloc.dart';
 import 'package:starter/features/task/ui/search/bloc/tasks_search_bloc.dart';
 import 'package:starter/features/task/ui/search/widget/recent_queries_list.dart';
 import 'package:starter/features/task/ui/search/widget/search_results_list.dart';

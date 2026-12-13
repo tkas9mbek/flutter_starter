@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:starter/features/task/ui/details/bloc/task_delete_bloc.dart';
-import 'package:starter/features/task/ui/details/widget/delete_task_dialog.dart';
+import 'package:starter/features/task/ui/common/bloc/task_delete_bloc.dart';
+import 'package:starter/features/task/ui/common/widget/delete_task_dialog.dart';
 import 'package:starter/l10n/generated/l10n.dart';
 import 'package:starter_uikit/theme/app_radii.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';

@@ -7,7 +7,7 @@ import 'package:starter/core/teaching/ui/sheet/widget/teaching_button.dart';
 import 'package:starter/features/task/ui/calendar/bloc/calendar_bloc.dart';
 import 'package:starter/features/task/ui/calendar/widget/calendar_horizontal_date_picker.dart';
 import 'package:starter/features/task/ui/calendar/widget/calendar_status_body.dart';
-import 'package:starter/features/task/ui/details/bloc/task_delete_bloc.dart';
+import 'package:starter/features/task/ui/common/bloc/task_delete_bloc.dart';
 import 'package:starter/l10n/generated/l10n.dart';
 import 'package:starter_uikit/widgets/app_bar/title_app_bar.dart';
 import 'package:starter_uikit/widgets/screen/multi_bloc_refresh_indicator.dart';

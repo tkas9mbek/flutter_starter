@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:starter/features/task/model/task.dart';
-import 'package:starter/features/task/ui/list/widget/task_status_pill.dart';
+import 'package:starter/features/task/ui/common/widget/task_status_pill.dart';
 import 'package:starter/l10n/generated/l10n.dart';
 import 'package:starter_uikit/resources/resources.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';

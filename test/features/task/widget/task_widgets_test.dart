@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:starter/features/task/ui/calendar/widget/task_timeline_item_card.dart';
-import 'package:starter/features/task/ui/details/widget/delete_task_dialog.dart';
+import 'package:starter/features/task/ui/common/widget/delete_task_dialog.dart';
 import 'package:starter/features/task/ui/details/widget/task_details_content.dart';
 import 'package:starter/features/task/ui/list/widget/task_date_group_card.dart';
 import 'package:starter/features/task/ui/search/widget/recent_queries_list.dart';

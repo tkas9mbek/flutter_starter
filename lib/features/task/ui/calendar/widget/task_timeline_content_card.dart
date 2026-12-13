@@ -2,7 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:starter/core/router/app_router.dart';
 import 'package:starter/features/task/model/task.dart';
-import 'package:starter/features/task/ui/list/widget/task_status_pill.dart';
+import 'package:starter/features/task/ui/common/widget/task_status_pill.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
 import 'package:starter_uikit/utils/text/text_scale_context.dart';
 import 'package:starter_uikit/widgets/misc/app_card.dart';
