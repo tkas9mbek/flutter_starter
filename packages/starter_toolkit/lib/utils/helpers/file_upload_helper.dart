@@ -5,13 +5,13 @@ import 'package:image_picker/image_picker.dart';
 /// Builds Dio [FormData] payloads for image uploads.
 class FileUploadHelper {
   /// Returns the [MediaType] for the image file at [path], based on its
-  /// extension. Falls back to `image/jpeg` for unknown extensions.
+  /// extension (png, jpeg, heic, heif, webp, gif); `image/jpeg` otherwise.
   static MediaType getImageContentType(String path) {
     final extension = path.split('.').last.toLowerCase();
 
     return switch (extension) {
       'png' => MediaType('image', 'png'),
-      'jpg' || 'jpeg' => MediaType('image', 'jpeg'),
+      'heic' || 'heif' || 'webp' || 'gif' => MediaType('image', extension),
       _ => MediaType('image', 'jpeg'),
     };
   }

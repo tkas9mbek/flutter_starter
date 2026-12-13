@@ -70,6 +70,23 @@ void main() {
     }
   });
 
+  test('ServerException is retryable only for a transient failure', () {
+    for (final statusCode in [null, 408, 502, 503, 504]) {
+      expect(
+        ServerException(statusCode: statusCode).canRetry,
+        isTrue,
+        reason: '$statusCode',
+      );
+    }
+    for (final statusCode in [400, 404, 409, 422, 429]) {
+      expect(
+        ServerException(statusCode: statusCode).canRetry,
+        isFalse,
+        reason: '$statusCode',
+      );
+    }
+  });
+
   group('fromDioResponse', () {
     test('maps 401, 403 and 500 to their dedicated subtypes', () {
       expect(

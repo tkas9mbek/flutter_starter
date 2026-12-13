@@ -6,8 +6,7 @@ import 'package:starter_test_support/fake_http_client_adapter.dart';
 import 'package:starter_toolkit/data/exceptions/app_exception.dart';
 import 'package:starter_toolkit/data/interceptor/app_error_interceptor.dart';
 
-/// Sends one GET through a Dio with [AppErrorInterceptor] and returns the
-/// [DioException] the caller receives.
+// Sends one GET through a Dio with AppErrorInterceptor and returns the DioException the caller receives.
 Future<DioException> _failingRequest(
   FakeResponder respond, {
   void Function(DioException err)? onError,

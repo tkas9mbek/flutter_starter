@@ -69,7 +69,7 @@ final exception = AppException.fromDioResponse(
 
 **Available exceptions** (`AppException` is a sealed class; every subtype has `name` and `canRetry`):
 - `NoInternetException` - Network connectivity issues
-- `ServerException` - Any other HTTP error (`statusCode`, optional `message`)
+- `ServerException` - Any other HTTP error (`statusCode`, optional `message`); retryable only with no status, 408 or 5xx
 - `UnauthorizedException` - Authentication required (401)
 - `ForbiddenException` - Insufficient permissions (403)
 - `InternalServerErrorException` - Backend failure (500)
@@ -135,7 +135,7 @@ to named params when a second behavior appears. See the full walkthrough
 
 **Available executors:**
 - `RawRepositoryExecutor` - Base executor, no additional behavior
-- `ErrorHandlingExecutor` - Converts Dio errors to `AppException`; unexpected errors become `DevelopmentException` in release (rethrown as-is in debug); always innermost
+- `ErrorHandlingExecutor` - Converts Dio errors to `AppException`; release builds report an unexpected error to `crashReporter` and throw `UnknownException` (debug builds rethrow it as is); always innermost
 - `RetryExecutor` - Automatic retry with linear backoff (`maxAttempts` total calls)
 
 **Available collaborators:**

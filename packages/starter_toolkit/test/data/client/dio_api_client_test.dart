@@ -143,22 +143,16 @@ void main() {
     expect(bytes, [1, 2, 3]);
   });
 
-  test(
-    'requestStream yields the body as a byte stream',
-    () async {
-      answer((_) async => ResponseBody.fromString('chunked data', 200));
+  test('requestStream yields the body as a byte stream', () async {
+    answer((_) async => ResponseBody.fromString('chunked data', 200));
 
-      final stream = await client.requestStream(
-        method: HttpMethod.get,
-        path: '/export',
-      );
+    final stream = await client.requestStream(
+      method: HttpMethod.get,
+      path: '/export',
+    );
 
-      expect(await utf8.decodeStream(stream), 'chunked data');
-    },
-    skip:
-        'Known bug: with ResponseType.stream Dio returns a ResponseBody, '
-        'which requestStream casts straight to Stream<List<int>> and throws',
-  );
+    expect(await utf8.decodeStream(stream), 'chunked data');
+  });
 
   group('requestJson onSendProgress', () {
     late _DrainingAdapter drainingAdapter;
@@ -240,8 +234,7 @@ void main() {
   });
 }
 
-// Reads the request body the way a socket would; Dio reports send progress
-// only while its body stream is consumed.
+// Reads the request body the way a socket would: Dio reports send progress only while its body stream is consumed.
 class _DrainingAdapter implements HttpClientAdapter {
   final requests = <RequestOptions>[];
 

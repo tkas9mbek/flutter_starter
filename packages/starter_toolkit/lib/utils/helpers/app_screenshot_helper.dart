@@ -6,12 +6,8 @@ import 'package:flutter/rendering.dart';
 
 /// Captures PNG screenshots of widgets wrapped in a [RepaintBoundary], addressed by [GlobalKey].
 class AppScreenshotHelper {
-  /// Captures a screenshot of a widget identified by [key].
-  ///
-  /// Uses device-specific [pixelRatio] for optimal quality when provided
-  /// or automatically determines it from [context] or platform info.
-  ///
-  /// Returns PNG-encoded image as Uint8List or null if capture fails.
+  /// Captures PNG bytes of the [RepaintBoundary] under [key], or null when it is not mounted.
+  /// [pixelRatio] defaults to one read from [context] or the platform.
   Future<Uint8List?> captureScreenshot(
     GlobalKey key, {
     double? pixelRatio,
@@ -23,9 +19,8 @@ class AppScreenshotHelper {
             ? MediaQuery.of(context).devicePixelRatio
             : ui.PlatformDispatcher.instance.views.first.devicePixelRatio);
 
-    final boundary =
-        key.currentContext?.findRenderObject() as RenderRepaintBoundary?;
-    if (boundary == null) {
+    final boundary = key.currentContext?.findRenderObject();
+    if (boundary is! RenderRepaintBoundary) {
       return null;
     }
 

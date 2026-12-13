@@ -4,7 +4,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Edits the text field under [field] the way a platform keyboard does, so input formatters see real edits.
-///
 /// Every edit is applied to the current formatted value and sent whole through `testTextInput.updateEditingValue`,
 /// unlike `enterText`, which replaces the text and parks the caret at the end.
 class FieldEditor {
@@ -30,7 +29,7 @@ class FieldEditor {
 
   TextEditingValue get _value => _editable.textEditingValue;
 
-  /// A field that never had a caret reports an invalid selection; a keyboard types at the end then.
+  // A field that never had a caret reports an invalid selection; a keyboard types at the end then.
   TextSelection get _caret => selection.isValid
       ? selection
       : TextSelection.collapsed(offset: text.length);
@@ -105,7 +104,7 @@ class FieldEditor {
     await backspace();
   }
 
-  /// Focuses before reading the caret, so an edit lands where the focusing tap left it.
+  // Focuses before reading the caret, so an edit lands where the focusing tap left it.
   Future<void> _ensureFocused() async {
     if (!_editable.widget.focusNode.hasFocus) {
       await focus();

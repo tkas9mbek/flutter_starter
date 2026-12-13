@@ -14,6 +14,13 @@ All notable changes to starter_toolkit will be documented in this file.
 - `AuthRefreshInterceptor` shares one refresh between concurrent 401s instead of refreshing once per queued request
 - `RefreshableBloc.refreshing` no longer throws after `dispose()`
 - `PaginatedData.fromApi` reads `perPage` from the page limit
+- `requestStream`, the "Today" label, the phone validator (counts digits), Russian month case, URL launch failures and message encoding, DST-safe date helpers, `reachedEnd`, money and bool parsing, image content types, version and URL validators
+- `AuthRefreshInterceptor` passes failures on to later interceptors; the repository cache stores null results, shares one in-flight fetch and drops stale writes
+
+### Changed
+- Release builds report an unexpected repository error and throw `UnknownException`; debug builds rethrow it
+- `ServerException` is retried only for no status, 408 or 5xx
+- **Breaking**: removed `MoneyConverters.numberFormat` (now `createNumberFormat()`), `PrimitiveTypeConverters.nullableDataToDashedString`, `api_response_type.dart` and `option_label_builders.dart`
 
 ## [3.2.0] - 2026-10-21
 

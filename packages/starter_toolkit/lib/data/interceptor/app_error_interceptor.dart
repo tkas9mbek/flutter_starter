@@ -7,7 +7,7 @@ import 'package:starter_toolkit/data/exceptions/app_exception.dart';
 class AppErrorInterceptor extends Interceptor {
   const AppErrorInterceptor({this.customDioErrorHandler});
 
-  /// Provide custom dioErrorHandler to override default behavior.
+  /// Called with every error before it is mapped (e.g. to log it); it cannot change the mapping.
   final Function(DioException err)? customDioErrorHandler;
 
   @override

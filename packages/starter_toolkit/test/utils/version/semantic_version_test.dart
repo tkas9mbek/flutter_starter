@@ -15,6 +15,13 @@ void main() {
     expect(_v('1.2.0.1').compareTo(_v('1.2')), greaterThan(0));
   });
 
+  test('ignores a build number and a pre-release suffix', () {
+    expect(_v('3.1.10+45').compareTo(_v('3.1.10')), 0);
+    expect(_v('3.1.10-beta').compareTo(_v('3.1.10')), 0);
+    expect(_v('1.0.0-rc.1').compareTo(_v('1.0.0')), 0);
+    expect(_v('3.1.10+45').isAtLeast(_v('3.1.5')), isTrue);
+  });
+
   test('isBelow and isAtLeast gate forced updates', () {
     final minimum = _v('3.1.0');
 

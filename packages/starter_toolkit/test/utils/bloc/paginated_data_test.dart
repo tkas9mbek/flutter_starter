@@ -65,6 +65,10 @@ void main() {
     expect(last.reachedEnd, isTrue);
 
     expect(_page(1, const [], pagesCount: 1, itemsCount: 0).isEmpty, isTrue);
+
+    final empty = _page(1, const [], pagesCount: 0, itemsCount: 0);
+    expect(empty.canLoadMore, isFalse);
+    expect(empty.reachedEnd, isTrue, reason: 'page 1 of 0 pages');
   });
 
   test('merge appends the next page and takes its metadata', () {

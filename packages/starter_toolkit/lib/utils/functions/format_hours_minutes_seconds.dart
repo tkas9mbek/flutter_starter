@@ -1,8 +1,5 @@
 /// Formats [secondsRemaining] as a zero-padded `HH:MM:SS` (or shorter) string.
-///
-/// Toggle which components appear via [showHours], [showMinutes], and
-/// [showSeconds]. Hours are always shown once [secondsRemaining] reaches
-/// one hour, regardless of [showHours].
+/// [showHours], [showMinutes] and [showSeconds] pick the parts; hours always show from one hour up.
 String formatHoursMinutesSeconds(
   int secondsRemaining, {
   bool showSeconds = true,

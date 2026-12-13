@@ -1,8 +1,6 @@
-/// Configures generation of `ExceptionUiMapper` methods for an annotated [AppException].
-///
-/// Read by `starter_uikit/utils/generators/generate_exception_mapper.dart`, whose output
-/// is `starter_uikit/lib/utils/mappers/exception_ui_mapper.dart` — rerun the generator after
-/// changing these keys. `canRetry` comes from the exception class, not this annotation.
+/// Configures the generated `ExceptionUiMapper` method of an annotated [AppException]; `canRetry` comes from the class.
+/// Read by `utils/generators/generate_exception_mapper.dart`, which writes
+/// `starter_uikit/lib/utils/mappers/exception_ui_mapper.dart`: rerun it after changing these keys.
 class ExceptionUiConfig {
   const ExceptionUiConfig({
     required this.descriptionKey,

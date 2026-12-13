@@ -7,136 +7,69 @@ import 'package:permission_handler/permission_handler.dart';
 typedef PermissionDialogBuilder = Future<bool> Function(BuildContext context);
 
 /// Coordinates platform permission requests with a custom rationale dialog.
-///
-/// On Android, the rationale dialog is shown before the OS prompt. On iOS,
-/// the OS prompt is invoked directly because Apple guidelines forbid
-/// pre-prompting.
+/// Android shows the rationale before the OS prompt; iOS goes straight to it, as Apple forbids pre-prompting.
 class PermissionDialogHelper {
   /// Shows the camera-permission rationale [dialogBuilder].
   static Future<bool> showCameraPermissionDialog({
     required BuildContext context,
     required PermissionDialogBuilder dialogBuilder,
-  }) {
-    if (!context.mounted) {
-      return Future.value(false);
-    }
-
-    return dialogBuilder(context);
-  }
+  }) => _showDialog(context, dialogBuilder);
 
   /// Shows the location-permission rationale [dialogBuilder].
   static Future<bool> showLocationPermissionDialog({
     required BuildContext context,
     required PermissionDialogBuilder dialogBuilder,
-  }) {
-    if (!context.mounted) {
-      return Future.value(false);
-    }
-
-    return dialogBuilder(context);
-  }
+  }) => _showDialog(context, dialogBuilder);
 
   /// Shows the photos-permission rationale [dialogBuilder].
   static Future<bool> showPhotosPermissionDialog({
     required BuildContext context,
     required PermissionDialogBuilder dialogBuilder,
-  }) {
-    if (!context.mounted) {
-      return Future.value(false);
-    }
-
-    return dialogBuilder(context);
-  }
+  }) => _showDialog(context, dialogBuilder);
 
   /// Requests camera permission, showing the [dialogBuilder] rationale on
   /// Android first. Returns whether the OS ultimately granted access.
   static Future<bool> requestCameraPermissionWithDialog({
     required BuildContext context,
     required PermissionDialogBuilder dialogBuilder,
-  }) async {
-    final status = await Permission.camera.status;
-
-    if (status.isGranted) {
-      return true;
-    }
-
-    if (status.isPermanentlyDenied) {
-      return false;
-    }
-
-    if (Platform.isIOS) {
-      final result = await Permission.camera.request();
-
-      return result.isGranted;
-    }
-
-    if (!context.mounted) {
-      return false;
-    }
-    final userConsent = await showCameraPermissionDialog(
-      context: context,
-      dialogBuilder: dialogBuilder,
-    );
-    if (!userConsent) {
-      return false;
-    }
-
-    final result = await Permission.camera.request();
-
-    return result.isGranted;
-  }
+  }) => _requestWithDialog(Permission.camera, context, dialogBuilder);
 
   /// Requests photos permission, showing the [dialogBuilder] rationale on
-  /// Android first. iOS treats `limited` access as granted.
+  /// Android first. Limited ("selected photos") access counts as granted.
   static Future<bool> requestPhotosPermissionWithDialog({
     required BuildContext context,
     required PermissionDialogBuilder dialogBuilder,
-  }) async {
-    const permission = Permission.photos;
-
-    final status = await permission.status;
-
-    // On iOS, both granted and limited access should be treated as permission granted
-    if (status.isGranted || (Platform.isIOS && status.isLimited)) {
-      return true;
-    }
-
-    if (status.isPermanentlyDenied) {
-      return false;
-    }
-
-    if (Platform.isIOS) {
-      final result = await permission.request();
-
-      // On iOS, both granted and limited access should be treated as permission granted
-      return result.isGranted || result.isLimited;
-    }
-
-    if (!context.mounted) {
-      return false;
-    }
-    final userConsent = await showPhotosPermissionDialog(
-      context: context,
-      dialogBuilder: dialogBuilder,
-    );
-    if (!userConsent) {
-      return false;
-    }
-
-    final result = await permission.request();
-
-    return result.isGranted;
-  }
+  }) => _requestWithDialog(
+    Permission.photos,
+    context,
+    dialogBuilder,
+    acceptsLimited: true,
+  );
 
   /// Requests location permission, showing the [dialogBuilder] rationale
   /// on Android first. Returns whether the OS ultimately granted access.
   static Future<bool> requestLocationPermissionWithDialog({
     required BuildContext context,
     required PermissionDialogBuilder dialogBuilder,
-  }) async {
-    final status = await Permission.location.status;
+  }) => _requestWithDialog(Permission.location, context, dialogBuilder);
 
-    if (status.isGranted) {
+  static Future<bool> _showDialog(
+    BuildContext context,
+    PermissionDialogBuilder dialogBuilder,
+  ) => context.mounted ? dialogBuilder(context) : Future.value(false);
+
+  static Future<bool> _requestWithDialog(
+    Permission permission,
+    BuildContext context,
+    PermissionDialogBuilder dialogBuilder, {
+    bool acceptsLimited = false,
+  }) async {
+    bool isAllowed(PermissionStatus status) =>
+        status.isGranted || (acceptsLimited && status.isLimited);
+
+    final status = await permission.status;
+
+    if (isAllowed(status)) {
       return true;
     }
 
@@ -144,25 +77,18 @@ class PermissionDialogHelper {
       return false;
     }
 
-    if (Platform.isIOS) {
-      final result = await Permission.location.request();
+    if (!Platform.isIOS) {
+      if (!context.mounted) {
+        return false;
+      }
 
-      return result.isGranted;
+      final userConsent = await _showDialog(context, dialogBuilder);
+
+      if (!userConsent) {
+        return false;
+      }
     }
 
-    if (!context.mounted) {
-      return false;
-    }
-    final userConsent = await showLocationPermissionDialog(
-      context: context,
-      dialogBuilder: dialogBuilder,
-    );
-    if (!userConsent) {
-      return false;
-    }
-
-    final result = await Permission.location.request();
-
-    return result.isGranted;
+    return isAllowed(await permission.request());
   }
 }

@@ -101,8 +101,7 @@ class MockJsonApi {
   }
 }
 
-// AppErrorInterceptor would turn a missing reply into a ServerException and
-// hide the test's own mistake.
+// Passes a missing reply's StateError on: AppErrorInterceptor would turn it into a ServerException and hide it.
 class _AppErrorMapping extends Interceptor {
   const _AppErrorMapping();
 

@@ -4,6 +4,7 @@ part 'paginated_list_items.freezed.dart';
 
 part 'paginated_list_items.g.dart';
 
+/// One page of a paginated API response: the page's [elements] plus totals.
 @Freezed(genericArgumentFactories: true)
 abstract class PaginatedListItems<T> with _$PaginatedListItems<T> {
   factory PaginatedListItems({

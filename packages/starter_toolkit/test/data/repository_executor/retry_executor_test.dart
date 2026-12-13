@@ -7,7 +7,7 @@ import 'package:starter_toolkit/data/repository_executor/retry_executor.dart';
 
 import '../../support/future_outcome.dart';
 
-/// Operation that throws [failures] in order, then returns `'ok'`.
+// Operation that throws [failures] in order, then returns `'ok'`.
 class _FlakyOperation {
   _FlakyOperation(this.failures);
 

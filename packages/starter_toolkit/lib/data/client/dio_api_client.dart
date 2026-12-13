@@ -5,8 +5,6 @@ import 'package:starter_toolkit/data/client/api_client.dart';
 import 'package:starter_toolkit/data/client/http_method.dart';
 
 /// Dio-based implementation of [ApiClient].
-///
-/// Handles HTTP requests using Dio with methods organized by response type.
 class DioApiClient implements ApiClient {
   DioApiClient({required Dio dio, required String baseUrl})
     : _dio = dio,
@@ -143,7 +141,8 @@ class DioApiClient implements ApiClient {
       responseType: ResponseType.stream,
     );
 
-    return response.data as Stream<List<int>>;
+    // With ResponseType.stream Dio returns a ResponseBody; the bytes are on its stream.
+    return (response.data as ResponseBody).stream;
   }
 
   Future<Response<dynamic>> _request({
@@ -154,54 +153,17 @@ class DioApiClient implements ApiClient {
     Map<String, dynamic>? queryParameters,
     Map<String, dynamic>? headers,
     ProgressCallback? onSendProgress,
-  }) {
-    final url = _buildUrl(path);
-    final options = Options(headers: headers, responseType: responseType);
-
-    switch (method) {
-      case HttpMethod.get:
-        return _dio.get<dynamic>(
-          url,
-          queryParameters: queryParameters,
-          options: options,
-        );
-
-      case HttpMethod.post:
-        return _dio.post<dynamic>(
-          url,
-          data: body,
-          queryParameters: queryParameters,
-          options: options,
-          onSendProgress: onSendProgress,
-        );
-
-      case HttpMethod.put:
-        return _dio.put<dynamic>(
-          url,
-          data: body,
-          queryParameters: queryParameters,
-          options: options,
-          onSendProgress: onSendProgress,
-        );
-
-      case HttpMethod.patch:
-        return _dio.patch<dynamic>(
-          url,
-          data: body,
-          queryParameters: queryParameters,
-          options: options,
-          onSendProgress: onSendProgress,
-        );
-
-      case HttpMethod.delete:
-        return _dio.delete<dynamic>(
-          url,
-          data: body,
-          queryParameters: queryParameters,
-          options: options,
-        );
-    }
-  }
+  }) => _dio.request<dynamic>(
+    _buildUrl(path),
+    data: method == HttpMethod.get ? null : body,
+    queryParameters: queryParameters,
+    options: Options(
+      method: method.name.toUpperCase(),
+      headers: headers,
+      responseType: responseType,
+    ),
+    onSendProgress: onSendProgress,
+  );
 
   String _buildUrl(String path) {
     if (path.startsWith('http://') || path.startsWith('https://')) {

@@ -1,8 +1,5 @@
-/// Keyed, time-based cache collaborator for repository methods.
-///
-/// Injected into repositories that cache (a sibling of the repository's
-/// executor), not part of the executor pipeline: caching needs a key per call
-/// and holds cross-call state, so it does not fit `execute(fn)`.
+/// Keyed, time-based cache injected into repositories beside their executor, not as a decorator:
+/// caching needs a key per call and holds cross-call state, so it does not fit `execute(fn)`.
 abstract class RepositoryCache {
   const RepositoryCache();
 

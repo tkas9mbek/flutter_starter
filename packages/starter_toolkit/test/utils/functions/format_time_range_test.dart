@@ -50,19 +50,24 @@ void main() {
       );
     });
 
-    testWidgets('uses the localized today label', (tester) async {
-      context = await tester.pumpLocalizedContext(locale: const Locale('ru'));
-      final now = DateTime.now();
-      final start = DateTime(now.year, now.month, now.day, 9);
+    for (final (locale, expected) in [
+      (const Locale('ru'), 'Сегодня, 09:00–10:00'),
+      (const Locale('en'), 'Today, 09:00–10:00'),
+    ]) {
+      testWidgets('uses the localized today label in $locale', (tester) async {
+        context = await tester.pumpLocalizedContext(locale: locale);
+        final now = DateTime.now();
+        final start = DateTime(now.year, now.month, now.day, 9);
 
-      expect(
-        formatTimeRangeAndDay(
-          context,
-          startTime: start,
-          endTime: start.add(const Duration(hours: 1)),
-        ),
-        'Сегодня, 09:00–10:00',
-      );
-    });
+        expect(
+          formatTimeRangeAndDay(
+            context,
+            startTime: start,
+            endTime: start.add(const Duration(hours: 1)),
+          ),
+          expected,
+        );
+      });
+    }
   });
 }

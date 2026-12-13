@@ -46,6 +46,11 @@ void main() {
     expect(validator('ftp://example.com'), 'Invalid URL format');
     expect(validator('https://localhost'), 'Invalid URL format');
     expect(validator('example.com'), 'Invalid URL format');
+    expect(validator('https://example.com:8080/path'), isNull);
+    expect(validator('https://example.com#section'), isNull);
+    expect(validator('https://пример.рф'), isNull);
+    expect(validator('  https://example.com  '), isNull);
+    expect(validator('https://example.com:port'), 'Invalid URL format');
   });
 
   testWidgets('email checks the shape of a trimmed address', (tester) async {
@@ -96,9 +101,7 @@ void main() {
     expect(validator('+8 (123) 456-78-90'), 'For example, +7 (123) 456-78-90');
   });
 
-  testWidgets('phone accepts a raw length from 10 to 16 characters', (
-    tester,
-  ) async {
+  testWidgets('phone accepts 10 to 15 digits, raw or masked', (tester) async {
     await pump(tester);
     final validator = FormValidators.phone(context);
 
@@ -107,6 +110,9 @@ void main() {
     expect(validator('1234567890'), isNull);
     expect(validator('+123456789012345'), isNull);
     expect(validator('+1234567890123456'), 'For example, +7 (123) 456-78-90');
+    expect(validator('+7 (123) 456-78-90'), isNull, reason: 'the long mask');
+    expect(validator('(123) 456-78-90'), isNull, reason: 'the short mask');
+    expect(validator('abcdefghij'), 'For example, +7 (123) 456-78-90');
     expect(
       FormValidators.phone(context, message: 'Bad phone')('1'),
       'Bad phone',

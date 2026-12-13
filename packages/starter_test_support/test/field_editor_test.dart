@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:starter_test_support/field_editor.dart';
 
-/// Pumps one digits-only field so every edit goes through a formatter.
+// Pumps one digits-only field so every edit goes through a formatter.
 Future<FieldEditor> _pumpDigitsField(WidgetTester tester) async {
   await tester.pumpWidget(
     MaterialApp(

@@ -14,10 +14,8 @@ void main() {
 
   test('amountToString honours a custom symbol, no symbol and the sign', () {
     expect(MoneyConverters.amountToString(1500, symbol: r'$'), r'1,500 $');
-    expect(
-      MoneyConverters.amountToString(1500, showSymbol: false).trim(),
-      '1,500',
-    );
+    expect(MoneyConverters.amountToString(1500, showSymbol: false), '1,500');
+    expect(MoneyConverters.amountToString(1500, symbol: "'#0%"), "1,500 '#0%");
     expect(MoneyConverters.amountToString(10, showSign: true), '+10 ₽');
     expect(MoneyConverters.amountToString(-10, showSign: true), '-10 ₽');
     expect(MoneyConverters.amountToString(0, showSign: true), '0 ₽');

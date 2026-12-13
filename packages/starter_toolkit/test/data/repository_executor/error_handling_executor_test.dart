@@ -1,8 +1,10 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:starter_toolkit/data/exceptions/app_exception.dart';
+import 'package:starter_toolkit/data/repository_executor/error_handling_executor.dart';
 import 'package:starter_toolkit/data/repository_executor/raw_repository_executor.dart';
 import 'package:starter_toolkit/data/repository_executor/repository_executor_extensions.dart';
+import 'package:starter_toolkit/utils/crash/crash_reporter.dart';
 
 DioException _badResponse(int statusCode, {Object? data}) {
   final requestOptions = RequestOptions(path: '/tasks');
@@ -153,11 +155,65 @@ void main() {
   test('surfaces an unexpected error unchanged in debug builds', () {
     final error = StateError('bug');
 
-    // Release builds hide it behind DevelopmentException; tests run with
-    // asserts enabled, so only the debug branch is observable here.
     expect(
       executor.execute<void>(() async => throw error),
       throwsA(same(error)),
     );
   });
+
+  group('outside debug builds', () {
+    late _RecordingCrashReporter reporter;
+
+    setUp(() => crashReporter = reporter = _RecordingCrashReporter());
+
+    tearDown(() => crashReporter = const NoopCrashReporter());
+
+    test(
+      'wraps an unexpected error in UnknownException and reports it',
+      () async {
+        final error = StateError('bug');
+        const releaseExecutor = ErrorHandlingExecutor(
+          RawRepositoryExecutor(),
+          rethrowUnexpected: false,
+        );
+
+        await expectLater(
+          releaseExecutor.execute<void>(() async => throw error),
+          throwsA(
+            isA<UnknownException>()
+                .having((e) => e.error, 'error', same(error))
+                .having((e) => e.stackTrace, 'stackTrace', isNotNull),
+          ),
+        );
+        expect(reporter.errors, [same(error)]);
+      },
+    );
+
+    test('reports nothing for an AppException', () async {
+      const releaseExecutor = ErrorHandlingExecutor(
+        RawRepositoryExecutor(),
+        rethrowUnexpected: false,
+      );
+
+      await expectLater(
+        releaseExecutor.execute<void>(
+          () async => throw const NoInternetException(),
+        ),
+        throwsA(isA<NoInternetException>()),
+      );
+      expect(reporter.errors, isEmpty);
+    });
+  });
+}
+
+class _RecordingCrashReporter extends CrashReporter {
+  final errors = <Object>[];
+
+  @override
+  Future<void> recordError(
+    Object error,
+    StackTrace stackTrace, {
+    String? reason,
+    bool fatal = false,
+  }) async => errors.add(error);
 }

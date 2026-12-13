@@ -1,8 +1,7 @@
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 
-/// Reports errors to a crash-monitoring backend. Kept as an interface so the shared repository
-/// executor stays testable without touching Firebase, and so nothing below `main.dart` needs a
-/// Firebase import.
+/// Reports errors to a crash-monitoring backend. Code such as `ErrorHandlingExecutor` reports through the
+/// [crashReporter] global, so tests and runs before Firebase initializes keep the no-op default.
 abstract class CrashReporter {
   const CrashReporter();
 
@@ -14,6 +13,7 @@ abstract class CrashReporter {
   });
 }
 
+/// Drops every report; the default until bootstrap installs a real reporter.
 class NoopCrashReporter extends CrashReporter {
   const NoopCrashReporter();
 
@@ -26,6 +26,7 @@ class NoopCrashReporter extends CrashReporter {
   }) async {}
 }
 
+/// Sends reports to Firebase Crashlytics; install it only after Firebase initializes.
 class FirebaseCrashReporter extends CrashReporter {
   const FirebaseCrashReporter();
 
