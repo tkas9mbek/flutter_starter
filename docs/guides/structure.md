@@ -9,16 +9,18 @@ flutter_starter/
 ├── lib/
 │   ├── core/              # Core application components
 │   ├── features/          # Feature modules
-│   └── l10n/             # Localization (generated)
+│   ├── l10n/             # ARB files and the generated Localizer
+│   └── resources/        # Generated app asset references
 ├── packages/
 │   ├── starter_toolkit/  # Shared utilities and data infrastructure
 │   ├── starter_uikit/    # UI components (Flutter)
 │   ├── request_logger/   # In-app HTTP request logger (Dio interceptor + UI)
-│   └── starter_lints/    # Custom lint rules
+│   ├── starter_lints/    # Custom lint rules
+│   └── starter_test_support/ # Shared test helpers (dev dependency only)
 ├── assets/               # Images, icons
 ├── test/                 # Tests
 ├── docs/                 # Project context, rules, and guides
-└── utils/                # Deploy scripts, coverage.sh, code generators
+└── utils/                # deploy/, generators/, lint_report/, testing/ (coverage, slow tests)
 ```
 
 ### Generated Files
@@ -29,26 +31,40 @@ Never hand-edit generated files — rerun the owning generator:
 - `lib/l10n/generated/`, `packages/*/lib/l10n/generated/` — intl_utils (after ARB changes)
 - Exception mapper + decorator — `dart run utils/generators/generate_exception_mapper.dart`
 - `packages/starter_uikit/lib/resources/` (`UiSvgIcons`, `Images`, fonts) — `spider build` in `packages/starter_uikit` (after adding/renaming assets; config in `spider.json`)
+- `lib/resources/` (app assets) — `spider build` at the repo root (config in the root `spider.json`)
 
 ---
 
 ## Core Structure
 
-Only application-wide, feature-independent code
+App-wide code that belongs to no single feature.
 
 ```
 lib/core/
-├── global/               # Constants, storage keys, global flags
-├── data/                 # Core data (NO Flutter imports)
-├── di/                   # Dependency injection
-├── notifications/        # Push notification setup, FCM/API token data sources
-├── remote_config/        # Firebase/asset-backed remote config
-└── router/               # auto_route configuration
+├── connectivity/         # Offline banner
+├── data/                 # Dio setup, debug proxy, stored-token interceptor (NO Flutter imports)
+├── dev_tools/            # Hidden dev menu
+├── di/                   # DI modules, mockOrProd
+├── environment/          # AppEnvironment (mock/dev/prod), switcher and banner
+├── global/               # Constants, storage keys, getIt
+├── notifications/        # Push: setup (configs/), tap resolver (domain/), gate (ui/gate/widget/), data sources
+├── preferences/          # Theme and language choice
+├── remote_config/        # Firebase/asset-backed remote config (BLoC in ui/config/bloc/)
+├── router/               # auto_route configuration
+└── teaching/             # Pattern catalog, "Why" sheet, Patterns screen
 ```
+
+A core subfolder may have its own `data/`, `domain/`, `model/`, `ui/` layers, with the same rules as a feature.
+Core imports a feature only to wire it up: DI, the router and the push gate.
+
+---
 
 ## Feature Structure
 
 Standard pattern: data → domain → model → configs → ui
+
+Features today: `account`, `application` (see [Feature boundaries](#feature-boundaries)), `auth`, `note` and `task`.
+Start from `task` for a simple feature; read `note` when one screen must handle several kinds of data.
 
 ```
 lib/features/{feature}/
@@ -57,8 +73,10 @@ lib/features/{feature}/
 ├── model/                # Freezed models (*.freezed.dart, *.g.dart)
 ├── configs/              # DI module
 └── ui/                   # BLoC + screens + widgets
-    └── {ui_feature}/
+    ├── common/           # Shared by several subfeatures
+    └── {subfeature}/
         ├── bloc/
+        ├── model/        # UI models
         ├── screen/
         └── widget/
 ```
@@ -74,19 +92,40 @@ Follow these strictly
 | **model/** | ❌ | Freezed classes, JSON | Use `freezed` + `json_serializable` |
 | **ui/** | ✅ | BLoC, Screens, Widgets | Horizontal deps OK, no business logic |
 
+The `no_flutter_in_data_domain` lint checks `data/` and `domain/` only. `lib/core/preferences/model/` imports
+Flutter on purpose: `ThemeModeOption` yields a `ThemeMode` and `LanguageOption` a `Locale`. Keep feature models
+pure Dart.
+
 ## Feature Grouping
 
-Group only small (< 5 files), tightly related features
+Group small, tightly related screens in one feature. `auth` holds login, OTP, registration and the session BLoC:
 
 ```
-lib/features/application/
-├── environment/    # Small feature
-├── global/         # Small feature
-└── root/          # Small feature
+lib/features/auth/
+├── configs/ data/ domain/ model/
+└── ui/
+    ├── login/
+    ├── otp/
+    ├── register/
+    └── session/
 ```
 
-**Group when**: Small, tightly related, used together
-**Don't group when**: Large, independent, different lifecycles
+**Group when**: small, tightly related, used together.
+**Don't group when**: large, independent, different lifecycles.
+
+### Feature boundaries
+
+`application/` is the composition root: `application.dart` and `shell/` (app wrappers and the tab shell). It has no
+data/domain/ui layers, and no feature imports it. Dependencies point one way:
+
+| From | May depend on |
+|---|---|
+| `application` | `account`, `auth`, `core` |
+| `account` | `auth` (logout), `core` |
+| `auth`, `task`, `note` | `core` |
+
+A feature may import another's `domain/` and `model/`, never its `data/` or `ui/`.
+`test/architecture/feature_boundaries_test.dart` enforces this; its allowlist holds the few documented exceptions.
 
 ## UI Organization
 
@@ -95,6 +134,7 @@ Each subfeature owns its own `bloc/`, `screen/`, `widget/` (and `model/` if need
 
 ```
 ui/
+├── common/        # Widgets and BLoCs two or more subfeatures use
 ├── list/          # List view
 │   ├── bloc/
 │   ├── screen/
@@ -103,9 +143,10 @@ ui/
 └── operation/     # Create/Edit
 ```
 
-A feature with a single flow still gets one subfeature folder, named after the feature
-(e.g. `profile/ui/overview/`). Widgets shared across subfeatures live in the subfeature that owns
-them; cross-subfeature imports within a feature are fine.
+A feature with a single flow still gets one subfeature folder, named after the flow (e.g. `auth/ui/login/`).
+When a second subfeature needs a widget or BLoC, move it to `ui/common/`, as `task/ui/common/` does with the task
+tile, the delete dialog and the delete bloc, and `note/ui/common/model/` does with the note kind UI models. `common/` and a BLoC-only folder such as `auth/ui/session/` need no
+screen.
 
 **Common subdivisions**: `list/`, `details/`, `operation/`, `settings/`
 
@@ -121,7 +162,7 @@ packages/starter_toolkit/lib/
 ├── data/
 │   ├── client/           # ApiClient, DioApiClient, HttpMethod
 │   ├── exceptions/       # AppException hierarchy + @ExceptionUiConfig
-│   ├── interceptor/      # Dio interceptors (errors, auth refresh)
+│   ├── interceptor/      # Dio interceptors (cleartext, errors, auth refresh)
 │   ├── mock/             # MockNetworkBehavior (shared by every Mock*DataSource)
 │   ├── model/            # Shared data models (pagination, …)
 │   ├── repository_cache/ # RepositoryCache + InMemoryRepositoryCache
@@ -142,7 +183,7 @@ packages/starter_uikit/lib/
 ├── models/           # UI models (ExceptionUiModel, …)
 ├── resources/        # Spider-generated asset refs (UiSvgIcons, Images, fonts)
 ├── theme/            # AppColors (palette), AppTheme (role tokens), AppRadii, AppTextStyles, ThemeProvider
-├── utils/            # ExceptionUiMapper (+ decorator), form/image helpers
+├── utils/            # ExceptionUiMapper (+ decorator), form/image/text-scale helpers
 └── widgets/          # app_bar/, bottom/, button/, dialogs/, external/, form/, media/, misc/ (AppCard, GroupedRowsCard, AppListTile, StatusPill, …), screen/, size/, status/, text/
 ```
 
@@ -153,24 +194,41 @@ packages/starter_uikit/lib/
 
 ```
 packages/request_logger/lib/
-├── controller/       # RequestLogger.dioInterceptor() — the only entry point DI touches
-├── interceptor/      # DioLogInterceptor, LogRedactor (hides tokens before storing)
-├── data/             # Request/response/error beans, HttpLogManager (last 50 calls, in memory)
+├── controller/       # RequestLogger (one log, its interceptor and overlay), RequestLogNavigation
+├── interceptor/      # DioLogInterceptor, LogRedaction, LogRedactor
+├── capture/          # Attempt tracking and body normalizing
+├── data/             # Log entry, request, response, error, status, filter
+├── store/            # RequestLogStore, in memory (last 100 calls)
+├── gate/             # RequestLogGate: whether to log
+├── copy/             # Clipboard seam and cURL builder
+├── strings/          # Screen texts
+├── overlay/          # Floating pill
 ├── screen/           # Log list + details screens
-└── widget/           # RequestLoggerButton (shown by the environment banner), list item, JSON view
+└── widget/           # RequestLoggerButton, list item, filters, JSON view
 ```
 
-**Wired in**: `DataModule` (Dio interceptor) and the environment banner, both gated by `AppEnvironment.showBanner`
-(dev/mock builds only). Debug tooling — keep feature code free of it.
+**Wired in**: `DataModule` (Dio interceptor, and `onSettings` so the log's top bar opens the dev menu), the environment
+pill and the dev menu, all gated by
+`AppEnvironment.showBanner` (dev/mock builds only). Debug tooling — keep feature code free of it.
+See the [package README](../../packages/request_logger/README.md).
 
 ### starter_lints
 
 ```
-packages/starter_lints/lib/
-└── src/lints/        # custom_lint rules
+packages/starter_lints/
+├── lib/src/lints/    # custom_lint rules
+└── lint_fixtures/    # Cases a rule must and must not report
 ```
 
 **Use when**: A style/architecture rule should be enforced automatically.
+
+### starter_test_support
+
+```
+packages/starter_test_support/lib/   # MockJsonApi, settle, FieldEditor, dispatchTwiceWhileHeld, fake Dio adapter
+```
+
+**Use when**: a test helper is needed by the app and a package, or by two packages.
 
 ## File Naming
 
@@ -213,3 +271,4 @@ Follow this order
 - [Testing](./testing.md) - Test strategies
 - [Mocking](./mocking.md) - `data/mock/` twins
 - [Deployment](./deployment.md) - CI/CD (`.github/workflows`, fastlane)
+- [Networking](./networking.md) - Dio clients and interceptors

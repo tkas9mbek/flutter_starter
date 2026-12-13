@@ -23,7 +23,12 @@ void main() {
   test('day boundaries strip or saturate the time of day', () {
     expect(moment.startOfDay, DateTime(2026, 3, 12));
     expect(moment.onlyDay, DateTime(2026, 3, 12));
-    expect(moment.endOfDay, DateTime(2026, 3, 12, 23, 59, 59));
+    expect(moment.endOfDay, DateTime(2026, 3, 12, 23, 59, 59, 999, 999));
+    expect(
+      DateTime(2026, 3, 12, 23, 59, 59, 500).isAfter(moment.endOfDay),
+      isFalse,
+      reason: 'the last second of the day is inside it',
+    );
     expect(moment.startOfMonth, DateTime(2026, 3));
   });
 

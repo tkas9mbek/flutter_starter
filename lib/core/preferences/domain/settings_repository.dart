@@ -1,0 +1,29 @@
+import 'package:starter/core/preferences/domain/settings_data_source.dart';
+import 'package:starter/core/preferences/model/language_option.dart';
+import 'package:starter/core/preferences/model/theme_mode_option.dart';
+
+class SettingsRepository {
+  SettingsRepository(this._settingsDataSource);
+
+  final SettingsDataSource _settingsDataSource;
+
+  LanguageOption getLanguageOption() {
+    final languageCode = _settingsDataSource.getLanguageCode();
+
+    return LanguageOption.fromCode(languageCode);
+  }
+
+  Future<void> setLanguageOption(LanguageOption languageOption) async {
+    await _settingsDataSource.setLanguageCode(languageOption.code);
+  }
+
+  ThemeModeOption getThemeModeOption() {
+    final themeMode = _settingsDataSource.getThemeMode();
+
+    return ThemeModeOption.fromName(themeMode);
+  }
+
+  Future<void> setThemeModeOption(ThemeModeOption themeModeOption) async {
+    await _settingsDataSource.setThemeMode(themeModeOption.name);
+  }
+}

@@ -20,8 +20,7 @@ void main() {
     ),
   );
 
-  // StreamSubscription.cancel() inside the widget only resolves on the real
-  // event loop, so the fake-async clock alone never lets the refresh finish.
+  // The widget's StreamSubscription.cancel() resolves only on the real event loop, not the fake-async clock.
   Future<void> finishRefresh(
     WidgetTester tester,
     List<_FakeRefreshableBloc> blocs,
@@ -87,6 +86,29 @@ void main() {
 
       expect(find.byType(RefreshProgressIndicator), findsOneWidget);
 
+      await finishRefresh(tester, [blocs.last]);
+
+      expect(find.byType(RefreshProgressIndicator), findsNothing);
+    });
+
+    testWidgets('stops refreshing when a bloc is disposed mid-refresh', (
+      tester,
+    ) async {
+      final blocs = <_FakeRefreshableBloc>[
+        _FakeRefreshableBloc(),
+        _FakeRefreshableBloc(),
+      ];
+
+      await tester.pumpApp(
+        buildIndicator(blocs: blocs, onRefresh: () async {}),
+      );
+      await tester.fling(find.text('row'), const Offset(0, 300), 1000);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.byType(RefreshProgressIndicator), findsOneWidget);
+
+      blocs.first.dispose();
       await finishRefresh(tester, [blocs.last]);
 
       expect(find.byType(RefreshProgressIndicator), findsNothing);

@@ -2,6 +2,31 @@
 
 All notable changes to starter_lints will be documented in this file.
 
+## [3.3.0] - 2026-12-14
+
+New architecture and style lints, and stricter versions of several existing ones. No rule was removed or renamed; code that passed 3.0.0 can now be reported.
+
+### Added
+- MIT `LICENSE`
+- **Breaking:** four ERROR lints: `ui_skips_data_layer`, `avoid_getit_outside_ui`, `no_raw_http_calls`, `repository_data_source_roles`
+- Six INFO lints: `no_manual_copy_with`, `avoid_abstract_name_prefix`, `bloc_inline_event_handler` (subscribing through `emit.forEach`/`emit.onEach` is allowed), `no_manual_bloc_hierarchy`, `match_file_name_to_class`, `prefer_named_parameters` (fires at 5 positional parameters)
+- `blank_line_before_emit` (INFO)
+- `StarterLintRule` base class, shared `layer_paths` helpers with tests, and a `lint_fixtures/` package with `// expect_lint:` cases
+
+### Changed
+- `avoid_widget_functions` also reports, under `lib/`, any private method and any private or local function that returns a widget or a list of widgets, including arrow bodies with no declared type
+- `avoid_mutable_bloc_fields` resolves types, applies to any `BlocBase` subtype and reports `final` collections; `Completer` is no longer exempt, `StreamController` now is
+- `bloc_no_bloc_dependency` resolves types instead of matching name suffixes, and checks constructor parameters as well as fields
+- `no_flutter_in_data_domain` also covers `flutter_bloc`, `starter_uikit` and exports
+- `no_hardcoded_colors` covers `CupertinoColors`, prefixed `Colors` and palette `AppColors`
+- `bloc_listener_builder_usage` reports every Freezed pattern method in a listener or builder, including `BlocConsumer`
+- `always_spread_in_collections` checks `else if` branches and `if` in set and map literals
+- `max_widget_nesting` also measures `buildWithChild`
+- Folder-based rules look only at folders below `lib/` and `test/`, not the whole path
+
+### Fixed
+- `// ignore_for_file: <rule> — reason` is honoured by every rule (custom_lint read it as one unknown rule name, so four suppressions in this repo were dead)
+
 ## [3.0.0] - 2026-07-08
 
 ### Changed

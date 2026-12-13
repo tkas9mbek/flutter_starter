@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 
-/// Raw palette, named by hue and shade. Widgets read `AppTheme` instead, so a
-/// role (primary, border, error, ...) can be reassigned without renaming a
-/// color here. Navy is the brand; the slate neutrals and ink darks carry a
-/// blue tint so every surface sits in the same family as the brand.
+/// Raw palette, named by hue and shade. Widgets read `AppTheme`, so a role (primary, border, error, ...) can move
+/// without renaming a color here. Navy is the brand; the slate neutrals and ink darks carry a blue tint so every
+/// surface sits in the brand's family.
 class AppColors {
   static const Color transparent = Color(0x00000000);
 
@@ -19,6 +18,7 @@ class AppColors {
   static const Color navy800 = Color(0xFF11244D);
   static const Color navy900 = Color(0xFF0A1733);
   static const Color navyFaint = Color(0x332F55A4);
+  static const Color navyScrim = Color(0x800A1733);
 
   // Slate neutrals for light surfaces and text, lightest to darkest.
   static const Color white = Color(0xFFFFFFFF);

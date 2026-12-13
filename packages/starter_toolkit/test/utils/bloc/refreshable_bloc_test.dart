@@ -30,4 +30,11 @@ void main() {
 
     expect(await done, isEmpty);
   });
+
+  test('setting refreshing after dispose does not throw', () {
+    final bloc = _Refreshable()..dispose();
+
+    expect(() => bloc.refreshing = true, returnsNormally);
+    expect(bloc.refreshing, isTrue);
+  });
 }

@@ -1,16 +1,18 @@
 import 'dart:async';
 
+import 'package:starter/core/connectivity/configs/connectivity_module.dart';
 import 'package:starter/core/di/app_module.dart';
 import 'package:starter/core/di/core_module.dart';
 import 'package:starter/core/di/data_module.dart';
+import 'package:starter/core/environment/configs/environment_module.dart';
+import 'package:starter/core/environment/model/app_environment.dart';
 import 'package:starter/core/global/global_variables.dart';
 import 'package:starter/core/notifications/configs/notifications_module.dart';
+import 'package:starter/core/preferences/configs/settings_module.dart';
 import 'package:starter/core/remote_config/configs/remote_config_module.dart';
-import 'package:starter/features/application/environment/configs/environment_module.dart';
-import 'package:starter/features/application/environment/model/app_environment.dart';
+import 'package:starter/features/account/configs/account_module.dart';
 import 'package:starter/features/auth/configs/auth_module.dart';
-import 'package:starter/features/profile/configs/profile_module.dart';
-import 'package:starter/features/settings/configs/settings_module.dart';
+import 'package:starter/features/note/configs/note_module.dart';
 import 'package:starter/features/task/configs/task_module.dart';
 
 class AppConfigurator {
@@ -22,10 +24,12 @@ class AppConfigurator {
     DataModule(),
     RemoteConfigModule(),
     NotificationsModule(),
+    ConnectivityModule(),
     AuthModule(),
     SettingsModule(),
-    ProfileModule(),
+    AccountModule(),
     TaskModule(),
+    NoteModule(),
   ];
 
   static Future<void> configure() async {

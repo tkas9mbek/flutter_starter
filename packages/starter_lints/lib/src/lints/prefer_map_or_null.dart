@@ -2,14 +2,11 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/error/error.dart' show DiagnosticSeverity;
 import 'package:analyzer/error/listener.dart';
 import 'package:custom_lint_builder/custom_lint_builder.dart';
+import 'package:starter_lints/src/starter_lint_rule.dart';
 
-/// Lint rule that flags `maybeMap`/`maybeWhen` calls whose `orElse`
-/// is empty.
-///
-/// When the only purpose of `orElse` is "do nothing", `mapOrNull` /
-/// `whenOrNull` express that intent more clearly and remove the dead
-/// `() {}` closure.
-class PreferMapOrNull extends DartLintRule {
+/// Flags `maybeMap`/`maybeWhen` calls whose `orElse` is empty: `mapOrNull`/`whenOrNull` say "do nothing" without
+/// the dead `() {}` closure.
+class PreferMapOrNull extends StarterLintRule {
   const PreferMapOrNull() : super(code: _code);
 
   static const _code = LintCode(
@@ -26,7 +23,7 @@ class PreferMapOrNull extends DartLintRule {
   static const _targetMethodNames = <String>{'maybeMap', 'maybeWhen'};
 
   @override
-  void run(
+  void runRule(
     CustomLintResolver resolver,
     DiagnosticReporter reporter,
     CustomLintContext context,

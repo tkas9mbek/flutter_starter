@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:starter/features/task/ui/list/widget/task_tile_skeleton.dart';
+import 'package:starter/features/task/ui/common/widget/task_tile_skeleton.dart';
 import 'package:starter_uikit/widgets/misc/app_card.dart';
 import 'package:starter_uikit/widgets/status/app_shimmer.dart';
 
-/// Loading placeholder mirroring [SearchResultsList]'s separated,
-/// card-wrapped task rows.
+// Mirrors SearchResultsList's separated, card-wrapped task rows.
 class SearchResultsLoadingSkeleton extends StatelessWidget {
   const SearchResultsLoadingSkeleton({super.key});
 

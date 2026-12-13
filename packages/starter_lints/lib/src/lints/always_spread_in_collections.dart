@@ -2,11 +2,10 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/error/error.dart' show DiagnosticSeverity;
 import 'package:analyzer/error/listener.dart';
 import 'package:custom_lint_builder/custom_lint_builder.dart';
+import 'package:starter_lints/src/starter_lint_rule.dart';
 
-/// Lint rule that enforces spread operator after if/for in collections.
-///
-/// Always use `if (cond) ...[Widget()]` instead of `if (cond) Widget()`.
-class AlwaysSpreadInCollections extends DartLintRule {
+/// Requires a spread after if/for in collections: `if (cond) ...[Widget()]`, not `if (cond) Widget()`.
+class AlwaysSpreadInCollections extends StarterLintRule {
   const AlwaysSpreadInCollections() : super(code: _code);
 
   static const _code = LintCode(
@@ -18,16 +17,23 @@ class AlwaysSpreadInCollections extends DartLintRule {
   );
 
   @override
-  void run(
+  void runRule(
     CustomLintResolver resolver,
     DiagnosticReporter reporter,
     CustomLintContext context,
   ) {
-    context.registry.addListLiteral((node) {
-      for (final element in node.elements) {
-        _checkElement(element, reporter);
-      }
-    });
+    context.registry
+      ..addListLiteral((node) {
+        for (final element in node.elements) {
+          _checkElement(element, reporter);
+        }
+      })
+      // Set and map comprehensions (`{for (…) key: value}`) stay idiomatic; only their if-branches need a spread.
+      ..addSetOrMapLiteral((node) {
+        for (final element in node.elements.whereType<IfElement>()) {
+          _checkElement(element, reporter);
+        }
+      });
   }
 
   void _checkElement(CollectionElement element, DiagnosticReporter reporter) {
@@ -40,11 +46,11 @@ class AlwaysSpreadInCollections extends DartLintRule {
 
       final elseElement = element.elseElement;
 
-      if (elseElement != null && elseElement is! SpreadElement) {
-        // else-if chains (an IfElement else) are allowed; only a bare non-spread else is flagged.
-        if (elseElement is! IfElement) {
-          reporter.atNode(element, _code);
-        }
+      if (elseElement is IfElement) {
+        // An else-if branch is checked like a top-level if.
+        _checkElement(elseElement, reporter);
+      } else if (elseElement != null && elseElement is! SpreadElement) {
+        reporter.atNode(element, _code);
       }
     }
 

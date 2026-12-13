@@ -1,0 +1,6 @@
+# Declared here so the runner accepts them in `@Tags([...])` / `tags:` without an "undeclared tag" warning.
+tags:
+  # Pixel comparisons against committed golden files; update with `--update-goldens`.
+  golden: {}
+  # Calls a real backend or device service; CI skips them with `--exclude-tags live`.
+  live: {}

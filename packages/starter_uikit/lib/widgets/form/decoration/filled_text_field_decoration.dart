@@ -35,6 +35,8 @@ class FilledTextFieldDecoration with TextFieldDecoration {
 class _FieldBox extends StatelessWidget {
   const _FieldBox({required this.state, required this.child, this.color});
 
+  static const _minHeight = 52.0;
+
   final TextFieldVisualState state;
   final Widget child;
   final Color? color;
@@ -45,14 +47,19 @@ class _FieldBox extends StatelessWidget {
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 150),
-      constraints: const BoxConstraints(minHeight: 52),
-      padding: const EdgeInsets.fromLTRB(16, 7, 16, 8),
+      constraints: const BoxConstraints(minHeight: _minHeight),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
       decoration: BoxDecoration(
         color: state.fillColor(theme, fill: color),
         borderRadius: BorderRadius.circular(AppRadii.control),
         border: Border.all(color: state.borderColor(theme)),
       ),
-      child: child,
+      // Centres one line, with or without a floating label; more lines or a larger text scale grow the box.
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        heightFactor: 1,
+        child: child,
+      ),
     );
   }
 }

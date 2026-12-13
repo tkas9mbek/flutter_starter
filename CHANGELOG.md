@@ -2,6 +2,94 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.3.0] - 2026-12-13
+
+### Added
+- MIT `LICENSE`
+- App renamed **Starter Notebook** with a new notebook logo (app icons, launch images and `assets/external/logo.png`); the Dart package stays `starter`
+- Dev menu sheet with Environment, Theme, Language, Text scale (applied on release, not persisted), Request log and UI Kit Examples rows
+- Offline banner (`lib/core/connectivity/`, `connectivity_plus`); the mock environment always reports online
+- `lib/core/teaching/`: the pattern catalog, a "Why is this built this way?" sheet and a Patterns screen (Profile → About, dev builds)
+- Notebook data layer in `lib/features/note/`: Task, Event, Memory, Checklist and Link kinds with per-kind rules, API and mock data sources, repository and fixtures
+- `starter_test_support` package: `MockJsonApi` serves raw JSON through a real `DioApiClient` and records requests (`reply`, `fail`, `replyInTurn`, `hold`); the shared fake HTTP adapter moved there, plus `settle()`, `FieldEditor` and `dispatchTwiceWhileHeld`
+- Architecture specs in `test/architecture/` with shrink-only allowlists: feature boundaries, ui-to-data imports, repository and bloc dependencies, every `Api*DataSource` having a `Mock*` twin, and every note kind having its strategies and l10n keys
+- `utils/testing/coverage.sh` counts files no test imports (probe test) and reads `utils/testing/coverage_exclude.txt`; `utils/testing/slowest_tests.dart` reports slow tests and slow-to-load files; `utils/lint_report/run.dart` groups analyzer and `custom_lint` output
+- ARB key and placeholder parity test for the app, `starter_toolkit` and `starter_uikit`
+- Notebook tab in `lib/features/note/ui/feed/`: one feed of all five note kinds with search, kind filter chips, pagination, pull-to-refresh and per-kind row presentation
+- Notebook editor (`lib/features/note/ui/editor/`): one `AppForm` that swaps its fields, validation and payload per kind for each of the five kinds
+- Memory attachments: photo, video and file picking behind `AttachmentPickerDataSource` (`image_picker` gallery for photo and video, a mock for the mock environment), upload with progress, and a size-check and content-type strategy per attachment type
+- Notebook details (`lib/features/note/ui/details/`): per-kind sections and an actions strategy (complete or reopen, toggle checklist items, refresh link preview, delete); feed rows open it
+- "Why is this built this way?" button on ten screens with 22 more catalog entries covering the 3.3.0 additions, and a Patterns row in the dev menu
+- Double-submit tests for login, OTP, registration, task create/delete and task-search paging
+- `Dio.useProxy()` routes traffic through `HTTP_PROXY` in debug builds; `dart_test.yaml` declares the `golden` and `live` tags; the CI example reports the slowest tests and runs the lint fixtures
+- An architecture spec that keeps feature-to-feature imports in the documented direction
+
+### Changed
+- **Breaking:** the bundled font is Inter 4.1 (SIL Open Font License) instead of Apple's SF UI Text, so `FontFamily.sfuitext` is now `FontFamily.inter`
+- **Breaking**: requests to `http://` URLs are rejected by `CleartextInterceptor`, which is first in the Dio interceptor chain
+- `// ignore_for_file: <rule> — reason` now silences `starter_lints` rules (it was read as one unknown rule name before)
+- **Breaking**: four new `starter_lints` errors guard the layer rules (see `starter_lints`)
+- **Breaking**: feature folders reorganized, so imports of these paths change (class names do not):
+  - `features/application/environment/` → `lib/core/environment/`; the dev menu → `lib/core/dev_tools/`
+  - theme and language preferences from `features/settings/` → `lib/core/preferences/` (`SettingsDataSource` now in its `domain/`)
+  - `features/profile/` → `lib/features/account/`
+  - `AuthBloc` → `features/auth/ui/session/`, app wrappers and root screen → `features/application/shell/`
+  - task widgets and the delete bloc shared between task screens → `features/task/ui/common/`
+- Analyzer excludes `**/*.gr.dart`
+- The Settings tab and screen are gone: theme and language sit in one "Preferences" card on Profile, under labelled blocks (Personal info, Preferences, About), with logout last
+- Tabs open without waiting for the user profile; Profile shows its own loading and retry, and preferences and logout stay usable meanwhile
+- The environment pill floats over the screen instead of taking its own strip, so sheet and dialog barriers dim the status bar too; the offline banner leaves room for it
+- In non-prod builds the request log's settings action opens the dev menu
+- Removed the "Open live example" action from the Why sheets, `Teaching.route` and the "Route on the model" teaching
+- `ProfileModule` is renamed `AccountModule`; note kind UI models moved to `note/ui/common/model/`
+- Choosing an environment that still has placeholder hosts is refused before anything is saved, and the dev menu shows why
+- Remote config bloc events and states are sealed with public state classes, under `remote_config/ui/config/bloc/`
+- **Breaking** for CI scripts: `utils/` is grouped into `deploy/`, `generators/`, `lint_report/` (entry point `run.dart`) and `testing/`
+- Comments follow the project rule across the app, tests and packages
+- Removed unused code (a navigation guard, `PagedResponse` and others) and unused ARB keys
+
+### Fixed
+- The login screen no longer flashes on launch: the native splash stays until the session is read, and the first screen is the right one
+- A request replayed after a token refresh kept the old `Authorization` header; the app's auth interceptor, now `StoredTokenInterceptor`, signs it again
+- The notes feed no longer stays on the loading skeleton when the same filter or query is sent again while it loads, and it keeps loading pages after the list is replaced
+- Registration shows a loading button and an error message when sign-up fails
+- A task swiped away stays when the delete fails, with the reason shown; deleting two tasks at once no longer drops one
+- Retrying a second failed upload works while another is retrying
+- Task search waits for a typing pause, older answers no longer overwrite newer ones, and a page still loading for an earlier query no longer blocks the next page of the new one
+- Calendar no longer shows one day's tasks under another, and the date strip survives DST changes
+- OTP screen shows "invalid code" only for a rejected code, and Continue follows edits to the code
+- Profile age before the birthday, date headers in the app language and Russian task counts
+- Notifications are set up once, register the background handler and no longer show each push twice on iOS; push token errors are logged instead of unhandled
+- The offline banner no longer gets stuck after a failed first connectivity check; replayed requests are logged
+
+## [3.2.0] - 2026-10-21
+
+### Added
+- `AppForm` in `starter_uikit`: a `FormBuilder` that stays quiet until the first submit, then re-validates fields as the user edits them (`saveAndValidate()`, `validateField(name)`); login, registration and task create use it
+- `TaskRepository.changes`: a stream that fires after a task is created, updated or deleted; the task list, calendar and search blocs listen and reload
+- `docs/guides/common_problems.md`: recipes for sign-out, stale data across screens (repository stream or pop with a result), form errors and large text
+- `TaskCreateForm.endsAfterStart` and a localized `endTimeMustBeAfterStart` message: the create form rejects an end time that is not after the start time
+- `hasLargeText` in `starter_uikit` (`TextScaleContext`)
+
+### Changed
+- **Breaking**: `AuthAuthorizedDataSource.logout` takes the `AuthToken` to revoke; `AuthRepository.logout` clears local storage right away and sends the server request in parallel
+- `TaskRepository` is a lazy singleton (it owns the `changes` stream) and the task screens no longer reload by hand after a create or delete
+- The auth interceptor keeps an explicit `Authorization` header instead of overwriting it from storage
+- The environment banner is a slim strip above the app instead of a pill over the app-bar title
+- `AppBaseButton.height` is a minimum height, so large text grows the button instead of clipping the label
+- Date, time and dropdown fields use the same "Required field" message as text fields; "coming soon" messages use the information snackbar
+- Swiping a task away asks for confirmation, like the details screen
+- Guides, READMEs and AI-context docs updated for `AppForm`, the repository `changes` stream and the new `logout` signature (`AGENTS.md`, `code_review`, `testing`, `repository_executor`, `pagination`, `uikit` rules, package READMEs)
+
+### Fixed
+- A failed logout request left the token on the device, so the next launch signed the user back in
+- Deleting a task from the details screen did not update the task list, calendar or search results behind it
+- Form field errors stayed on screen after the user fixed the field
+- The task details date was always formatted in Russian
+- The calendar timeline listed tasks in insertion order instead of by start time
+- Tapping a recent search left the search box empty
+- Overflow and mid-word wrapping at accessibility text sizes (tab bar, calendar, tiles, buttons, list headers)
+
 ## [3.1.0] - 2026-10-19
 
 ### Added
@@ -26,7 +114,7 @@ All notable changes to this project will be documented in this file.
 - Restyled every uikit widget (app bars, bottom nav, buttons, bottom sheets, form fields, checkbox/radio groups, snackbars, status screens, shimmer, avatars) and the widget gallery; `DropdownBottomSheet` options are now selectable cards, and `TitleSubtitle` uses `mediumTitle24`
 - Redesigned auth, profile, settings, task (list, calendar, details, search, create), root navigation and request logger screens on `AppCard` / `GroupedRowsCard` / `AppListTile` / `StatusPill`; task rows show their time range and status pill instead of the description
 - Request logger status pills are colored by HTTP class (2xx green, 4xx orange, 5xx/failed red)
-- Feature tests migrated to mock-first feature-flow tests; documentation reorganized (`code_standards` / `code_preferences` split, contradictions and stale references fixed, jetjat_mobile fixes synced)
+- Feature tests migrated to mock-first feature-flow tests; documentation reorganized (`code_standards` / `code_preferences` split, contradictions and stale references fixed)
 
 - Package versions: `starter_uikit` and `starter_toolkit` aligned to 3.1.0 (uikit has breaking theme/palette changes), new `request_logger` 0.1.0
 - CI runs the `starter_uikit` and `request_logger` test suites; package READMEs and changelogs, guides, rules and AI-context docs brought up to date

@@ -15,15 +15,19 @@
   "tasks": "Задачи",
   "noTasksYet": "Пока нет задач",
   "taskDeleted": "{title} удалена",
-  "task": "задача",
-  "tasks_plural": "задачи",
-  "tasks_many": "задач",
+  "tasksCount": "{count, plural, one{{count} задача} few{{count} задачи} many{{count} задач} other{{count} задачи}}",
+  "@tasksCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "selectDate": "Выберите дату",
   "noTasksForDate": "Нет задач на эту дату",
   "today": "Сегодня",
   "tomorrow": "Завтра",
-  "settings": "Настройки",
-  "appearance": "Внешний вид",
+  "preferences": "Настройки",
   "theme": "Тема",
   "light": "Светлая",
   "dark": "Тёмная",
@@ -38,6 +42,7 @@
   "privacyPolicy": "Политика конфиденциальности",
   "privacyPolicyComingSoon": "Политика конфиденциальности скоро появится!",
   "profile": "Профиль",
+  "personalInfo": "Личные данные",
   "birthday": "День рождения",
   "age": "Возраст",
   "yearsOld": "{count, plural, one{{count} год} few{{count} года} other{{count} лет}}",
@@ -62,7 +67,6 @@
   "deleteTaskConfirmation": "Вы уверены, что хотите удалить эту задачу?",
   "cancel": "Отмена",
   "taskDeletedSuccessfully": "Задача успешно удалена",
-  "failedToDeleteTask": "Не удалось удалить задачу",
   "failedToLoadTaskDetails": "Не удалось загрузить детали задачи",
   "startTime": "Время начала",
   "endTime": "Время окончания",
@@ -104,5 +108,107 @@
   "create": "Создать",
   "taskCreatedSuccessfully": "Задача успешно создана",
   "confirm": "Подтвердить",
-  "signInWithCode": "Войти по коду"
+  "signInWithCode": "Войти по коду",
+  "endTimeMustBeAfterStart": "Время окончания должно быть позже начала",
+  "connectivityOffline": "Нет подключения к интернету",
+  "connectivityRestored": "Соединение восстановлено",
+  "notebook": "Блокнот",
+  "searchNotesHint": "Поиск заметок",
+  "noteFilterAll": "Все",
+  "noteKindTask": "Задача",
+  "noteKindEvent": "Событие",
+  "noteKindMemory": "Воспоминание",
+  "noteKindChecklist": "Список",
+  "noteKindLink": "Ссылка",
+  "noNotesYet": "Заметок пока нет",
+  "noteDone": "Готово",
+  "noteOverdue": "Просрочено",
+  "noteDue": "До {date}",
+  "@noteDue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "noteVideo": "Видео",
+  "noteAttachmentCount": "{count, plural, one{{count} файл} few{{count} файла} many{{count} файлов} other{{count} файла}}",
+  "@noteAttachmentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noteChecklistProgress": "{done} из {total}",
+  "@noteChecklistProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "newNote": "Новая заметка",
+  "newNoteTask": "Новая задача",
+  "newNoteEvent": "Новое событие",
+  "newNoteMemory": "Новое воспоминание",
+  "newNoteChecklist": "Новый список",
+  "newNoteLink": "Новая ссылка",
+  "noteTitle": "Заголовок",
+  "noteTitleHint": "О чём заметка?",
+  "noteText": "Заметки",
+  "noteTextHint": "Что ещё стоит сохранить",
+  "noteDueDate": "Срок",
+  "noteLocation": "Место",
+  "noteHappenedOn": "Когда это было",
+  "noteChecklistItems": "Пункты",
+  "noteChecklistItemsHint": "Один пункт на строку",
+  "noteUrl": "Веб-адрес",
+  "noteUrlHint": "https://example.com",
+  "noteSaved": "Заметка сохранена",
+  "noteLinkPreviewLoading": "Загружаем превью",
+  "noteIssueEndNotAfterStart": "Окончание должно быть позже начала",
+  "noteIssueMemoryEmpty": "Напишите что-нибудь или добавьте файл",
+  "noteIssueTooManyAttachments": "{max, plural, one{Не больше {max} файла} few{Не больше {max} файлов} many{Не больше {max} файлов} other{Не больше {max} файла}}",
+  "@noteIssueTooManyAttachments": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "noteIssueAttachmentTooLarge": "Файл слишком большой",
+  "noteIssueChecklistEmpty": "Добавьте хотя бы один пункт",
+  "noteIssueTooManyItems": "{max, plural, one{Не больше {max} пункта} few{Не больше {max} пунктов} many{Не больше {max} пунктов} other{Не больше {max} пункта}}",
+  "@noteIssueTooManyItems": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "noteIssueUrlInvalid": "Введите веб-адрес, который начинается с http:// или https://",
+  "noteDetails": "Заметка",
+  "noteOpen": "Не выполнена",
+  "noteTime": "Время",
+  "noteNoAttachments": "Нет вложений",
+  "noteNoPreview": "Превью пока нет",
+  "noteActionComplete": "Отметить выполненной",
+  "noteActionReopen": "Вернуть в работу",
+  "noteActionRefreshPreview": "Обновить превью",
+  "noteActionDelete": "Удалить заметку",
+  "deleteNoteConfirmation": "Вы уверены, что хотите удалить эту заметку?",
+  "noteDeleted": "Заметка удалена",
+  "noteAttachments": "Вложения",
+  "noteAttachmentAdd": "Добавить файл",
+  "noteAttachmentKindPhoto": "Фото",
+  "noteAttachmentKindVideo": "Видео",
+  "noteAttachmentKindFile": "Файл",
+  "noteAttachmentSize": "{size} МБ",
+  "noteAttachmentUploading": "Загрузка, {percent}%",
+  "noteAttachmentRetry": "Нажмите, чтобы повторить",
+  "noteAttachmentRemove": "Удалить {name}"
 }

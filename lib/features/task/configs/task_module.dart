@@ -6,8 +6,8 @@ import 'package:starter/features/task/data/mock/mock_task_data_source.dart';
 import 'package:starter/features/task/domain/task_data_source.dart';
 import 'package:starter/features/task/domain/task_repository.dart';
 import 'package:starter/features/task/ui/calendar/bloc/calendar_bloc.dart';
+import 'package:starter/features/task/ui/common/bloc/task_delete_bloc.dart';
 import 'package:starter/features/task/ui/create/bloc/task_creation_bloc.dart';
-import 'package:starter/features/task/ui/details/bloc/task_delete_bloc.dart';
 import 'package:starter/features/task/ui/list/bloc/tasks_list_bloc.dart';
 import 'package:starter/features/task/ui/search/bloc/tasks_search_bloc.dart';
 import 'package:starter_toolkit/data/client/api_client.dart';
@@ -26,7 +26,9 @@ class TaskModule extends AppModule {
     unregisterIfRegistered<TasksSearchBloc>,
     unregisterIfRegistered<TasksListBloc>,
     unregisterIfRegistered<CalendarBloc>,
-    unregisterIfRegistered<TaskRepository>,
+    () => unregisterIfRegistered<TaskRepository>(
+      disposingFunction: (repository) => repository.dispose(),
+    ),
     unregisterIfRegistered<TaskDataSource>,
   ];
 
@@ -39,7 +41,7 @@ class TaskModule extends AppModule {
           prod: () => ApiTaskDataSource(getIt<ApiClient>()),
         ),
       )
-      ..registerFactory(
+      ..registerLazySingleton(
         () => TaskRepository(
           const RawRepositoryExecutor().withErrorHandling(),
           getIt<TaskDataSource>(),

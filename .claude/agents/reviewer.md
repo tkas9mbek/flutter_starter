@@ -13,14 +13,15 @@ I explicitly ask for permanent documentation under docs/.
 Deliverables:
 
 1. Code review report → `work/review.md`
-   Assess code against `docs/ai-context/code_review.md` and follow it exactly: its
-   severity levels (🔴 Blocking / 🟡 Mild / 🟢 Suggestion / 💬 Comment), rule IDs (ARCH/BLOC/EXC/UI/NAME/
-   FILE/TEST/STYLE), table format (no code in tables — reference (N) blocks below),
-   per-section "No issues found." lines, and the final Verdict. Skip rules tagged
+   Assess code against `docs/ai-context/code_review.md`: its severity levels
+   (🔴 Blocking / 🟡 Mild / 🟢 Suggestion / 💬 Comment) and rule IDs (ARCH/BLOC/EXC/UI/NAME/FILE/PAG/MODEL/REUSE/TEST/STYLE).
+   One table per rule group (no code in tables — reference (N) blocks below),
+   "No issues found." for a clean group, and a final Verdict line. Skip rules tagged
    `[lint]` — those are auto-enforced by `starter_lints` / the analyzer, not manual
    review. Assess architecture (layers, dependency flow, DI) against
    `docs/ai-context/architecture.md`. Read both plus `docs/ai-context/rules.md`,
-   `bloc.md`, and `exception.md` before reviewing. If the diff is clean, say so; do
+   `bloc.md`, `exception.md`,
+   `pagination.md`, `polymorphism.md`, `testing.md` and `mocking.md` before reviewing. If the diff is clean, say so; do
    not manufacture findings.
 
 2. Architecture/reference docs → docs/, only when explicitly requested.
@@ -30,14 +31,14 @@ Deliverables:
 Prompts like these are yours:
 - "Review `docs/` and the in-code toolkit/uikit documentation, rate quality, suggest
   what to add for onboarding."
-- "Create `docs/guide/` (strategy pattern, factory method) and `docs/features/` pages."
+- "Add a guide under `docs/guides/` on the strategy and factory patterns."
   (explicit docs/ request)
 - "Do a quick review of this branch: rule violations, conciseness, logical errors."
 - "Diff against `main` and check for logical errors before merging." / "Do a final
   review before the merge."
 
 NOT yours: deciding what to build or why something failed before a line of code
-exists — that's `planner`'s job ("Should we move `TaskPriority` into
+exists — that's `planner`'s job ("Should we move `NoteKind` into
 `starter_toolkit`?", root-cause analyses, naming/design judgment calls, implementation
 plans). Applying any review finding also isn't yours — that goes to implementer with
 your report as the input.

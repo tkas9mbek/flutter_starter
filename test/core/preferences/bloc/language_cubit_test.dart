@@ -1,0 +1,42 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:starter/core/preferences/domain/settings_repository.dart';
+import 'package:starter/core/preferences/model/language_option.dart';
+import 'package:starter/core/preferences/ui/language/bloc/language_cubit.dart';
+
+class MockSettingsRepository extends Mock implements SettingsRepository {}
+
+void main() {
+  late LanguageCubit languageCubit;
+  late MockSettingsRepository mockRepository;
+
+  setUp(() {
+    mockRepository = MockSettingsRepository();
+    final russianOption = LanguageOption.fromCode('ru');
+    when(() => mockRepository.getLanguageOption()).thenReturn(russianOption);
+    languageCubit = LanguageCubit(mockRepository);
+  });
+
+  test('initial state is from repository', () {
+    final russianOption = LanguageOption.fromCode('ru');
+    expect(languageCubit.state.code, equals(russianOption.code));
+  });
+
+  blocTest<LanguageCubit, LanguageOption>(
+    'emits new language when setLanguageOption is called',
+    build: () {
+      final englishOption = LanguageOption.fromCode('en');
+      when(
+        () => mockRepository.setLanguageOption(englishOption),
+      ).thenAnswer((_) async => {});
+
+      return languageCubit;
+    },
+    act: (cubit) => cubit.setLanguageOption(LanguageOption.fromCode('en')),
+    expect: () => [LanguageOption.fromCode('en')],
+    verify: (_) => verify(
+      () => mockRepository.setLanguageOption(LanguageOption.fromCode('en')),
+    ).called(1),
+  );
+}

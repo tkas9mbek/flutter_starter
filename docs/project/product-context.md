@@ -40,7 +40,7 @@ Initial/auth stack:
 
 Authenticated shell:
 
-<!-- One bullet per tab. The starter's root shell has: Calendar, Tasks, Settings, Profile. -->
+<!-- One bullet per tab. The starter's root shell has: Calendar, Tasks, Notebook, Profile. -->
 
 Full-screen flows above the shell:
 
@@ -52,7 +52,7 @@ Full-screen flows above the shell:
 Use these domain words consistently in models, states, and UI:
 
 <!-- Grouped noun list your team commits to. Starter baseline: User, AuthToken, Task,
-     Settings (language/theme). Extend per product; avoid synonyms for the same concept. -->
+     Settings (language/theme, under Preferences on Profile). Extend per product; avoid synonyms for the same concept. -->
 
 <!-- Optionally note the design's sample data (names, currencies, IDs) so agents keep
      mock data consistent with Figma. -->

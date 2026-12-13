@@ -20,6 +20,7 @@ class OtpCodeField extends StatefulWidget {
     this.length = 4,
     this.hasError = false,
     this.controller,
+    this.onChanged,
     super.key,
   });
 
@@ -28,21 +29,39 @@ class OtpCodeField extends StatefulWidget {
   final OtpCodeFieldController? controller;
   final ValueChanged<String> onCompleted;
 
+  /// Called with the digits entered so far after every edit, before [onCompleted].
+  final ValueChanged<String>? onChanged;
+
   @override
   State<OtpCodeField> createState() => _OtpCodeFieldState();
 }
 
 class _OtpCodeFieldState extends State<OtpCodeField> {
-  late final _controllers = List.generate(
-    widget.length,
-    (_) => TextEditingController(),
-  );
-  late final _focusNodes = List.generate(widget.length, (_) => FocusNode());
+  late List<TextEditingController> _controllers;
+  late List<FocusNode> _focusNodes;
 
   @override
   void initState() {
     super.initState();
     widget.controller?._state = this;
+    _createBoxes();
+  }
+
+  void _createBoxes() {
+    _controllers = List.generate(widget.length, (_) => TextEditingController());
+    _focusNodes = List.generate(
+      widget.length,
+      (index) => FocusNode(onKeyEvent: (_, event) => _onKeyEvent(index, event)),
+    );
+  }
+
+  void _disposeBoxes() {
+    for (final controller in _controllers) {
+      controller.dispose();
+    }
+    for (final node in _focusNodes) {
+      node.dispose();
+    }
   }
 
   @override
@@ -52,25 +71,44 @@ class _OtpCodeFieldState extends State<OtpCodeField> {
       oldWidget.controller?._state = null;
       widget.controller?._state = this;
     }
+    if (widget.length != oldWidget.length) {
+      _disposeBoxes();
+      _createBoxes();
+    }
   }
 
   @override
   void dispose() {
     widget.controller?._state = null;
-    for (final controller in _controllers) {
-      controller.dispose();
-    }
-    for (final node in _focusNodes) {
-      node.dispose();
-    }
+    _disposeBoxes();
     super.dispose();
   }
+
+  String get _code => _controllers.map((controller) => controller.text).join();
 
   void clearDigits() {
     for (final controller in _controllers) {
       controller.clear();
     }
     _focusNodes.first.requestFocus();
+    widget.onChanged?.call(_code);
+  }
+
+  // An empty box gets no onChanged for Backspace, so the key itself moves back.
+  KeyEventResult _onKeyEvent(int index, KeyEvent event) {
+    final isBackspace =
+        event is! KeyUpEvent &&
+        event.logicalKey == LogicalKeyboardKey.backspace;
+
+    if (!isBackspace || index == 0 || _controllers[index].text.isNotEmpty) {
+      return KeyEventResult.ignored;
+    }
+
+    _controllers[index - 1].clear();
+    _focusNodes[index - 1].requestFocus();
+    widget.onChanged?.call(_code);
+
+    return KeyEventResult.handled;
   }
 
   void _onDigitChanged(int index, String value) {
@@ -78,11 +116,39 @@ class _OtpCodeFieldState extends State<OtpCodeField> {
       if (index > 0) {
         _focusNodes[index - 1].requestFocus();
       }
+      widget.onChanged?.call(_code);
 
       return;
     }
 
-    final code = _controllers.map((controller) => controller.text).join();
+    if (value.length == 1) {
+      _advanceFrom(index);
+
+      return;
+    }
+
+    final caret = _controllers[index].selection.baseOffset;
+
+    // Two characters are a digit typed into a filled box: keep the new one.
+    if (value.length == 2 && caret > 0) {
+      _controllers[index].text = value[caret - 1];
+      _advanceFrom(index);
+
+      return;
+    }
+
+    final digits = value.split('').take(widget.length - index).toList();
+
+    for (final (offset, digit) in digits.indexed) {
+      _controllers[index + offset].text = digit;
+    }
+
+    _advanceFrom(index + digits.length - 1);
+  }
+
+  void _advanceFrom(int index) {
+    final code = _code;
+    widget.onChanged?.call(code);
 
     if (code.length == widget.length) {
       FocusScope.of(context).unfocus();
@@ -125,11 +191,9 @@ class _OtpCodeFieldState extends State<OtpCodeField> {
               focusNode: _focusNodes[i],
               keyboardType: TextInputType.number,
               textAlign: TextAlign.center,
-              maxLength: 1,
               style: textStyles.mediumTitle24,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               decoration: InputDecoration(
-                counterText: '',
                 filled: true,
                 fillColor: theme.surface,
                 border: outline(focused: false),

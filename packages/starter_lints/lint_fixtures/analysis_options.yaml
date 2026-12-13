@@ -1,0 +1,29 @@
+# Fixtures for `dart run custom_lint`: every bad case carries `// expect_lint: <rule>`, every other line must stay clean.
+analyzer:
+  plugins:
+    - custom_lint
+
+custom_lint:
+  # Only rules with fixtures run here; a new rule gets its fixture folder in lib/ and a line below.
+  enable_all_lint_rules: false
+  rules:
+    - class_size_warning
+    - no_manual_copy_with
+    - avoid_abstract_name_prefix
+    - bloc_inline_event_handler
+    - no_manual_bloc_hierarchy
+    - match_file_name_to_class
+    - prefer_named_parameters
+    - ui_skips_data_layer
+    - avoid_getit_outside_ui
+    - no_raw_http_calls
+    - repository_data_source_roles
+    - bloc_no_bloc_dependency
+    - no_flutter_in_data_domain
+    - no_hardcoded_colors
+    - avoid_widget_functions
+    - blank_line_before_emit
+    - avoid_mutable_bloc_fields
+    - bloc_listener_builder_usage
+    - max_widget_nesting
+    - always_spread_in_collections

@@ -2,10 +2,12 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/error/error.dart' show DiagnosticSeverity;
 import 'package:analyzer/error/listener.dart';
 import 'package:custom_lint_builder/custom_lint_builder.dart';
+import 'package:starter_lints/src/layer_paths.dart';
+import 'package:starter_lints/src/starter_lint_rule.dart';
 
 /// Ensures theme is only accessed in build(), never stored in state fields
 /// or passed as constructor parameters.
-class ThemeInBuildOnly extends DartLintRule {
+class ThemeInBuildOnly extends StarterLintRule {
   const ThemeInBuildOnly() : super(code: _fieldCode);
 
   static const _fieldCode = LintCode(
@@ -30,15 +32,13 @@ class ThemeInBuildOnly extends DartLintRule {
   static const _themeTypes = {'AppTheme', 'AppTextStyles', 'ThemeData'};
 
   @override
-  void run(
+  void runRule(
     CustomLintResolver resolver,
     DiagnosticReporter reporter,
     CustomLintContext context,
   ) {
-    final path = resolver.source.uri.path;
-
     // Skip theme infrastructure files — they must store theme types
-    if (path.contains('/theme/')) {
+    if (sourceFolders(resolver.source.uri.path)?.contains('theme') ?? false) {
       return;
     }
 

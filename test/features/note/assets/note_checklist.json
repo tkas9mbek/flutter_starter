@@ -1,0 +1,13 @@
+{
+  "kind": "checklist",
+  "id": "4",
+  "title": "Groceries",
+  "text": "",
+  "createdAt": "2025-01-13T18:00:00.000",
+  "items": [
+    {"id": "i1", "text": "Milk", "isDone": true},
+    {"id": "i2", "text": "Bread", "isDone": true},
+    {"id": "i3", "text": "Eggs", "isDone": false},
+    {"id": "i4", "text": "Apples", "isDone": false}
+  ]
+}

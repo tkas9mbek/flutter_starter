@@ -59,6 +59,116 @@ class LoginRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [NoteDetailsScreen]
+class NoteDetailsRoute extends PageRouteInfo<NoteDetailsRouteArgs> {
+  NoteDetailsRoute({
+    required Note note,
+    Key? key,
+    List<PageRouteInfo>? children,
+  }) : super(
+         NoteDetailsRoute.name,
+         args: NoteDetailsRouteArgs(note: note, key: key),
+         initialChildren: children,
+       );
+
+  static const String name = 'NoteDetailsRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<NoteDetailsRouteArgs>();
+      return NoteDetailsScreen(note: args.note, key: args.key);
+    },
+  );
+}
+
+class NoteDetailsRouteArgs {
+  const NoteDetailsRouteArgs({required this.note, this.key});
+
+  final Note note;
+
+  final Key? key;
+
+  @override
+  String toString() {
+    return 'NoteDetailsRouteArgs{note: $note, key: $key}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! NoteDetailsRouteArgs) return false;
+    return note == other.note && key == other.key;
+  }
+
+  @override
+  int get hashCode => note.hashCode ^ key.hashCode;
+}
+
+/// generated route for
+/// [NoteEditorScreen]
+class NoteEditorRoute extends PageRouteInfo<NoteEditorRouteArgs> {
+  NoteEditorRoute({
+    required NoteKind kind,
+    Key? key,
+    List<PageRouteInfo>? children,
+  }) : super(
+         NoteEditorRoute.name,
+         args: NoteEditorRouteArgs(kind: kind, key: key),
+         initialChildren: children,
+       );
+
+  static const String name = 'NoteEditorRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<NoteEditorRouteArgs>();
+      return NoteEditorScreen(kind: args.kind, key: args.key);
+    },
+  );
+}
+
+class NoteEditorRouteArgs {
+  const NoteEditorRouteArgs({required this.kind, this.key});
+
+  final NoteKind kind;
+
+  final Key? key;
+
+  @override
+  String toString() {
+    return 'NoteEditorRouteArgs{kind: $kind, key: $key}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! NoteEditorRouteArgs) return false;
+    return kind == other.kind && key == other.key;
+  }
+
+  @override
+  int get hashCode => kind.hashCode ^ key.hashCode;
+}
+
+/// generated route for
+/// [NotesFeedScreen]
+class NotesFeedRoute extends PageRouteInfo<void> {
+  const NotesFeedRoute({List<PageRouteInfo>? children})
+    : super(NotesFeedRoute.name, initialChildren: children);
+
+  static const String name = 'NotesFeedRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const NotesFeedScreen();
+    },
+  );
+}
+
+/// generated route for
 /// [OtpScreen]
 class OtpRoute extends PageRouteInfo<OtpRouteArgs> {
   OtpRoute({required String phone, Key? key, List<PageRouteInfo>? children})
@@ -100,6 +210,22 @@ class OtpRouteArgs {
 
   @override
   int get hashCode => phone.hashCode ^ key.hashCode;
+}
+
+/// generated route for
+/// [PatternsScreen]
+class PatternsRoute extends PageRouteInfo<void> {
+  const PatternsRoute({List<PageRouteInfo>? children})
+    : super(PatternsRoute.name, initialChildren: children);
+
+  static const String name = 'PatternsRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const PatternsScreen();
+    },
+  );
 }
 
 /// generated route for
@@ -146,22 +272,6 @@ class RootRoute extends PageRouteInfo<void> {
     name,
     builder: (data) {
       return const RootScreen();
-    },
-  );
-}
-
-/// generated route for
-/// [SettingsScreen]
-class SettingsRoute extends PageRouteInfo<void> {
-  const SettingsRoute({List<PageRouteInfo>? children})
-    : super(SettingsRoute.name, initialChildren: children);
-
-  static const String name = 'SettingsRoute';
-
-  static PageInfo page = PageInfo(
-    name,
-    builder: (data) {
-      return const SettingsScreen();
     },
   );
 }

@@ -3,11 +3,11 @@ import 'package:starter_uikit/configs/ui_consts.dart';
 import 'package:starter_uikit/resources/resources.dart';
 import 'package:starter_uikit/theme/app_theme.dart';
 
-/// Type scale rendered in [FontFamily.sfuitext]; `height` is the
+/// Type scale rendered in [FontFamily.inter]; `height` is the
 /// line-height / font-size ratio. Colors default to `theme.textPrimary`.
 class AppTextStyles {
   AppTextStyles(this.theme)
-    : fontFamily = FontFamily.sfuitext,
+    : fontFamily = FontFamily.inter,
       regularTitle28 = _style(theme, 28, 34, FontWeight.w400),
       mediumTitle28 = _style(theme, 28, 34, FontWeight.w500),
       boldTitle28 = _style(theme, 28, 34, FontWeight.w700),
@@ -91,7 +91,7 @@ class AppTextStyles {
     FontWeight fontWeight,
   ) => TextStyle(
     package: UiConsts.package,
-    fontFamily: FontFamily.sfuitext,
+    fontFamily: FontFamily.inter,
     color: theme.textPrimary,
     leadingDistribution: TextLeadingDistribution.even,
     fontSize: fontSize,

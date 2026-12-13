@@ -1,11 +1,9 @@
 import 'package:dio/dio.dart';
-import 'package:starter_toolkit/data/exceptions/annotations.dart';
+import 'package:starter_toolkit/data/exceptions/exception_ui_config.dart';
 
-/// Domain exception carrying minimal error data, with no UI dependencies.
-///
-/// Convert to a UI model via `ExceptionUiMapper` in
-/// `starter_uikit/lib/utils/mappers/exception_ui_mapper.dart`. Adding or renaming a subtype
-/// here, or changing its `@ExceptionUiConfig`, requires rerunning that mapper's generator.
+/// Domain exception carrying minimal error data, with no UI dependencies; `ExceptionUiMapper` makes the UI model.
+/// Adding or renaming a subtype, or changing its `@ExceptionUiConfig`, requires rerunning
+/// `utils/generators/generate_exception_mapper.dart`, which rewrites `starter_uikit/.../exception_ui_mapper.dart`.
 sealed class AppException implements Exception {
   const AppException();
 
@@ -69,8 +67,12 @@ final class ServerException extends AppException {
   @override
   String get name => 'Server';
 
+  /// Only a transient failure (no response, 408 or 5xx) is retried; any other 4xx would fail again the same way.
   @override
-  bool get canRetry => true;
+  bool get canRetry => switch (statusCode) {
+    null || 408 => true,
+    final code => code >= 500,
+  };
 
   @override
   String toString() => '$name(statusCode: $statusCode, message: $message)';

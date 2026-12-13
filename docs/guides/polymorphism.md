@@ -11,9 +11,9 @@ Related: BLoC state variants → [`bloc.md`](../rules/bloc.md) (states are not U
 retry/error decorators → [`repository_executor.md`](./repository_executor.md); reviewing a repeated
 switch → [`../ai-context/code_review.md`](../ai-context/code_review.md) `REUSE-*`.
 
-> **Real vs. illustrative.** **Real** blocks quote existing files. **Illustrative** code uses
-> types that do *not* exist (`TaskStatus`, `TaskStatusUiModel`, `TaskTileUiModel`, `statusDone`…);
-> do not grep for them. Line numbers drift — open the file.
+> **Where to look.** The Notebook feature (`lib/features/note/`) has a live case for most rungs. Code blocks
+> are abridged from it unless marked **Illustrative**. In a dev build, "Patterns" (Profile → About) lists each
+> pattern; tap one for its rules and files.
 
 ---
 
@@ -38,13 +38,13 @@ Climb only as far as the variation forces you.
 
 | Variation looks like | Use | Real example |
 |---|---|---|
-| 1–2 simple values; each site tweaks one style | Inline `if` / ternary | `task.isCompleted` ternaries in `lib/features/task/ui/list/widget/task_list_item_tile.dart` |
+| 1–2 simple values; each site tweaks one style | Inline `if` / ternary | `task.isCompleted` in `lib/features/task/ui/calendar/widget/task_timeline_item_card.dart` |
 | Closed set; rendering only; **one** consumer | `sealed` + exhaustive `switch` there | `CalendarStatusBody` over `CalendarStatus` (`lib/features/task/ui/calendar/widget/calendar_status_body.dart`) |
-| Same type switched in **3+ places**; differences are **data** | Value-variant UI model — `from()` holds the only switch | Shape: `AppEnvironment.prod()/dev()/mock()` + `fromName` (`lib/features/application/environment/model/app_environment.dart`) |
-| 3+ values with differing **behavior** (event, fields, validation) | Behavior-variant UI model — `sealed` base, private `final` subclass per value | Shape: `FailureWidget.large/.small` (`packages/starter_uikit/lib/widgets/status/failure_widget.dart`) |
-| Variant *derived* from domain data, carries payload, one widget renders it | `@freezed sealed` union with `from()` | [Payload variant](#payload-variant) |
-| Behavior varies by **caller or environment** | Strategy — inject abstract type, choose in DI | `RepositoryExecutor` in `TaskRepository`; `mockOrProd` (`lib/core/di/mock_or_prod.dart`) |
-| Same skeleton, different steps | Template Method (subclasses) or private shared method (one class) | `AppModule.registerDependencies`; `TasksListBloc._load` |
+| Same type switched in **3+ places**; differences are **data** | Value-variant UI model — `from()` holds the only switch | `NoteKindUiModel` (`lib/features/note/ui/common/model/note_kind_ui_model.dart`) |
+| 3+ values with differing **behavior** (event, fields, validation) | Behavior-variant UI model — `sealed` base, private `final` subclass per value | `NoteActionUiModel`, `NoteEditorUiModel` |
+| Variant *derived* from domain data, carries payload, one widget renders it | `@freezed sealed` union with `from()` | `NoteRowUiModel` ([Payload variant](#payload-variant)) |
+| Behavior varies by **caller or environment** | Strategy — inject abstract type, choose in DI | `AttachmentPickerDataSource` + `mockOrProd` (`lib/core/di/mock_or_prod.dart`) |
+| Same skeleton, different steps | Template Method (subclasses) or private shared method (one class) | `NoteEditorUiModel.fields`; `TasksListBloc._load` |
 | Stacking optional behaviors | Decorator / mixin / collaborator — never 3-deep inheritance | `withErrorHandling().withRetry()`; `RefreshableBloc` |
 | Collaborator that may be "absent" | Null Object | `MockNetworkBehavior.instant()` |
 
@@ -57,19 +57,18 @@ Threshold: UI model when 3+ values drive differing labels/icons/actions or the s
 
 ### Smell 1: the same conditional in many widgets
 
-**Real — below the threshold today.** Four widgets branch on the `bool task.isCompleted`
-(`task_list_item_tile.dart`, `task_timeline_content_card.dart`, `task_timeline_item_card.dart`,
-`task_details_content.dart`), each changing one style. Leave it alone. The day `isCompleted`
-becomes `status: TODO | IN_PROGRESS | DONE`, those become four copies of one `switch (task.status)`;
-the next status means four edits, or a `_ =>` arm that silently renders it as `todo`. Fix:
-[UI Model Pattern](#ui-model-pattern).
+**Real — below the threshold today.** The task screens branch on the `bool task.isCompleted`. The label and color
+live once, in `TaskStatusPill` (`lib/features/task/ui/common/widget/task_status_pill.dart`), and the timeline card
+adds one color ternary. Leave it alone. The day `isCompleted` becomes `status: TODO | IN_PROGRESS | DONE`, each
+site becomes a `switch (task.status)`; the next status means several edits, or a `_ =>` arm that silently renders
+it as `todo`. Fix: [UI Model Pattern](#ui-model-pattern).
 
 ### Smell 2: the same algorithm with small differences
 
-**Real, both sides.** `TasksListBloc._load(emit)` holds the load-emit-catch sequence, called by
-`_onRequested` and `_onRefreshed`. `CalendarBloc` still repeats the same
-`try { … } on AppException catch` body in `_onDateSelected` and `_onRefreshed`, differing only in
-which date it reads — a `REUSE-2` finding: extract and parameterize.
+**Real, already extracted.** `TasksListBloc._load(emit)` holds the load-emit-catch sequence, called by
+`_onRequested` and `_onRefreshed`. `CalendarBloc._loadTasks(day, emit)` does the same for its two handlers,
+with the date as the parameter. A second copy of such a `try { … } on AppException catch` body is a
+`REUSE-2` finding: extract and parameterize.
 
 ### Smell 3: boolean flags and long parameter lists
 
@@ -111,104 +110,103 @@ switch; widgets resolve it once and read fields; BLoCs never see it.
 
 | Concern | Rule |
 |---|---|
-| Folder | `ui/{subfeature}/model/` of the owning subfeature (siblings may import it); feature-agnostic → `packages/starter_uikit/lib/models/` (`ExceptionUiModel`) |
+| Folder | `ui/{subfeature}/model/`; shared by two subfeatures → `ui/common/model/`; feature-agnostic → `packages/starter_uikit/lib/models/` (`ExceptionUiModel`) |
 | Name | `<Feature><Thing>UiModel`. `NAME-2` forbids a `Model` suffix on *domain* types; the `avoid_naming_antipatterns` lint exempts `UiModel`. `*Helper` / `*Mapper` / `*Model` are wrong here |
-| Domain enum | Pure Dart in `model/`, wire mapping only (`wireValue`, `fromString`) — no `Localizer`, no `UiSvgIcons` (`ARCH-1`) |
+| Domain enum | Pure Dart in `model/`, wire mapping only — no `Localizer`, no `UiSvgIcons` (`ARCH-1`) |
 | BLoC state/event | Holds the domain enum/model, never the UI model (`BLOC-5`); the widget maps at render time |
 
 ### Value variant — data-only differences
 
-One class, `from()` holds the switch. Illustrative worked example:
+One class, `from()` holds the switch. The filter chips, the kind picker and the details header read its fields.
 
 ```dart
-// lib/features/task/ui/list/model/task_status_ui_model.dart
-class TaskStatusUiModel {
-  const TaskStatusUiModel({required this.label, required this.icon, this.isStruckThrough = false});
+// lib/features/note/ui/common/model/note_kind_ui_model.dart (abridged)
+class NoteKindUiModel {
+  const NoteKindUiModel({required this.label, required this.icon});
 
-  // The ONE switch on TaskStatus in the UI layer.
-  factory TaskStatusUiModel.from(TaskStatus status, Localizer localizer) => switch (status) {
-    TaskStatus.todo => TaskStatusUiModel(label: localizer.statusTodo, icon: UiSvgIcons.clockTime),
-    TaskStatus.inProgress => TaskStatusUiModel(label: localizer.statusInProgress, icon: UiSvgIcons.refreshArrow),
-    TaskStatus.done => TaskStatusUiModel(label: localizer.statusDone, icon: UiSvgIcons.checkMark, isStruckThrough: true),
+  factory NoteKindUiModel.from(NoteKind kind, Localizer localizer) => switch (kind) {
+    NoteKind.task => NoteKindUiModel(label: localizer.noteKindTask, icon: UiSvgIcons.checkMark),
+    NoteKind.event => NoteKindUiModel(label: localizer.noteKindEvent, icon: UiSvgIcons.calendarDates),
+    // memory, checklist, link likewise
   };
 
   final String label;
   final String icon; // asset path from UiSvgIcons
-  final bool isStruckThrough;
 }
 
-// Widget: resolve once at the top of build, then read fields — no switch.
-final statusUi = TaskStatusUiModel.from(task.status, Localizer.of(context));
+// Widget: resolve once, then read fields.
+final kindUi = NoteKindUiModel.from(kind, Localizer.of(context));
 ```
 
 - Pass `Localizer` / `AppTheme` into `from()`; never store a `BuildContext`.
-- Direct construction (defaults, tests)? Add named factories and have `from()` delegate — the
-  `AppEnvironment.prod()/dev()/mock()` + `fromName` shape.
-- Borderline real case: `ThemeModeOption`'s three data-only variants are switched in
-  `theme_mode_helper.dart` and `theme_settings_tile.dart`; a UI model would fit but is not a mandate.
+- A getter on the enum is enough when the value needs no `Localizer` and lives outside `domain/`:
+  `ThemeModeOption.themeMode` / `resolveTheme` (`lib/core/preferences/model/theme_mode_option.dart`).
 
 ### Behavior variant — values differ in behavior
 
-Use when the details screen's primary button must dispatch a different event per status, or a
-variant needs an extra field; a value variant would bring `if (status == …)` back to the call site.
+Use it when a variant must do something different, such as dispatch another event or ask for confirmation. A value
+variant would bring `if (action == …)` back to the call site.
 
 ```dart
-// Illustrative — lib/features/task/ui/details/model/task_status_ui_model.dart
-sealed class TaskStatusUiModel {
-  const TaskStatusUiModel(this._localizer);
+// lib/features/note/ui/details/model/note_action_ui_model.dart (abridged)
+sealed class NoteActionUiModel {
+  const NoteActionUiModel({required this.action, required this.label, required this.icon});
 
-  // Still the ONE switch on TaskStatus.
-  factory TaskStatusUiModel.from(TaskStatus status, Localizer localizer) => switch (status) {
-    TaskStatus.todo => _TodoTaskStatusUiModel(localizer),
-    TaskStatus.inProgress => _InProgressTaskStatusUiModel(localizer),
-    TaskStatus.done => _DoneTaskStatusUiModel(localizer),
+  // The one switch on NoteAction.
+  factory NoteActionUiModel.from(NoteAction action, Localizer localizer) => switch (action) {
+    NoteAction.complete => _CompleteNoteActionUiModel(localizer),
+    NoteAction.delete => _DeleteNoteActionUiModel(localizer),
+    // reopen, refreshPreview likewise
   };
 
-  final Localizer _localizer;
+  final NoteAction action;
+  final String label;
+  final String icon;
 
-  String get actionLabel;
+  bool get needsConfirmation => false;
 
-  /// Event the primary button dispatches — the behavior that differs.
-  TaskStatusEvent toEvent(Task task);
+  NoteDetailsEvent toEvent(Note note); // the behavior that differs
 }
 
-final class _TodoTaskStatusUiModel extends TaskStatusUiModel {
-  const _TodoTaskStatusUiModel(super.localizer);
-
-  @override
-  String get actionLabel => _localizer.startTask;
-
-  @override
-  TaskStatusEvent toEvent(Task task) => TaskStatusEvent.started(task.id);
-}
-// …_InProgress / _Done likewise
-
-// Widget: no `if (task.status == …)`
-final statusUi = TaskStatusUiModel.from(task.status, localizer);
-AppElevatedButton(
-  text: statusUi.actionLabel,
-  onPressed: () => context.read<TaskStatusBloc>().add(statusUi.toEvent(task)),
-)
+// NoteActionsBar: no check of the action or the note kind.
+context.read<NoteDetailsBloc>().add(action.toEvent(note));
 ```
 
-- Subclasses stay **private** in the base class's file (same layout as `FailureWidget`); promote one
-  to its own file only when something must reference it or the file passes ~200 lines (`FILE-2`).
-- `sealed` keeps a later `switch (statusUi)` exhaustive. The model returns an **event** the widget
-  `add`s; it never touches a BLoC, repository or `BuildContext` (`ARCH-4`, `ARCH-5`). Flows needing
-  more than an event get a flag (`bool get requiresDatePicker => false`).
+- Subclasses stay **private** in the base class's file; promote one to its own file only when something must
+  reference it.
+- `sealed` keeps a later `switch` exhaustive. The model returns an **event** the widget `add`s; it never touches a
+  BLoC, repository or `BuildContext` (`ARCH-4`, `ARCH-5`). Flows needing more than an event get a flag
+  (`needsConfirmation`).
 
 ### Payload variant
 
-Variant **computed** from several domain fields, carrying its own payload, rendered in one widget:
-a `@freezed sealed class TaskTileUiModel` with `.upcoming(task)`, `.overdue(task, overdueBy)`,
-`.done(task)` and a `factory TaskTileUiModel.from(Task task, {required DateTime now})` that is the
-only place deriving the variant (illustrative). The tile does one exhaustive `switch`; if a second
-widget switches on it, add getters to the union instead. Without a payload, prefer the value variant.
+Variant **computed** from several domain fields, carrying its own payload, rendered in one widget.
+
+```dart
+// lib/features/note/ui/feed/model/note_row_ui_model.dart (abridged)
+@freezed
+sealed class NoteRowUiModel with _$NoteRowUiModel {
+  const factory NoteRowUiModel.task({required bool isDone, required bool isOverdue, DateTime? dueDate}) =
+      TaskNoteRowUiModel;
+  const factory NoteRowUiModel.checklist({required int done, required int total}) = ChecklistNoteRowUiModel;
+  // one factory per kind
+
+  factory NoteRowUiModel.from(Note note, {required DateTime now}) => switch (note) {
+    TaskNote(:final isDone, :final dueDate) =>
+      NoteRowUiModel.task(isDone: isDone, isOverdue: note.isOverdue(now), dueDate: dueDate),
+    ChecklistNote(:final items) => NoteRowUiModel.checklist(done: note.doneCount, total: items.length),
+    // …
+  };
+}
+```
+
+`NoteFeedTile` does one exhaustive `switch` over the row. If a second widget switches on it, add getters to the
+union instead. Without a payload, prefer the value variant.
 
 ### Screen and route selection
 
 An enum choosing which screen to push is one `switch` at the navigation call site. If 3+ places
-choose, add `PageRouteInfo get route` to the UI model. No widget-returning factory classes.
+choose, put the route on the model. No widget-returning factory classes.
 
 Rules: one switch in `from()`; resolve once at the top of `build` (never `from()` per field);
 nothing in BLoC state; context passed in, not stored (`POLY-3`…`POLY-6`).
@@ -217,23 +215,34 @@ nothing in BLoC state; context passed in, not stored (`POLY-3`…`POLY-6`).
 
 ## Strategy
 
-Behavior differs by *who calls* or *which environment runs it*, not by a data value. The host holds
-one field of the abstract type and never asks which one it got; the choice lives in DI.
+First ask what the behavior follows.
 
-**Real.** `TaskRepository` depends on abstract `TaskDataSource` and a `RepositoryExecutor`;
-`TaskModule` registers the data source via `mockOrProd(mock: …, prod: …)` and the repository with
-`const RawRepositoryExecutor().withErrorHandling()` (`lib/features/task/configs/task_module.dart`).
-The repository has no `if (useMock)` and does not know whether it retries. When the strategy is one
-stateless method, a function type beats a class (`optionLabelBuilder:`, `FormValidators.*`).
+| Behavior follows… | Use | Real example |
+|---|---|---|
+| a **data value** (the note's kind, the picked file's type) | `from()` on that value (`POLY-3`, `POLY-4`) | `NoteEditorUiModel.from`, `NoteAttachmentStrategy.from` |
+| the **environment or the caller** | inject an abstract type, choose in DI (`POLY-8`) | `AttachmentPickerDataSource`: mock or device |
 
-Placement: abstract type in `domain/`, implementations in `data/`, choice in `configs/`.
-**Don't** put `bool isMock` or a `switch` on "which strategy am I holding" in the host.
+**By environment.** The host holds one field of the abstract type and never asks which one it got. `NoteRepository`
+depends on `AttachmentPickerDataSource`; `NoteModule` picks the implementation with `mockOrProd(mock: …, prod: …)`
+(`lib/features/note/configs/note_module.dart`). Put the abstract type in `domain/`, implementations in `data/`, the
+choice in `configs/`. **Don't** put `bool isMock` or a "which strategy am I holding" switch in the host.
+
+**By data value.** `NoteAttachmentStrategy` (`lib/features/note/model/note_attachment_strategy.dart`) is a `sealed`
+base with a private subclass per attachment kind: size check, MIME type, upload fields. It is pure Dart.
+
+**Stateless, one method.** A function type beats a class: `NoteRule<R>` in `NoteRules`, composed into a list per
+kind (`lib/features/note/model/note_rules.dart`). An empty list is the Null Object. So are `optionLabelBuilder:`
+and `FormValidators.*`.
+
+**A naming trap.** Other codebases call every variation point a `*Strategy`, let it take a `BuildContext` and have
+it return widgets. Port the idea, not that shape: here a model returns data or an event, the widget draws it, and
+`getIt` stays out of it (`POLY-6`, `ARCH-4`).
 
 ---
 
 ## Factory
 
-Lightest that fits: (1) a **factory constructor holding the single switch** (`TaskStatusUiModel.from`,
+Lightest that fits: (1) a **factory constructor holding the single switch** (`NoteKindUiModel.from`,
 most uses); (2) a **static factory from an open input to a closed set** (`AppException.fromDioResponse`,
 `AppEnvironment.fromName`); (3) **environment-dependent creation** — the DI module is the factory,
 `mockOrProd` the only place that knows both implementations. An abstract-factory *class* is not
@@ -244,27 +253,35 @@ needed until several collaborating objects vary together; if it ever is, it live
 
 ## Template Method
 
-Base class owns the sequence, subclasses override steps. **Real:** `AppModule.registerDependencies`
-runs `unregisterCallbacks` then `register()`; `TaskModule` overrides only those two members, so the
-ordering guarantee lives once (`lib/core/di/app_module.dart`).
+Base class owns the sequence, subclasses override steps.
 
-Inside one class, the idiom is a private method parameterized by what differs: `TasksListBloc._load`
-(Smell 2); `CalendarBloc` would use `_load(DateTime date, Emitter<CalendarState> emit)`.
+```dart
+// lib/features/note/ui/editor/model/note_editor_ui_model.dart (abridged)
+sealed class NoteEditorUiModel {
+  @protected
+  List<NoteEditorField> get kindFields; // step: each kind fills it in
+
+  @protected
+  bool get supportsAttachments => false; // optional step
+
+  @nonVirtual // the sequence lives here only
+  List<NoteEditorField> get fields => [
+    NoteEditorField.title,
+    ...kindFields,
+    if (supportsAttachments) ...[NoteEditorField.attachments],
+    NoteEditorField.text,
+  ];
+}
+```
+
+`AppModule.registerDependencies` is the same shape: it runs `unregisterCallbacks` then `register()`, and a feature
+module overrides only those (`lib/core/di/app_module.dart`). Inside one class, the idiom is a private method
+parameterized by what differs: `TasksListBloc._load` and `CalendarBloc._loadTasks(day, emit)` (Smell 2).
 
 Mark the template method `@nonVirtual` (`package:meta`, re-exported by `package:flutter/foundation.dart`; a
 pure-Dart `domain/` file imports `package:meta/meta.dart` and the package needs `meta` in its pubspec). Dart
 still compiles an override, but the analyzer warns, and the analyzer must stay clean — so the order of the
-steps is guarded by a tool, not by a comment:
-
-```dart
-abstract class ReceiptUiModel {
-  List<ReceiptRowUiModel> get details; // step: subclass fills in
-  int get feeCents => 0; // optional step
-
-  @nonVirtual // the sequence lives here only
-  List<ReceiptRowUiModel> buildRows() => [...details, amountRow, if (feeCents > 0) feeRow, totalRow];
-}
-```
+steps is guarded by a tool, not by a comment.
 
 **Don't** add a `BaseTaskBloc` to share a `_load`; share across BLoCs with a mixin
 (`RefreshableBloc`, `packages/starter_toolkit/lib/utils/bloc/refreshable_bloc.dart`) or a
@@ -304,9 +321,12 @@ is the null object for "nothing to unregister".
 
 ## Testing variants
 
-A UI model is pure Dart: test it as a table of `(input, expected)` records (like `T7`); behavior
-variants also assert `toEvent(task)`. Strategies are covered by the feature-flow test (`T2`) — add a
-per-strategy test only when it has logic of its own (executor tests, `T3`).
+A UI model, a rule and a strategy by data value are pure Dart: test them as one table of input to expected value
+(`test/features/note/model/`). Behavior variants also assert `toEvent`. A strategy by environment is covered by the
+feature-flow test (`T2`); add a test per implementation only when it has logic of its own.
+
+`test/architecture/note_kinds_test.dart` keeps the rule honest: it lists the only files that may branch on a note
+kind and fails on a `_ =>` arm there. Add a similar spec when a new union spreads across a feature.
 
 ---
 

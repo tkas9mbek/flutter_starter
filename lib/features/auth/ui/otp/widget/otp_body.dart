@@ -10,7 +10,11 @@ class OtpBody extends StatelessWidget {
     required this.destination,
     required this.fieldController,
     required this.error,
+    required this.loading,
+    required this.canSubmit,
+    required this.resendLocked,
     required this.secondsLeft,
+    required this.onChanged,
     required this.onCompleted,
     required this.onResend,
     required this.onSubmit,
@@ -20,7 +24,11 @@ class OtpBody extends StatelessWidget {
   final String destination;
   final OtpCodeFieldController fieldController;
   final String? error;
+  final bool loading;
+  final bool canSubmit;
+  final bool resendLocked;
   final int secondsLeft;
+  final ValueChanged<String> onChanged;
   final ValueChanged<String> onCompleted;
   final VoidCallback onResend;
   final VoidCallback onSubmit;
@@ -47,6 +55,7 @@ class OtpBody extends StatelessWidget {
           OtpCodeField(
             controller: fieldController,
             hasError: error != null,
+            onChanged: onChanged,
             onCompleted: onCompleted,
           ),
           if (error != null) ...[
@@ -59,9 +68,9 @@ class OtpBody extends StatelessWidget {
           const SizedBox(height: 16),
           Center(
             child: TextButton(
-              onPressed: secondsLeft > 0 ? null : onResend,
+              onPressed: resendLocked ? null : onResend,
               child: Text(
-                secondsLeft > 0
+                resendLocked
                     ? localizer.otpResendIn(secondsLeft)
                     : localizer.otpResend,
               ),
@@ -71,6 +80,8 @@ class OtpBody extends StatelessWidget {
           AppElevatedButton.big(
             context: context,
             text: localizer.toContinue,
+            loading: loading,
+            enabled: canSubmit,
             onPressed: onSubmit,
           ),
           const SizedBox(height: 16),

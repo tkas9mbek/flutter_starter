@@ -50,13 +50,15 @@ void main() {
   });
 
   test(
-    'bool parsing treats 1 and "1" as true and anything unknown as false',
+    'bool parsing treats 1, "1" and "true" as true and anything unknown as false',
     () {
       expect(PrimitiveTypeConverters.boolFromJson(true), isTrue);
       expect(PrimitiveTypeConverters.boolFromJson(1), isTrue);
       expect(PrimitiveTypeConverters.boolFromJson('1'), isTrue);
       expect(PrimitiveTypeConverters.boolFromJson(0), isFalse);
-      expect(PrimitiveTypeConverters.boolFromJson('true'), isFalse);
+      expect(PrimitiveTypeConverters.boolFromJson('true'), isTrue);
+      expect(PrimitiveTypeConverters.boolFromJson('TRUE'), isTrue);
+      expect(PrimitiveTypeConverters.boolFromJson('false'), isFalse);
       expect(PrimitiveTypeConverters.boolFromJson(null), isFalse);
     },
   );
@@ -70,11 +72,6 @@ void main() {
       '2026-01-05',
     );
     expect(PrimitiveTypeConverters.nullableDateToDashedString(null), isNull);
-    expect(
-      PrimitiveTypeConverters.nullableDataToDashedString(date),
-      '2026-01-05',
-    );
-    expect(PrimitiveTypeConverters.nullableDataToDashedString(null), isNull);
     expect(PrimitiveTypeConverters.stringFromJson(12), '12');
   });
 }

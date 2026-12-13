@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:starter/core/di/app_module.dart';
@@ -13,7 +11,7 @@ import 'package:starter/core/remote_config/domain/remote_config_repository.dart'
 import 'package:starter/core/remote_config/model/remote_config_entry.dart';
 import 'package:starter/core/remote_config/model/remote_general_settings.dart';
 import 'package:starter/core/remote_config/model/remote_phone_codes.dart';
-import 'package:starter/core/remote_config/ui/bloc/remote_configs_bloc.dart';
+import 'package:starter/core/remote_config/ui/config/bloc/remote_configs_bloc.dart';
 import 'package:starter_toolkit/data/mock/mock_network_behavior.dart';
 import 'package:starter_toolkit/data/repository_executor/raw_repository_executor.dart';
 import 'package:starter_toolkit/data/repository_executor/repository_executor_extensions.dart';
@@ -97,13 +95,7 @@ class RemoteConfigModule extends AppModule {
     T Function(Map<String, dynamic> json) fromJson,
   ) async {
     final raw = await rootBundle.loadString(assetPath);
-    final decoded = jsonDecode(raw);
-    // List-valued defaults (e.g. phone_code) are wrapped the same way
-    // FirebaseRemoteConfigDataSource wraps list parameters.
-    final json = decoded is List
-        ? <String, dynamic>{'items': decoded}
-        : decoded as Map<String, dynamic>;
 
-    return fromJson(json);
+    return fromJson(RemoteConfigDescriptor.decodeJson(raw));
   }
 }

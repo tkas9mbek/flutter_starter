@@ -51,7 +51,8 @@ class UikitMenuScreen extends StatelessWidget {
                   icon: UiSvgIcons.tickMark,
                   title: localizer.formFields,
                   subtitle: localizer.formFieldsDescription,
-                  onTap: () => context.router.push(FormFieldsExampleRoute()),
+                  onTap: () =>
+                      context.router.push(const FormFieldsExampleRoute()),
                 ),
                 AppListTile(
                   icon: UiSvgIcons.infoCircle,
@@ -92,6 +93,13 @@ class UikitMenuScreen extends StatelessWidget {
                   subtitle: localizer.paginationWidgetsDescription,
                   onTap: () =>
                       context.router.push(const PaginationExampleRoute()),
+                ),
+                AppListTile(
+                  icon: UiSvgIcons.documentGlyph,
+                  title: localizer.layoutWidgets,
+                  subtitle: localizer.layoutWidgetsDescription,
+                  onTap: () =>
+                      context.router.push(const LayoutWidgetsExampleRoute()),
                 ),
               ],
             ),

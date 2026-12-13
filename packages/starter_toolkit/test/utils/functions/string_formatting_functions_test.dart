@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:starter_toolkit/utils/functions/capitalize_first_letter.dart';
 import 'package:starter_toolkit/utils/functions/format_hours_minutes_seconds.dart';
 import 'package:starter_toolkit/utils/functions/string_formatting_functions.dart';
 
@@ -10,10 +11,10 @@ void main() {
     expect(capitalizeFirstLetter(null), '');
   });
 
-  test(
-    'removeSpaceAndSymbols keeps word characters only',
-    () => expect(removeSpaceAndSymbols(' a-b c_d!? 12 '), 'abc_d12'),
-  );
+  test('removeSpaceAndSymbols keeps letters, digits and underscores', () {
+    expect(removeSpaceAndSymbols(' a-b c_d!? 12 '), 'abc_d12');
+    expect(removeSpaceAndSymbols('Привет, мир! 42'), 'Приветмир42');
+  });
 
   test(
     'cleanPhoneNumber strips mask characters but keeps the plus',

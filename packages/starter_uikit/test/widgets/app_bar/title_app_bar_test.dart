@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:starter_uikit/resources/resources.dart';
-import 'package:starter_uikit/theme/app_text_styles.dart';
-import 'package:starter_uikit/theme/app_theme.dart';
 import 'package:starter_uikit/widgets/app_bar/title_app_bar.dart';
 import 'package:starter_uikit/widgets/media/svg_icon.dart';
 
@@ -24,17 +22,13 @@ void main() {
 
   group('TitleAppBar', () {
     testWidgets('renders title, subtitle, actions and bottom', (tester) async {
-      // An unstyled subtitle inherits the 20px app bar title style and
-      // overflows the default 52px height, so it gets the small body style.
-      final subtitleStyle = AppTextStyles(AppTheme.light()).regularBody12;
-
       await tester.pumpApp(
-        Scaffold(
+        const Scaffold(
           appBar: TitleAppBar(
             title: 'Settings',
-            subtitle: Text('Account', style: subtitleStyle),
-            actions: const [Text('Edit')],
-            bottom: const PreferredSize(
+            subtitle: Text('Account'),
+            actions: [Text('Edit')],
+            bottom: PreferredSize(
               preferredSize: Size.fromHeight(30),
               child: Text('Tabs'),
             ),
@@ -62,6 +56,32 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Details'), findsNothing);
+    });
+
+    testWidgets('a rebuild under a pushed screen leaves no back chevron', (
+      tester,
+    ) async {
+      final title = ValueNotifier('Settings');
+      addTearDown(title.dispose);
+      await tester.pumpApp(
+        ValueListenableBuilder(
+          valueListenable: title,
+          builder: (context, value, _) => Scaffold(
+            appBar: TitleAppBar(title: value),
+            body: pushing(const TitleAppBar(title: 'Details')),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+
+      title.value = 'Preferences';
+      await tester.pumpAndSettle();
+      await tester.tap(backChevron);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Preferences'), findsOneWidget);
+      expect(backChevron, findsNothing);
     });
 
     testWidgets('automaticallyImplyLeading: false drops the back chevron', (

@@ -103,6 +103,36 @@ void main() {
       expect(changes, [pinned, null]);
     });
 
+    testWidgets('confirming after the field is removed does not throw', (
+      tester,
+    ) async {
+      final showField = ValueNotifier(true);
+      addTearDown(showField.dispose);
+
+      await tester.pumpApp(
+        FormBuilder(
+          child: ValueListenableBuilder(
+            valueListenable: showField,
+            builder: (context, visible, _) => visible
+                ? AppDatePickerField(
+                    name: fieldName,
+                    minDate: pinned,
+                    maxDate: pinned,
+                  )
+                : const SizedBox.shrink(),
+          ),
+        ),
+      );
+      await tester.tap(find.byType(TextField));
+      await tester.pumpAndSettle();
+      showField.value = false;
+      await tester.pump();
+      await tester.tap(find.text(tester.uikitL10n.toSelect));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a disabled field does not open the sheet', (tester) async {
       await pumpField(tester, enabled: false);
 

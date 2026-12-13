@@ -3,10 +3,8 @@ import 'package:starter_uikit/theme/app_colors.dart';
 import 'package:starter_uikit/theme/app_radii.dart';
 import 'package:starter_uikit/widgets/status/custom_circular_progress_indicator.dart';
 
-/// Foundation for the uikit buttons: a flat button (no elevation, overlay or
-/// splash) with configurable colors, border, and optional [icon]. Swaps its
-/// label for a progress indicator while [loading] and applies the disabled
-/// colors when not [enabled].
+/// Flat base for the uikit buttons (no elevation, overlay or splash). Shows a
+/// spinner while [loading], which outranks [enabled] for both look and taps.
 class AppBaseButton extends StatelessWidget {
   const AppBaseButton({
     required this.text,
@@ -55,20 +53,29 @@ class AppBaseButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final active = enabled && !loading;
-    final foreground = enabled ? textColor : disabledTextColor ?? textColor;
-    final background = enabled
-        ? backgroundColor
-        : disabledBackgroundColor ?? backgroundColor;
-    final border = enabled ? borderColor : disabledBorderColor ?? borderColor;
-    final inactivePressed = loading ? () {} : onDisabledPressed ?? () {};
+    final state = switch ((loading, enabled)) {
+      (true, _) => _ButtonVisualState.loading, // loading outranks disabled
+      (_, false) => _ButtonVisualState.disabled,
+      _ => _ButtonVisualState.enabled,
+    };
+    final disabled = state == _ButtonVisualState.disabled;
+    final foreground = disabled ? disabledTextColor ?? textColor : textColor;
+    final background = disabled
+        ? disabledBackgroundColor ?? backgroundColor
+        : backgroundColor;
+    final border = disabled ? disabledBorderColor ?? borderColor : borderColor;
+    // Null disables the Material button for focus and semantics; only onDisabledPressed keeps it live.
+    final (VoidCallback? tap, VoidCallback? longPress) = switch (state) {
+      _ButtonVisualState.enabled => (onPressed, onLongPressed),
+      _ButtonVisualState.loading => (null, null),
+      _ButtonVisualState.disabled => (onDisabledPressed, onDisabledPressed),
+    };
 
     return SizedBox(
       width: width,
-      height: height,
       child: ElevatedButton(
-        onPressed: active ? onPressed : inactivePressed,
-        onLongPress: active ? onLongPressed : inactivePressed,
+        onPressed: tap,
+        onLongPress: longPress,
         style: ButtonStyle(
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           splashFactory: NoSplash.splashFactory,
@@ -78,8 +85,10 @@ class AppBaseButton extends StatelessWidget {
           elevation: const WidgetStatePropertyAll(0),
           backgroundColor: WidgetStatePropertyAll(background),
           foregroundColor: WidgetStatePropertyAll(foreground),
+          // [height] is a minimum so large text grows the button, not clips.
+          minimumSize: WidgetStatePropertyAll(Size(0, height ?? 0)),
           maximumSize: WidgetStatePropertyAll(
-            Size(width ?? double.infinity, height ?? double.infinity),
+            Size(width ?? double.infinity, double.infinity),
           ),
           shape: WidgetStatePropertyAll(
             RoundedRectangleBorder(
@@ -95,7 +104,7 @@ class AppBaseButton extends StatelessWidget {
           text: text,
           textStyle: textStyle.copyWith(color: foreground),
           loading: loading,
-          spinnerColor: textColor,
+          spinnerColor: foreground,
           iconDirection: iconDirection,
           icon: icon,
         ),
@@ -103,6 +112,8 @@ class AppBaseButton extends StatelessWidget {
     );
   }
 }
+
+enum _ButtonVisualState { enabled, loading, disabled }
 
 class _ButtonLabel extends StatelessWidget {
   const _ButtonLabel({
@@ -131,15 +142,18 @@ class _ButtonLabel extends StatelessWidget {
       );
     }
 
+    // Min size + Flexible lets a long label wrap, and stays legal in an unbounded parent.
     return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         if (icon != null && iconDirection == TextDirection.ltr) ...[
           icon!,
           const SizedBox(width: 8),
         ],
-        Text(text, style: textStyle),
+        Flexible(
+          child: Text(text, style: textStyle, textAlign: TextAlign.center),
+        ),
         if (icon != null && iconDirection == TextDirection.rtl) ...[
           const SizedBox(width: 8),
           icon!,

@@ -20,10 +20,10 @@ Rules tagged `[lint]` are auto-enforced — skip in manual review.
 | ARCH-1 | 🔴 `[lint]` | No Flutter / `dart:ui` in data or domain |
 | ARCH-2 | 🔴 `[lint]` | No BLoC depends on another BLoC |
 | ARCH-3 | 🔴 | Repository depends on **abstract** DataSource |
-| ARCH-4 | 🔴 | `getIt`/`GetIt.I` only in widgets / screens / routes / DI-module registration closures |
-| ARCH-5 | 🔴 | UI never calls DataSource directly |
+| ARCH-4 | 🔴 `[lint]` | `getIt`/`GetIt.I` only in widgets / screens / routes / DI-module registration closures (`avoid_getit_outside_ui`) |
+| ARCH-5 | 🔴 `[lint]` | UI never calls DataSource directly (`ui_skips_data_layer` flags `data/` imports; a `domain/` DataSource call is still on the reviewer) |
 | ARCH-6 | 🔴 | New feature has `configs/{feature}_module.dart extends AppModule` |
-| ARCH-7 | 🔴 | Repositories are concrete; the abstract is the DataSource |
+| ARCH-7 | 🔴 `[lint]` | Repositories are concrete; the abstract is the DataSource (`repository_data_source_roles`) |
 | ARCH-8 | 🟡 | Repository with 20+ methods → split per entity |
 | ARCH-9 | 🟡 | Manual try/catch instead of `RawRepositoryExecutor` decorators |
 
@@ -34,9 +34,9 @@ Rules tagged `[lint]` are auto-enforced — skip in manual review.
 | BLOC-1 | 🔴 `[lint]` | No mutable instance fields on Bloc/Cubit. Exempt: lifecycle infra (`StreamSubscription`, `StreamController`, `Timer`, `CancelToken`) and the `RefreshableBloc.refreshing` flag |
 | BLOC-2 | 🔴 | Handler catches `AppException` |
 | BLOC-3 | 🔴 | Failure factory carries `AppException` |
-| BLOC-4 | 🔴 | Events + states are `@freezed sealed class` |
+| BLOC-4 | 🔴 `[lint]` | Events + states are `@freezed sealed class` (`no_manual_bloc_hierarchy` flags hand-written subclass trees) |
 | BLOC-5 | 🔴 | BLoC stores domain models / `AppException`, not UI models |
-| BLOC-6 | 🟡 `[lint]` | `BlocListener` uses `if-case` / `is` checks (lint fires only on legacy Freezed 2 `maybeMap`/`mapOrNull` code) |
+| BLOC-6 | 🟡 `[lint]` | `BlocListener` uses `if-case` / `is` checks, not the generated `when`/`maybeMap`/`mapOrNull` extensions |
 | BLOC-7 | 🟡 | `BlocBuilder` uses an exhaustive `switch` over the sealed state (always returns Widget) |
 | BLOC-8 | 🟡 | Events are past-tense (`Submitted`, `Refreshed`) |
 | BLOC-9 | 🟡 | Full Freezed redirect targets (`LoadingMyState`, not `_Loading`; states public, events private) |
@@ -60,14 +60,14 @@ Rules tagged `[lint]` are auto-enforced — skip in manual review.
 
 | ID | Severity | Rule |
 |---|---|---|
-| UI-1 | 🔴 | All user-facing strings via `Localizer.of(context)` |
+| UI-1 | 🔴 | All user-facing strings via `Localizer.of(context)`. Exempt: dev-only teaching strings shown only when `AppEnvironment.showBanner` (Why sheets, Patterns, dev menu) |
 | UI-2 | 🟡 `[lint]` | No hardcoded `Color()` / `Colors.X` outside theme/constants/tokens/converters; no raw palette `AppColors.*` outside `starter_uikit/lib/theme/` (except `transparent`) |
 | UI-3 | 🔴 | Reuse `starter_uikit` widgets before writing your own — rows/cards/status labels compose `AppCard`, `GroupedRowsCard`, `AppListTile`, `StatusPill`, not a feature-local card or tile |
 | UI-4 | 🔴 `[lint]` | No `Widget _buildFoo()` — extract to a class |
 | UI-5 | 🟡 `[lint]` | Spread `if (cond) ...[Widget()]` even for one |
 | UI-6 | 🟡 `[lint]` | `=>` except `build()`, nested callbacks, and `if-case` listener bodies |
 | UI-7 | 🟡 | `if (!context.mounted) return;` after every `await` that uses context (`S7`) |
-| UI-8 | 🟡 | Use `starter_uikit` form widgets, not bare `FormBuilder*` |
+| UI-8 | 🟡 | Use `AppForm` and `starter_uikit` form widgets, not bare `FormBuilder` / `FormBuilder*` |
 | UI-9 | 🟡 `[lint]` | `build()` widget nesting ≤ 8 levels — extract deep subtrees |
 | UI-10 | 🔴 | Shared widget takes color/typography only from `ThemeProvider` tokens (role tokens used for their role: `accent`, `errorText`/`successText`, `onStatus`) — no `Color(0x…)`, `Colors.*` (except `AppColors.transparent`), hand-built `TextStyle`; flat design: no shadow/elevation/ripple/tint, radii from `AppRadii` ([uikit.md](../rules/uikit.md)) |
 | UI-11 | 🟡 | New/changed `starter_uikit` widget has a gallery section in `lib/example/` and a behavior test in `packages/starter_uikit/test/widgets/<category>/` |
@@ -84,7 +84,7 @@ Rules tagged `[lint]` are auto-enforced — skip in manual review.
 | NAME-4 | 🟡 | BLoCs are nouns (`LoginBloc`, not `SubmitLoginBloc`) |
 | NAME-5 | 🟡 | Methods start with a verb |
 | NAME-6 | 🟡 | Source prefix first: `ApiUserDataSource` |
-| NAME-7 | 🟡 | File name == class name |
+| NAME-7 | 🟡 `[lint]` | File name == class name (`match_file_name_to_class`) |
 
 ## FILE
 
@@ -101,7 +101,7 @@ Rules tagged `[lint]` are auto-enforced — skip in manual review.
 |---|---|---|
 | PAG-1 | 🔴 | DataSource/Repository/`Mock*` twin return `PaginatedListItems<T>` with `{required int page}` (1-based) |
 | PAG-2 | 🔴 | State holds `PaginatedData<T> data` + `loadMoreState` in the data-carrying variant — no `loadingMore` variant/bool, no `int _page` |
-| PAG-3 | 🟡 | Events `requested()` / `loadMoreRequested()` / `refreshed()`; load-more uses `droppable()` |
+| PAG-3 | 🟡 | Events `requested()` / `loadMoreRequested()` / `refreshed()`; load-more uses `droppable()`, or a `loadMoreState` guard when the list can be replaced mid-request (as `NotesFeedBloc` does) |
 | PAG-4 | 🔴 | Load-more early-returns unless results state && `canLoadMore`; emits `loadMoreState: loading` on the same variant; guards `emit.isDone` |
 | PAG-5 | 🔴 | Append via `data.merge(PaginatedData.fromApi(page))` — never mutate `items` |
 | PAG-6 | 🔴 | Load-more failure → `copyWith(loadMoreState: failure)` keeping `data`, never top-level `failure(e)` |
@@ -131,7 +131,9 @@ Rules tagged `[lint]` are auto-enforced — skip in manual review.
 | TEST-3 | 🟡 | `blocTest` never sits through retry backoff — immediately-throwing repo/DS; `wait:` only for debounce (`T3`, `T6`) |
 | TEST-4 | 🟡 | Cover success / empty / failure per event |
 | TEST-5 | 🟡 | Feature-flow test (mandatory per feature, `T2`) wires real BLoC → real Repo → real `Mock*DataSource`, stubbing nothing; `ApiClient` contract locked separately in the API-DS test |
-| TEST-6 | 🟡 | New DataSource method without a `Mock*DataSource` twin, or a twin using `Future.delayed` / UI strings / `UnimplementedError` instead of `MockNetworkBehavior` + backend-shaped `AppException` ([mocking.md](mocking.md) `M1`–`M7`) |
+| TEST-6 | 🟡 | New DataSource method without a `Mock*DataSource` twin, or a twin using `Future.delayed` / UI strings / `UnimplementedError` instead of `MockNetworkBehavior` + backend-shaped `AppException` ([mocking.md](mocking.md) `M1`–`M10`) |
+| TEST-7 | 🟡 | `droppable()` handler that starts work has no double-dispatch test (`T9`) |
+| TEST-8 | 🔴 | Layer, boundary or twin violation added to a shrink-only allowlist in `test/architecture/` instead of fixed |
 
 ## STYLE
 
@@ -145,9 +147,13 @@ Rules tagged `[lint]` are auto-enforced — skip in manual review.
 | STYLE-6 | 🟢 `[lint]` | Package imports inside `lib/` |
 | STYLE-7 | 🟢 | Tell, don't ask (`S8`) — rule in a named getter/method, not re-derived from raw fields at call sites |
 
+## Lints without a rule ID `[lint]`
+
+`no_manual_copy_with`, `avoid_abstract_name_prefix`, `bloc_inline_event_handler`, `prefer_named_parameters`, `no_raw_http_calls` — see [starter_lints](../../packages/starter_lints/README.md).
+
 ## Workflow
 
-1. Pull, run `fvm flutter analyze` and `fvm flutter test --concurrency 4` — fail = block.
+1. Pull, run `fvm flutter analyze`, `fvm dart run custom_lint --no-fatal-infos --no-fatal-warnings` (`analyze` skips `starter_lints`) and `fvm flutter test --concurrency 4` — fail = block.
 2. Read diff against this checklist; tag findings as `<RULE-ID>: <severity> <comment>`.
 3. Cluster: blockers first, then mild, then suggestions.
 4. Approve only when 🔴 are resolved and 🟡 are fixed or TODO'd with rule ID.

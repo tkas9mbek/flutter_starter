@@ -7,13 +7,17 @@ import 'package:starter_uikit/theme/theme_provider.dart';
 import 'package:starter_uikit/widgets/misc/app_list_tile.dart';
 import 'package:starter_uikit/widgets/misc/grouped_rows_card.dart';
 import 'package:starter_uikit/widgets/status/empty_information_body.dart';
+import 'package:starter_uikit/widgets/text/section_label.dart';
 
-/// Idle-state body: recent queries the user can re-run, or a hint when
-/// there is no history yet.
 class RecentQueriesList extends StatelessWidget {
-  const RecentQueriesList({required this.queries, super.key});
+  const RecentQueriesList({
+    required this.queries,
+    required this.onSelected,
+    super.key,
+  });
 
   final List<String> queries;
+  final ValueChanged<String> onSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -33,11 +37,9 @@ class RecentQueriesList extends StatelessWidget {
           child: Row(
             children: [
               Expanded(
-                child: Text(
+                child: SectionLabel(
                   localizer.recentSearches,
-                  style: textStyles.mediumBody13.copyWith(
-                    color: theme.textSecondary,
-                  ),
+                  padding: EdgeInsets.zero,
                 ),
               ),
               TextButton(
@@ -58,9 +60,7 @@ class RecentQueriesList extends StatelessWidget {
               AppListTile(
                 icon: UiSvgIcons.clockTime,
                 title: query,
-                onTap: () => context.read<TasksSearchBloc>().add(
-                  TasksSearchEvent.querySubmitted(query),
-                ),
+                onTap: () => onSelected(query),
               ),
             ],
           ],

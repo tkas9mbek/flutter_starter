@@ -6,14 +6,14 @@ Concise rules. Full rules: [../rules/bloc.md](../rules/bloc.md).
 
 - `@freezed sealed class` for **all** events and states (unions); `@freezed abstract class` for single-constructor state classes.
 - State case classes public (`SuccessLoginState`); event case classes private (`_SubmittedLoginEvent`).
-- Freezed 3: no generated `when`/`map`/`maybeMap`/`mapOrNull` — pattern-match with `switch` / `if-case`. Run `build_runner` after editing events/states.
+- Don't call the generated `when`/`map`/`maybeMap`/`mapOrNull` extensions — pattern-match with `switch` / `if-case`. Run `build_runner` after editing events/states.
 - `bloc/{feature}_bloc.dart` holds event + state + bloc (or the two-file layout below).
 
 ## Creation & DI
 
 - Register every screen bloc in its feature module (`configs/`): `..registerFactory(() => MyBloc(getIt<MyRepository>()))` + a matching `unregisterIfRegistered<MyBloc>` callback.
 - Resolve at the screen, never construct feature blocs in UI: `BlocProvider(create: (context) => getIt<MyBloc>()..add(const MyEvent.requested()))`.
-- Exception: app-shell blocs/cubits in `application.dart` (`AuthBloc`, `EnvironmentCubit`, `LanguageCubit`, `ThemeCubit`) are built at the composition root — they drive or survive DI reconfiguration and belong to no feature module.
+- Exception: app-shell blocs/cubits in `application.dart` (`AuthBloc`, `EnvironmentCubit`, `LanguageCubit`, `ThemeCubit`, `DevTextScaleCubit`, `ConnectivityCubit`) are built at the composition root — they drive or survive DI reconfiguration and belong to no feature module.
 
 ## State patterns
 
@@ -46,7 +46,7 @@ abstract class CalendarState with _$CalendarState {
   }) = _CalendarState;
 
   factory CalendarState.initial() => CalendarState(
-    selectedDate: DateTime.now(),
+    selectedDate: DateTime.now().onlyDay,
     status: const CalendarStatus.initial(),
   );
 
@@ -100,6 +100,8 @@ on<_WatchStartedMyEvent>(
   (event, emit) => emit.forEach(_repository.watchItems(), onData: MyState.success),
 );
 ```
+
+Cross-screen refresh (a repository `changes` stream) and the pop-with-result fallback: [../guides/common_problems.md](../guides/common_problems.md#2-other-screens-show-old-data).
 
 ## Debounced / restartable handlers
 

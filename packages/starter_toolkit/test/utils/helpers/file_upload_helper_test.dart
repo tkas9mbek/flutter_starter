@@ -8,7 +8,11 @@ void main() =>
         '/tmp/PHOTO.PNG': 'image/png',
         '/tmp/photo.jpg': 'image/jpeg',
         '/tmp/photo.jpeg': 'image/jpeg',
-        '/tmp/photo.heic': 'image/jpeg',
+        '/tmp/photo.heic': 'image/heic',
+        '/tmp/photo.heif': 'image/heif',
+        '/tmp/photo.webp': 'image/webp',
+        '/tmp/photo.gif': 'image/gif',
+        '/tmp/photo.bmp': 'image/jpeg',
       };
 
       for (final MapEntry(key: path, value: mimeType) in cases.entries) {

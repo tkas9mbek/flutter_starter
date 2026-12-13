@@ -39,6 +39,24 @@ downward dependency — see "Why Concrete Repositories?").
 
 ---
 
+## Where Code Lives
+
+```
+lib/
+├── core/              # App-wide: DI, router, environment, preferences, teaching, …
+└── features/
+    ├── account/       # Profile and settings
+    ├── application/   # Composition root: app wrappers and tab shell
+    ├── auth/          # Login, registration, OTP, session
+    ├── note/          # Notebook: five kinds, the polymorphism example
+    └── task/          # The basic example feature
+```
+
+`lib/core/teaching/` holds the patterns behind the "Why is this built this way?" button (dev builds). The full tree
+and the feature boundaries are in [structure.md](./structure.md).
+
+---
+
 ## Dependency Rules
 
 ### 1. Vertical Dependencies
@@ -155,7 +173,7 @@ class ApiUserDataSource implements UserDataSource {
 
 **Layout:** `ui/` contains only subfeature folders (`ui/{subfeature}/{bloc,screen,widget}`) — never
 `bloc/`, `screen/`, or `widget/` at its root. Single-flow features use one subfeature named after the
-feature (e.g. `profile/ui/overview/`).
+flow (e.g. `auth/ui/login/`). Widgets and BLoCs that several subfeatures use live in `ui/common/`.
 
 **Contains:**
 - **BLoCs**: State management
@@ -439,7 +457,7 @@ final base = const RawRepositoryExecutor()
 - `RetryExecutor` - Automatic retry with linear backoff (`maxAttempts` total calls)
 
 Caching is the `RepositoryCache` collaborator (`InMemoryRepositoryCache`), a
-sibling dependency rather than a decorator.
+sibling dependency rather than a decorator. `NoteRepository` uses it for link previews.
 
 See [Repository Executors Guide](./repository_executor.md) for step-by-step instructions on creating custom executors.
 
@@ -463,7 +481,8 @@ backbone. See the [Testing Guide](./testing.md) for the full policy; in summary:
    - DI graph smoke test (`test/core/di_graph_test.dart`)
    - API-DS contract tests with a mocked `ApiClient`, exercising the real `fromJson`/`toJson`
 
-**No per-repository unit tests** — a repo is a thin facade; its delegation is proven by the feature-flow test.
+**No per-repository unit tests** — a repo is a thin facade; its delegation is proven by the feature-flow test. A
+repository with logic of its own (cache, two executors) gets one, as `NoteRepository` does.
 
 ---
 

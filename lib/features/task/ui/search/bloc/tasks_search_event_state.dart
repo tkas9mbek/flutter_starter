@@ -32,6 +32,7 @@ sealed class TasksSearchStatus with _$TasksSearchStatus {
     required PaginatedData<Task> data,
     required String query,
     @Default(BlocLoadState.loaded) BlocLoadState loadMoreState,
+    AppException? loadMoreException,
   }) = ResultsTasksSearchStatus;
 
   const factory TasksSearchStatus.failure(AppException exception) =

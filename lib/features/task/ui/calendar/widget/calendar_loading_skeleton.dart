@@ -3,8 +3,7 @@ import 'package:starter_uikit/theme/app_radii.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
 import 'package:starter_uikit/widgets/status/app_shimmer.dart';
 
-/// Loading placeholder mirroring [TasksTimelineList]'s
-/// time-column + dot-and-rail + content-card layout.
+// Mirrors TasksTimelineList: time column, dot-and-rail and content card.
 class CalendarLoadingSkeleton extends StatelessWidget {
   const CalendarLoadingSkeleton({super.key});
 

@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:starter_toolkit/data/exceptions/app_exception.dart';
@@ -27,6 +28,18 @@ void main() {
       await tester.tap(find.text(l10n.retry));
 
       expect(retries, 1);
+    });
+
+    testWidgets('lays out inside a scroll view', (tester) async {
+      await tester.pumpApp(
+        ListView(children: const [FailureWidget.large(exception: retryable)]),
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(
+        find.text(tester.uikitL10n.errorMessageCouldNotConnectServer),
+        findsOneWidget,
+      );
     });
 
     testWidgets('hides retry when onRetry is null', (tester) async {
@@ -62,6 +75,7 @@ void main() {
       );
 
       expect(find.text('Oops'), findsOneWidget);
+      expect(find.bySemanticsLabel(tester.uikitL10n.retry), findsOneWidget);
 
       await tester.tap(find.byType(SvgPicture));
 

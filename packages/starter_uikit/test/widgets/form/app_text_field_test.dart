@@ -137,6 +137,25 @@ void main() {
       expect(obscured(), isFalse);
     });
 
+    testWidgets('a later canObscureText change is applied', (tester) async {
+      final formKey = GlobalKey<FormBuilderState>();
+
+      await tester.pumpApp(
+        buildForm(formKey, const AppTextField(name: fieldName)),
+      );
+      await tester.pumpApp(
+        buildForm(
+          formKey,
+          const AppTextField(name: fieldName, canObscureText: true),
+        ),
+      );
+
+      expect(
+        tester.widget<EditableText>(find.byType(EditableText)).obscureText,
+        isTrue,
+      );
+    });
+
     testWidgets('the box outline follows focus and validation state', (
       tester,
     ) async {

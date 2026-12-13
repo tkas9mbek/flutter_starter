@@ -15,15 +15,19 @@
   "tasks": "Tasks",
   "noTasksYet": "No tasks yet",
   "taskDeleted": "{title} deleted",
-  "task": "task",
-  "tasks_plural": "tasks",
-  "tasks_many": "tasks",
+  "tasksCount": "{count, plural, one{{count} task} other{{count} tasks}}",
+  "@tasksCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "selectDate": "Select a date",
   "noTasksForDate": "No tasks for this date",
   "today": "Today",
   "tomorrow": "Tomorrow",
-  "settings": "Settings",
-  "appearance": "Appearance",
+  "preferences": "Preferences",
   "theme": "Theme",
   "light": "Light",
   "dark": "Dark",
@@ -38,6 +42,7 @@
   "privacyPolicy": "Privacy Policy",
   "privacyPolicyComingSoon": "Privacy Policy coming soon!",
   "profile": "Profile",
+  "personalInfo": "Personal info",
   "birthday": "Birthday",
   "age": "Age",
   "yearsOld": "{count, plural, one{{count} year old} other{{count} years old}}",
@@ -62,7 +67,6 @@
   "deleteTaskConfirmation": "Are you sure you want to delete this task?",
   "cancel": "Cancel",
   "taskDeletedSuccessfully": "Task deleted successfully",
-  "failedToDeleteTask": "Failed to delete task",
   "failedToLoadTaskDetails": "Failed to load task details",
   "startTime": "Start Time",
   "endTime": "End Time",
@@ -104,5 +108,128 @@
   "create": "Create",
   "taskCreatedSuccessfully": "Task created successfully",
   "confirm": "Confirm",
-  "signInWithCode": "Sign in with code"
+  "signInWithCode": "Sign in with code",
+  "endTimeMustBeAfterStart": "End time must be after start time",
+  "connectivityOffline": "No internet connection",
+  "connectivityRestored": "Back online",
+  "notebook": "Notebook",
+  "searchNotesHint": "Search notes",
+  "noteFilterAll": "All",
+  "noteKindTask": "Task",
+  "noteKindEvent": "Event",
+  "noteKindMemory": "Memory",
+  "noteKindChecklist": "Checklist",
+  "noteKindLink": "Link",
+  "noNotesYet": "No notes yet",
+  "noteDone": "Done",
+  "noteOverdue": "Overdue",
+  "noteDue": "Due {date}",
+  "@noteDue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "noteVideo": "Video",
+  "noteAttachmentCount": "{count, plural, one{{count} file} other{{count} files}}",
+  "@noteAttachmentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noteChecklistProgress": "{done} of {total}",
+  "@noteChecklistProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "newNote": "New note",
+  "newNoteTask": "New task",
+  "newNoteEvent": "New event",
+  "newNoteMemory": "New memory",
+  "newNoteChecklist": "New checklist",
+  "newNoteLink": "New link",
+  "noteTitle": "Title",
+  "noteTitleHint": "What is it about?",
+  "noteText": "Notes",
+  "noteTextHint": "Anything else worth keeping",
+  "noteDueDate": "Due date",
+  "noteLocation": "Location",
+  "noteHappenedOn": "When it happened",
+  "noteChecklistItems": "Items",
+  "noteChecklistItemsHint": "One item per line",
+  "noteUrl": "Web address",
+  "noteUrlHint": "https://example.com",
+  "noteSaved": "Note saved",
+  "noteLinkPreviewLoading": "Loading the preview",
+  "noteIssueEndNotAfterStart": "The end must be after the start",
+  "noteIssueMemoryEmpty": "Write something or add a file",
+  "noteIssueTooManyAttachments": "{max, plural, one{No more than {max} file} other{No more than {max} files}}",
+  "@noteIssueTooManyAttachments": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "noteIssueAttachmentTooLarge": "A file is too large",
+  "noteIssueChecklistEmpty": "Add at least one item",
+  "noteIssueTooManyItems": "{max, plural, one{No more than {max} item} other{No more than {max} items}}",
+  "@noteIssueTooManyItems": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "noteIssueUrlInvalid": "Enter a web address that starts with http:// or https://",
+  "noteDetails": "Note",
+  "noteOpen": "Open",
+  "noteTime": "Time",
+  "noteNoAttachments": "No attachments",
+  "noteNoPreview": "No preview yet",
+  "noteActionComplete": "Mark as done",
+  "noteActionReopen": "Mark as not done",
+  "noteActionRefreshPreview": "Refresh preview",
+  "noteActionDelete": "Delete note",
+  "deleteNoteConfirmation": "Are you sure you want to delete this note?",
+  "noteDeleted": "Note deleted",
+  "noteAttachments": "Attachments",
+  "noteAttachmentAdd": "Add a file",
+  "noteAttachmentKindPhoto": "Photo",
+  "noteAttachmentKindVideo": "Video",
+  "noteAttachmentKindFile": "File",
+  "noteAttachmentSize": "{size} MB",
+  "@noteAttachmentSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "noteAttachmentUploading": "Uploading, {percent}%",
+  "@noteAttachmentUploading": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "noteAttachmentRetry": "Tap to try again",
+  "noteAttachmentRemove": "Remove {name}",
+  "@noteAttachmentRemove": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -2,6 +2,52 @@
 
 All notable changes to starter_uikit will be documented in this file.
 
+## [3.3.0] - 2026-12-14
+
+Accessibility, large-text and form field fixes on top of 3.2.0. One public method was removed.
+
+### Added
+- MIT `LICENSE`
+- `SectionLabel` and `AppAddButton`
+- `PaginatedListView` and `SliverPaginatedListView` take an `exception` and render a retry row for a failed load-more
+- `ControllerTextField.prefixIcon` (always visible, centred, 8 px before the input), `OtpCodeField.onChanged` and `AppRadioGroup.hideErrorText`
+- Theme tokens `AppTheme.avatarFills` and `AppTheme.barrier`, the `AppTheme.systemOverlayStyle` getter and `AppColors.navyScrim`
+- A "Layout Widgets" gallery screen and the missing disabled and loading states
+
+### Changed
+- **Breaking:** the bundled font is Inter 4.1 (SIL Open Font License) instead of Apple's SF UI Text, so `FontFamily.sfuitext` is now `FontFamily.inter`
+- **Breaking:** removed the public method `PaginatedListView.buildItem`; pass `itemBuilder` instead
+- Single-line text, picker and dropdown fields are 52 px tall instead of 65–66; more lines and large text still grow them
+- Bottom sheets dim the page instead of covering it
+- App bar titles stay on one line with an ellipsis, and their text scale is capped (1.3, or 1.15 with a subtitle)
+- Long button labels wrap
+- `ExceptionUiMapper.mapServer` takes `canRetry` from `ServerException` instead of always offering a retry
+- `MultiBlocRefreshIndicator` delegates to `refreshBlocs()` from `starter_toolkit`
+- `NetworkImageAvatar` takes its background from `AppTheme.avatarFills`
+
+### Fixed
+- A title app bar rebuilt while another screen covered it gained a back chevron and kept it after that screen closed
+- Icon-only taps are reachable by screen readers and keyboards; the bottom nav announces the selected tab
+- `MultiBlocRefreshIndicator` no longer hangs when a bloc is closed mid-refresh
+- Loading and disabled button states, the disabled time field, OTP backspace and paste, `FailureWidget.large` in scroll views and `AppRadioGroup` errors
+- Picker and dropdown fields no longer throw when removed while their sheet is open
+- `ImagePickerHelper`: a picker error reaches the caller, and the EXIF rotation fix keeps the file's format and quality
+
+## [3.2.0] - 2026-10-21
+
+Adds `AppForm` and makes tiles, tabs and buttons hold up at large text sizes. No breaking changes.
+
+### Added
+- `AppForm` — a `FormBuilder` that stays quiet until the first submit, then re-validates fields as the user edits them (`saveAndValidate()`, `validateField(name)`), with a gallery entry and behavior tests
+- `TextScaleContext.hasLargeText`; `AppForm.maybeOf` and `AppFormState.fieldValue` let a field depend on another field
+- Date, time and dropdown fields show the shared required-field message
+
+### Changed
+- `AppBaseButton.height` is a minimum height; `AppListTile` stacks its value and trailing widget under the title at large text sizes; `BottomNavItem` keeps its label on one line
+
+### Fixed
+- `AppTextField` no longer calls `setState` from its validator while the field builds, so it works with `AutovalidateMode.onUserInteraction`
+
 ## [3.1.0] - 2026-10-19
 
 Version aligned with the app (`3.1.0`); this replaces the package-local 3.1.0 of 2026-07-25 (folded in below) and the draft 4.0.0 numbering. Flat navy redesign: every widget now paints from semantic theme tokens with 1px borders instead of shadows, so apps that referenced the old palette or relied on the old look must migrate.

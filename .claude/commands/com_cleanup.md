@@ -30,12 +30,11 @@ Run two passes.
 - Run `fvm flutter analyze` (+ `fvm dart run custom_lint` in affected packages) and
   remove analyzer-confirmed dead code: unused imports, unused local variables, unused
   private fields/elements, unreachable/dead code, empty stubs and backwards-compat
-  aliases (see `docs/ai-context/code_review.md` STYLE rules). These are mechanical —
+  aliases (see `docs/rules/code_standards.md` § Cleanup). These are mechanical —
   remove them.
 - Unused whole FILES: before deleting, grep the entire repo for imports of the file and
   references to its public symbols. Delete only when there are **zero** references anywhere.
-  Watch for indirect use — auto_route routes, `@Injectable`/`@LazySingleton`/`AppModule`
-  DI registration, and generated code (`*.g.dart`, `*.freezed.dart`, `*.gr.dart`) can
+  Watch for indirect use — auto_route routes, `AppModule` DI registration, and generated code (`*.g.dart`, `*.freezed.dart`, `*.gr.dart`) can
   reference a file you won't find by import alone.
 - Re-run `fvm flutter analyze` over the scope to confirm nothing broke.
 

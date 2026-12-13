@@ -4,6 +4,7 @@ import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:starter_uikit/theme/app_colors.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
 import 'package:starter_uikit/utils/form/option_label_builders.dart';
+import 'package:starter_uikit/widgets/form/decoration/field_error_text.dart';
 import 'package:starter_uikit/widgets/misc/app_card.dart';
 import 'package:starter_uikit/widgets/misc/thin_horizontal_divider.dart';
 
@@ -15,6 +16,7 @@ class AppRadioGroup<T extends Object> extends StatelessWidget {
     required this.options,
     this.optionLabelBuilder = defaultOptionLabelBuilder,
     this.showLastDivider = false,
+    this.hideErrorText = false,
     this.selected,
     this.validator,
     this.onChanged,
@@ -28,6 +30,7 @@ class AppRadioGroup<T extends Object> extends StatelessWidget {
   final FormFieldValidator<T>? validator;
   final T? selected;
   final bool showLastDivider;
+  final bool hideErrorText;
 
   @override
   Widget build(BuildContext context) {
@@ -71,6 +74,12 @@ class AppRadioGroup<T extends Object> extends StatelessWidget {
           if (showLastDivider) ...[
             const SizedBox(height: 12),
             const ThinHorizontalDivider(),
+          ],
+          if (!hideErrorText) ...[
+            FieldErrorText(
+              visible: field.errorText != null,
+              errorText: field.errorText,
+            ),
           ],
         ],
       ),

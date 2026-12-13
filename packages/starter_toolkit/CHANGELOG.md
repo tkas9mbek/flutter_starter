@@ -2,6 +2,46 @@
 
 All notable changes to starter_toolkit will be documented in this file.
 
+## [3.3.0] - 2026-12-14
+
+Data-layer and helper fixes, upload progress and cleartext blocking. Contains breaking changes.
+
+### Added
+- MIT `LICENSE`
+- `refreshBlocs()` — raises `refreshing` on every bloc, awaits the refresh and always clears the flags, also when a bloc is closed mid-refresh
+- `PaginatedData.remove`, `removeWhere`, `update` and `map`
+- `CleartextInterceptor` rejects `http://` requests unless the host is allowed
+- `ErrorHandlingExecutor(rethrowUnexpected:)` overrides the build-mode default
+- `starter_test_support` dev dependency for the shared HTTP fakes
+
+### Changed
+- **Breaking** for custom `ApiClient` implementations: `requestJson` takes an `onSendProgress` callback for POST, PUT and PATCH uploads
+- **Breaking:** `data/exceptions/annotations.dart` is renamed to `data/exceptions/exception_ui_config.dart`
+- **Breaking:** `capitalizeFirstLetter` is no longer declared in `string_formatting_functions.dart`; import `capitalize_first_letter.dart`
+- **Breaking:** removed `MoneyConverters.numberFormat` (use `createNumberFormat()`)
+- **Breaking:** removed `PrimitiveTypeConverters.nullableDataToDashedString` (use `nullableDateToDashedString`)
+- **Breaking:** removed `data/client/api_response_type.dart` (`ApiResponseType`)
+- **Breaking:** removed `utils/form/option_label_builders.dart` (`defaultOptionLabelBuilder`)
+- In release builds an unexpected repository error is reported to `crashReporter` and thrown as `UnknownException` instead of `DevelopmentException`; debug builds rethrow it
+- `ServerException` is retried only for no status, 408 or 5xx
+- `removeSpaceAndSymbols` keeps letters of any script, not just Latin
+- `DateTime.endOfDay` is the last microsecond of the day
+
+### Fixed
+- `AuthRefreshInterceptor` shares one refresh between concurrent 401s instead of refreshing once per queued request, and passes failures on to later interceptors
+- The repository cache stores null results, shares one in-flight fetch and drops stale writes
+- `RefreshableBloc.refreshing` no longer throws after `dispose()`
+- `PaginatedData.fromApi` reads `perPage` from the page limit, and `reachedEnd` is right for an empty list
+- `DioApiClient.requestStream` returns the response stream
+- Date helpers are DST-safe; the "Today" label and the Russian month case are correct
+- URL launch failures throw `UrlLaunchFailedException`, and message text is URL-encoded
+- Phone (counts digits), URL and version validation
+- Money and bool parsing, and image content types for uploads
+
+## [3.2.0] - 2026-10-21
+
+Version aligned with the app (`3.2.0`); no code changes in this package.
+
 ## [3.1.0] - 2026-10-19
 
 Version aligned with the app (`3.1.0`), replacing the package-local 4.x numbering below; the 4.0.0 changes were already released with app `3.0.0`.

@@ -29,13 +29,14 @@ BLoC state holds the **`AppException`**, never the UI model; UI converts at rend
      bool get canRetry => true;
    }
    ```
-2. Add the key(s) to `packages/starter_uikit/lib/l10n/intl_en.arb`.
-3. Run `dart run utils/generators/generate_exception_mapper.dart` and `fvm flutter --no-color pub global run intl_utils:generate`.
+2. Add the key(s) to `intl_en.arb` and `intl_ru.arb` in `packages/starter_uikit/lib/l10n/`.
+3. Run `dart run utils/generators/generate_exception_mapper.dart`, then `fvm flutter --no-color pub global run intl_utils:generate` inside `packages/starter_uikit`.
 4. The generator updates `ExceptionUiMapper` and `ExceptionUiMapperDecorator` — never edit them by hand.
 
 ## Throwing from data sources
 
 - `RawRepositoryExecutor().withErrorHandling()` converts any thrown error to `AppException` (must be the innermost decorator; rest in [repository_executor.md](repository_executor.md)).
+- An error that is neither a `DioException` nor an `AppException` (a parsing bug, a `TypeError`): debug builds rethrow it as is; release builds report it to `crashReporter` and throw `UnknownException` (not retryable).
 - Typed cases (404 → `ServerException(statusCode: 404)`): throw directly in the data source; `AppException.fromDioResponse` maps common status codes. Mock twins throw backend-shaped `AppException`s the same way ([mocking.md](mocking.md) `M6`).
 
 ## UI consumption

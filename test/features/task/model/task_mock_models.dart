@@ -1,24 +1,24 @@
-import 'dart:convert';
-import 'dart:io';
-
 import 'package:starter/features/task/model/task.dart';
 
+import '../../../support/fixtures.dart';
+
 class TaskMockModels {
-  static dynamic _getJsonFromFile(String fileName) {
-    const basePath = 'test/features/task/assets';
-    final jsonString = File('$basePath/$fileName').readAsStringSync();
-
-    return json.decode(jsonString);
-  }
-
-  static final Map<String, dynamic> _rawTask1 =
-      _getJsonFromFile('task1.json') as Map<String, dynamic>;
-  static final Map<String, dynamic> _rawTask2 =
-      _getJsonFromFile('task2.json') as Map<String, dynamic>;
-  static final Map<String, dynamic> _rawTask3 =
-      _getJsonFromFile('task3.json') as Map<String, dynamic>;
-  static final Map<String, dynamic> _rawSearchPage =
-      _getJsonFromFile('search_page.json') as Map<String, dynamic>;
+  static final Map<String, dynamic> _rawTask1 = fixtureMap(
+    'task',
+    'task1.json',
+  );
+  static final Map<String, dynamic> _rawTask2 = fixtureMap(
+    'task',
+    'task2.json',
+  );
+  static final Map<String, dynamic> _rawTask3 = fixtureMap(
+    'task',
+    'task3.json',
+  );
+  static final Map<String, dynamic> _rawSearchPage = fixtureMap(
+    'task',
+    'search_page.json',
+  );
 
   static final Task _task1 = Task.fromJson(_rawTask1);
   static final Task _task2 = Task.fromJson(_rawTask2);

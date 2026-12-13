@@ -2,27 +2,16 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:starter_uikit/l10n/generated/l10n.dart';
-import 'package:starter_uikit/resources/resources.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
 import 'package:starter_uikit/widgets/form/decoration/field_error_text.dart';
+import 'package:starter_uikit/widgets/form/decoration/field_trailing_content.dart';
 import 'package:starter_uikit/widgets/form/decoration/filled_text_field_decoration.dart';
 import 'package:starter_uikit/widgets/form/decoration/text_field_decoration.dart';
 import 'package:starter_uikit/widgets/form/decoration/text_field_visual_state.dart';
-import 'package:starter_uikit/widgets/media/svg_icon.dart';
-import 'package:starter_uikit/widgets/misc/app_tap_area.dart';
-import 'package:starter_uikit/widgets/status/custom_circular_progress_indicator.dart';
 
-/// Controller-based text field that does not depend on FormBuilder.
-///
-/// For FormBuilder forms use `AppTextField`; this widget is for standalone
-/// inputs (search, chat, OTP) driven by an external [controller] the parent
-/// owns and disposes.
-///
-/// Validation is owned by the parent, not the field: pass [validate] to derive
-/// the message from the typed [controller] — e.g. `validate: (c) => c.error`
-/// with a `ValidatableTextEditingController`. The field listens to the
-/// controller, so when the error changes the message repaints.
+/// Text field driven by a parent-owned [controller], for standalone inputs
+/// (search, chat, OTP) outside a FormBuilder form. The parent owns validation
+/// through [validate]; the error repaints as the controller changes.
 class ControllerTextField<T extends TextEditingController>
     extends StatefulWidget {
   const ControllerTextField({
@@ -41,6 +30,7 @@ class ControllerTextField<T extends TextEditingController>
     this.label,
     this.hint,
     this.prefix,
+    this.prefixIcon,
     this.suffix,
     this.inputFormatters,
     this.keyboardType,
@@ -61,14 +51,19 @@ class ControllerTextField<T extends TextEditingController>
 
   final String? label;
   final String? hint;
+
+  /// Shown before the input once the field is focused or filled, on the text baseline; meant for text like a dial code.
   final Widget? prefix;
+
+  /// Always shown, centred before the input with an 8 px gap; meant for an icon like a search glyph.
+  final Widget? prefixIcon;
   final Widget? suffix;
   final List<TextInputFormatter>? inputFormatters;
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
 
   /// Returns the error to display for the current [controller] state, or null
-  /// when valid — e.g. `validate: (c) => c.error`.
+  /// when valid.
   final String? Function(T controller)? validate;
 
   final ValueChanged<String>? onChanged;
@@ -117,6 +112,9 @@ class _ControllerTextFieldState<T extends TextEditingController>
       oldWidget.controller.removeListener(onControllerChanged);
       widget.controller.addListener(onControllerChanged);
     }
+    if (widget.canObscureText != oldWidget.canObscureText) {
+      obscureText = widget.canObscureText;
+    }
   }
 
   @override
@@ -162,6 +160,10 @@ class _ControllerTextFieldState<T extends TextEditingController>
               context,
               Row(
                 children: [
+                  if (widget.prefixIcon != null) ...[
+                    widget.prefixIcon!,
+                    const SizedBox(width: 8),
+                  ],
                   Expanded(
                     child: TextField(
                       controller: widget.controller,
@@ -189,6 +191,9 @@ class _ControllerTextFieldState<T extends TextEditingController>
                       maxLines: widget.maxLines,
                       minLines: widget.minLines,
                       decoration: InputDecoration(
+                        // Drops Material's 48 px minimum and padding; the decoration box sets the field height.
+                        isDense: true,
+                        contentPadding: EdgeInsets.zero,
                         hintText: widget.hint,
                         labelText: widget.label,
                         prefix: widget.prefix,
@@ -200,7 +205,7 @@ class _ControllerTextFieldState<T extends TextEditingController>
                       ),
                     ),
                   ),
-                  _TrailingContent(
+                  FieldTrailingContent(
                     loading: widget.loading,
                     suffix: widget.suffix,
                     hasClearButton: widget.hasClearButton && value.isNotEmpty,
@@ -223,80 +228,6 @@ class _ControllerTextFieldState<T extends TextEditingController>
           ),
         ],
       ),
-    );
-  }
-}
-
-/// Suffix slots after the input: loading indicator, custom suffix, clear
-/// button, obscure toggle, and character counter — same order as
-/// `AppTextField`.
-class _TrailingContent extends StatelessWidget {
-  const _TrailingContent({
-    required this.loading,
-    required this.suffix,
-    required this.hasClearButton,
-    required this.canObscureText,
-    required this.obscureText,
-    required this.maxLength,
-    required this.value,
-    required this.onCleared,
-    required this.onObscureToggled,
-  });
-
-  final bool loading;
-  final Widget? suffix;
-  final bool hasClearButton;
-  final bool canObscureText;
-  final bool obscureText;
-  final int? maxLength;
-  final String value;
-  final VoidCallback onCleared;
-  final VoidCallback onObscureToggled;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = ThemeProvider.of(context).theme;
-    final textStyles = ThemeProvider.of(context).textStyles;
-
-    return Row(
-      children: [
-        if (loading) ...[
-          const SizedBox(width: 12),
-          const CustomCircularProgressIndicator.adaptive(size: 20),
-        ] else if (suffix != null) ...[
-          const SizedBox(width: 12),
-          suffix!,
-        ] else if (hasClearButton) ...[
-          const SizedBox(width: 12),
-          AppTapArea(
-            onTap: onCleared,
-            semanticLabel: UikitLocalizer.of(context).clearField,
-            child: SvgIcon(
-              UiSvgIcons.closeMark,
-              size: 20,
-              color: theme.textTertiary,
-            ),
-          ),
-        ] else if (canObscureText) ...[
-          const SizedBox(width: 12),
-          AppTapArea(
-            onTap: onObscureToggled,
-            semanticLabel: UikitLocalizer.of(context).togglePasswordVisibility,
-            child: SvgIcon(
-              obscureText ? UiSvgIcons.eyeSlash : UiSvgIcons.eyeOpen,
-              size: 20,
-              color: theme.textTertiary,
-            ),
-          ),
-        ],
-        if (maxLength != null) ...[
-          const SizedBox(width: 12),
-          Text(
-            value.isEmpty ? maxLength.toString() : '${value.length}/$maxLength',
-            style: textStyles.regularBody12.copyWith(color: theme.textTertiary),
-          ),
-        ],
-      ],
     );
   }
 }

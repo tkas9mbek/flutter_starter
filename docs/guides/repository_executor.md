@@ -73,13 +73,13 @@ class ProfileRepository {
   final RepositoryExecutor _executor;
   final ProfileDataSource _dataSource;
 
-  Future<Profile> getProfile() =>
-      _executor.execute(_dataSource.getProfile);
+  Future<User> getUserProfile() =>
+      _executor.execute(_dataSource.getUserProfile);
 }
 ```
 
 ```dart
-// profile_module.dart
+// account_module.dart
 ..registerLazySingleton<ProfileRepository>(
   () => ProfileRepository(
     const RawRepositoryExecutor().withErrorHandling().withRetry(
@@ -93,48 +93,52 @@ class ProfileRepository {
 
 ### Growing a second behavior
 
-When one method needs different resilience (say, creation should retry harder
-than reads), do three things — and nothing else:
+When some methods need different resilience (say, reads may retry and writes must not), do three things — and
+nothing else:
 
 1. Switch the repository constructor to **named** params and add one
    `RepositoryExecutor` param + field for the new behavior.
 2. Compose the new chain in the module closure, from the same local `base`.
 3. Use the matching executor in the method body.
 
+`NoteRepository` does this (abridged):
+
 ```dart
-class TaskRepository {
-  const TaskRepository({
-    required RepositoryExecutor executor,
-    required RepositoryExecutor creationExecutor,
-    required TaskDataSource dataSource,
-  })  : _executor = executor,
-        _creationExecutor = creationExecutor,
+class NoteRepository {
+  NoteRepository({
+    required RepositoryExecutor readExecutor,
+    required RepositoryExecutor writeExecutor,
+    required NoteDataSource dataSource,
+    // …cache, attachment picker
+  })  : _readExecutor = readExecutor,
+        _writeExecutor = writeExecutor,
         _dataSource = dataSource;
 
-  final RepositoryExecutor _executor;          // baseline
-  final RepositoryExecutor _creationExecutor;  // retry-heavy writes
-  final TaskDataSource _dataSource;
+  final RepositoryExecutor _readExecutor;  // retries: safe to repeat
+  final RepositoryExecutor _writeExecutor; // no retry: could create twice
+  final NoteDataSource _dataSource;
 
-  Future<List<Task>> getTasks() =>
-      _executor.execute(_dataSource.getTasks);
+  Future<PaginatedListItems<Note>> getNotes({required int page}) =>
+      _readExecutor.execute(() => _dataSource.getNotes(page: page));
 
-  Future<Task> createTask(TaskCreateRequest request) =>
-      _creationExecutor.execute(() => _dataSource.createTask(request));
+  Future<Note> createNote(NoteCreateRequest request) =>
+      _writeExecutor.execute(() => _dataSource.createNote(request));
 }
 ```
 
 ```dart
-// task_module.dart — still ONE registration; one local base.
-..registerFactory(() {
+// note_module.dart — still ONE registration; one local base.
+..registerLazySingleton(() {
   final base = const RawRepositoryExecutor().withErrorHandling();
 
-  return TaskRepository(
-    executor: base,
-    creationExecutor: base.withRetry(
-      maxAttempts: 5,
-      retryDelay: const Duration(seconds: 1),
+  return NoteRepository(
+    readExecutor: base.withRetry(
+      maxAttempts: 3,
+      retryDelay: const Duration(seconds: 2),
     ),
-    dataSource: getIt<TaskDataSource>(),
+    writeExecutor: base,
+    dataSource: getIt<NoteDataSource>(),
+    // …
   );
 })
 ```
@@ -164,27 +168,33 @@ A repository that caches takes it as a sibling constructor dependency. Keys
 and TTLs are per-call data and belong in the method body:
 
 ```dart
-Future<List<Task>> getTasks() => _cache.getOrFetch(
-      () => _executor.execute(_dataSource.getTasks),
-      key: 'tasks',
-      ttl: const Duration(minutes: 5),
+// NoteRepository
+Future<LinkPreview> getLinkPreview(String url) => _cache.getOrFetch(
+      () => _readExecutor.execute(() => _dataSource.getLinkPreview(url)),
+      key: 'link_preview:$url',
     );
+
+Future<LinkPreview> refreshLinkPreview(String url) {
+  _cache.invalidate('link_preview:$url');
+
+  return getLinkPreview(url);
+}
 ```
+
+`getOrFetch` also takes a `ttl:`.
 
 Note the nesting: the executor pipeline runs *inside* the fetch closure, so a
 cache hit skips error handling and retry entirely — there is nothing to
 handle or retry when no call is made.
 
 Wiring: one app-wide singleton, registered in `lib/core/di/data_module.dart`
-**only once a real consumer exists** (do not pre-register — dead DI entries
-fail review):
+and emptied on an environment switch. Take it in any repository that caches:
 
 ```dart
 ..registerLazySingleton<RepositoryCache>(InMemoryRepositoryCache.new)
 ```
 
-Invalidate after mutations from the repository itself, e.g.
-`_cache.invalidate('tasks')` at the end of `createTask`.
+Invalidate from the repository itself, after a mutation that makes a key stale.
 
 ### Escalation valve: many behaviors on one repository
 
@@ -222,7 +232,9 @@ Walk this decision tree **before** writing a decorator:
    *state* must be a DI singleton; the decorator is a thin stateless shell
    referencing it (Bucket B). Never hold such state in decorator fields:
    repositories may be `registerFactory` (a fresh chain per bloc resolution),
-   so instance-held state silently resets.
+   so instance-held state silently resets. A repository that owns a stream
+   (`TaskRepository.changes`) is a `registerLazySingleton` for the same reason;
+   see [common_problems.md](common_problems.md#2-other-screens-show-old-data).
 3. **Otherwise** (stateless, fits `execute(fn)`) → a plain decorator
    (Bucket A). `RetryExecutor` is the exemplar.
 
@@ -274,7 +286,7 @@ Compose it in the module closure — the closure has `getIt` in scope, so the
 repository never holds a `Logger` just to build a decorator:
 
 ```dart
-..registerFactory(() {
+..registerLazySingleton(() {
   final base = const RawRepositoryExecutor()
       .withErrorHandling()
       .withLogging(getIt<Logger>());
@@ -371,7 +383,7 @@ RepositoryExecutor withCircuitBreaker(CircuitBreaker breaker) {
 
 ```dart
 ..registerLazySingleton<CircuitBreaker>(CircuitBreaker.new)
-..registerFactory(() {
+..registerLazySingleton(() {
   final base = const RawRepositoryExecutor()
       .withErrorHandling()
       .withCircuitBreaker(getIt<CircuitBreaker>());
@@ -415,25 +427,25 @@ the chain is cheap, deterministic, and part of the behavior under test; the
 new lever is that *you* choose its construction parameters per test.
 
 ```dart
-late _MockTaskDataSource mockDataSource; // mocktail `extends Mock implements TaskDataSource`, not the data/mock/ twin
-late TaskRepository repository;
+late _MockNoteDataSource dataSource; // mocktail `extends Mock implements NoteDataSource`, not the data/mock/ twin
+late NoteRepository repository;
 
 setUp(() {
-  mockDataSource = _MockTaskDataSource();
+  dataSource = _MockNoteDataSource();
   final base = const RawRepositoryExecutor().withErrorHandling();
 
-  repository = TaskRepository(
-    executor: base,
-    creationExecutor:
-        base.withRetry(maxAttempts: 5, retryDelay: Duration.zero),
-    dataSource: mockDataSource,
+  repository = NoteRepository(
+    readExecutor: base.withRetry(maxAttempts: 3, retryDelay: Duration.zero),
+    writeExecutor: base,
+    cache: InMemoryRepositoryCache(),
+    dataSource: dataSource,
+    attachmentPicker: MockAttachmentPickerDataSource(),
   );
 });
 ```
 
-Each behavior is independently substitutable: to test `createTask`'s retry
-exhaustion you re-tune `creationExecutor` only; `getTasks` still runs the
-plain baseline.
+Each behavior is independently substitutable: to test retry exhaustion on reads you re-tune `readExecutor` only;
+writes still run the plain baseline. The full file is `test/features/note/data/note_repository_test.dart`.
 
 ### Testing retry paths: `retryDelay: Duration.zero`
 
@@ -443,19 +455,19 @@ design. Passing `Duration.zero` runs the *real* retry loop (attempt counting,
 `canRetry` checks, terminal rethrow) with zero wall-clock cost:
 
 ```dart
-test('createTask surfaces error after exhausting retries', () async {
-  when(() => mockDataSource.createTask(any()))
-      .thenThrow(const ServerException(statusCode: 500)); // canRetry: true
+test('getNotes surfaces the error after exhausting retries', () async {
+  when(() => dataSource.getNotes(page: 1))
+      .thenThrow(const NoInternetException()); // canRetry: true
 
   await expectLater(
-    () => repository.createTask(request),
-    throwsA(isA<ServerException>()),
+    () => repository.getNotes(page: 1),
+    throwsA(isA<NoInternetException>()),
   );
-  verify(() => mockDataSource.createTask(any())).called(5); // maxAttempts
+  verify(() => dataSource.getNotes(page: 1)).called(3); // maxAttempts
 });
 ```
 
-Also test the non-retryable branch: a `canRetry: false` exception must reach
+Also test the other side: a write, or a `canRetry: false` exception, must reach
 the caller after exactly one data-source call.
 
 ### Testing methods that use `RepositoryCache`
@@ -466,24 +478,22 @@ state between tests, nothing to reset. Assert hits and misses by counting
 data-source invocations:
 
 ```dart
-test('getTasks caches: second call within TTL skips the data source',
-    () async {
-  when(mockDataSource.getTasks).thenAnswer((_) async => tasks);
+test('a second read is served from the cache', () async {
+  when(() => dataSource.getLinkPreview(url)).thenAnswer((_) async => preview);
 
-  await repository.getTasks(); // miss — fetches
-  await repository.getTasks(); // hit — served from cache
+  await repository.getLinkPreview(url); // miss — fetches
+  await repository.getLinkPreview(url); // hit — served from cache
 
-  verify(mockDataSource.getTasks).called(1);
+  verify(() => dataSource.getLinkPreview(url)).called(1);
 });
 
-test('invalidate forces a refetch', () async {
-  when(mockDataSource.getTasks).thenAnswer((_) async => tasks);
+test('refreshLinkPreview fetches again', () async {
+  when(() => dataSource.getLinkPreview(url)).thenAnswer((_) async => preview);
 
-  await repository.getTasks();
-  cache.invalidate('tasks');
-  await repository.getTasks();
+  await repository.getLinkPreview(url);
+  await repository.refreshLinkPreview(url);
 
-  verify(mockDataSource.getTasks).called(2);
+  verify(() => dataSource.getLinkPreview(url)).called(2);
 });
 ```
 

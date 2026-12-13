@@ -22,7 +22,7 @@ if (flutterVersionName == null) {
     flutterVersionName = "1.0"
 }
 
-// Release signing: populated from android/key.properties (gitignored). utils/deploy_android.sh
+// Release signing: populated from android/key.properties (gitignored). utils/deploy/deploy_android.sh
 // writes this file in CI from the ANDROID_KEYSTORE_* secrets; when absent (local dev), the
 // release build type falls back to the debug keys below so `flutter run --release` still works.
 def keystoreProperties = new Properties()

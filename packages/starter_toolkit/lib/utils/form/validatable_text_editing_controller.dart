@@ -1,11 +1,8 @@
 import 'package:flutter/widgets.dart';
 
 /// [TextEditingController] that carries its own validation rules and error.
-///
-/// Pass rules via [validators], then call [validate] from a submit action.
-/// Validation runs only when [validate] is called; on an [error] change the
-/// controller notifies its listeners, so a field reading
-/// `validate: (c) => c.error` repaints automatically.
+/// Validation runs only when [validate] is called, e.g. from a submit action; an [error] change notifies listeners,
+/// so a field reading `validate: (c) => c.error` repaints.
 class ValidatableTextEditingController extends TextEditingController {
   ValidatableTextEditingController({this.validators = const [], super.text});
 

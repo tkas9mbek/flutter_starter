@@ -13,7 +13,7 @@ void main() {
   TextSpan rootSpanOf(WidgetTester tester) =>
       tester.widget<Text>(find.byType(Text)).textSpan! as TextSpan;
 
-  /// Children of the root span as `(text, style)` pairs.
+  // Children of the root span as `(text, style)` pairs.
   List<(String?, TextStyle?)> spansOf(WidgetTester tester) {
     final root = rootSpanOf(tester);
 

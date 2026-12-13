@@ -1,7 +1,8 @@
 import 'package:dio/dio.dart';
 
-/// On a 401, refreshes the token once and replays the request; logs out if refresh fails or
-/// the retry still returns 401. Queued so concurrent 401s share a single refresh.
+/// On a 401, refreshes the token and replays the request; logs out if refresh fails or the replay is still a 401.
+/// A 401 on a request sent before the last refresh only replays, so concurrent 401s share one refresh.
+/// Failures go on with `next`, so error interceptors added after this one still see them.
 class AuthRefreshInterceptor extends QueuedInterceptor {
   AuthRefreshInterceptor({
     required this.dio,
@@ -9,9 +10,25 @@ class AuthRefreshInterceptor extends QueuedInterceptor {
     this.logout,
   });
 
+  static const _generationKey = 'starter_toolkit.authRefreshGeneration';
+
+  /// Client that replays the request; must not be the one this interceptor is attached to.
   final Dio dio;
+
+  /// Refreshes the stored token; any non-Dio error it throws logs the user out.
   final Future<void> Function()? tryRefreshToken;
+
+  /// Ends the session; called when refresh fails or the replay is still a 401.
   final Future<void> Function()? logout;
+
+  int _generation = 0;
+
+  @override
+  void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+    options.extra[_generationKey] = _generation;
+
+    return handler.next(options);
+  }
 
   @override
   Future<void> onError(
@@ -25,11 +42,15 @@ class AuthRefreshInterceptor extends QueuedInterceptor {
     if (tryRefreshToken == null) {
       await logout?.call();
 
-      return handler.reject(err);
+      return handler.next(err);
     }
 
     try {
-      await tryRefreshToken!.call();
+      final sentGeneration = err.requestOptions.extra[_generationKey] as int?;
+      if (sentGeneration == null || sentGeneration >= _generation) {
+        await tryRefreshToken!.call();
+        _generation++;
+      }
       final refreshedResponse = await dio.fetch(err.requestOptions);
 
       return handler.resolve(refreshedResponse);
@@ -38,11 +59,11 @@ class AuthRefreshInterceptor extends QueuedInterceptor {
         await logout?.call();
       }
 
-      return handler.reject(refreshError);
+      return handler.next(refreshError);
     } catch (error, stackTrace) {
       await logout?.call();
 
-      return handler.reject(
+      return handler.next(
         DioException(
           requestOptions: err.requestOptions,
           type: DioExceptionType.unknown,

@@ -1,15 +1,14 @@
 import 'package:analyzer/dart/ast/ast.dart';
+import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart' show DiagnosticSeverity;
 import 'package:analyzer/error/listener.dart';
 import 'package:custom_lint_builder/custom_lint_builder.dart';
+import 'package:starter_lints/src/starter_lint_rule.dart';
 
-/// Lint rule forbidding mutable instance fields on BLoC and Cubit subclasses.
-///
-/// All mutable data must live in the Freezed state — instance fields on
-/// the BLoC class itself bypass state emission and silently desync the UI.
-/// Subscriptions and timers are exempt because they are infrastructure,
-/// not state.
-class AvoidMutableBlocFields extends DartLintRule {
+/// Forbids mutable instance fields on any BLoC or Cubit (any `BlocBase` subtype): a non-final field, or a final
+/// `List` / `Map` / `Set` whose contents can change. Lifecycle infrastructure is exempt (BLOC-1):
+/// `StreamSubscription`, `StreamController`, `Timer`, `CancelToken`, also inside a collection.
+class AvoidMutableBlocFields extends StarterLintRule {
   const AvoidMutableBlocFields() : super(code: _code);
 
   static const _code = LintCode(
@@ -22,29 +21,24 @@ class AvoidMutableBlocFields extends DartLintRule {
     errorSeverity: DiagnosticSeverity.WARNING,
   );
 
-  static const _exemptTypeSuffixes = <String>[
+  static const _exemptTypes = {
     'StreamSubscription',
+    'StreamController',
     'Timer',
     'CancelToken',
-    'Completer',
-  ];
+  };
+  static const _mutableCollections = {'List', 'Map', 'Set'};
 
   @override
-  void run(
+  void runRule(
     CustomLintResolver resolver,
     DiagnosticReporter reporter,
     CustomLintContext context,
   ) {
     context.registry.addClassDeclaration((node) {
-      final extendsClause = node.extendsClause;
+      final element = node.declaredFragment?.element;
 
-      if (extendsClause == null) {
-        return;
-      }
-
-      final superclassName = extendsClause.superclass.name.lexeme;
-
-      if (superclassName != 'Bloc' && superclassName != 'Cubit') {
+      if (element == null || !_isBloc(element.thisType)) {
         return;
       }
 
@@ -55,29 +49,47 @@ class AvoidMutableBlocFields extends DartLintRule {
 
         final fields = member.fields;
 
-        if (fields.isFinal || fields.isConst) {
+        if (fields.isConst) {
           continue;
         }
 
-        final typeName = fields.type?.toSource() ?? '';
+        final isMutable = fields.variables.any((variable) {
+          final type = variable.declaredFragment?.element.type;
 
-        if (_isExemptType(typeName)) {
-          continue;
+          if (_isExempt(type)) {
+            return false;
+          }
+
+          return !fields.isFinal || _isMutableCollection(type);
+        });
+
+        if (isMutable) {
+          reporter.atNode(member, _code);
         }
-
-        reporter.atNode(member, _code);
       }
     });
   }
 
-  bool _isExemptType(String typeName) {
-    final stripped = typeName.replaceAll('?', '').trim();
+  // Resolved, so `async.StreamSubscription<int>?` behind an import prefix is still recognised.
+  bool _isExempt(DartType? type) =>
+      type is InterfaceType &&
+      (_exemptTypes.contains(type.element.name) ||
+          (_isMutableCollection(type) &&
+              type.typeArguments.isNotEmpty &&
+              _isExempt(type.typeArguments.last)));
 
-    return _exemptTypeSuffixes.any(
-      (suffix) =>
-          stripped == suffix ||
-          stripped.startsWith('$suffix<') ||
-          stripped.endsWith('.$suffix'),
-    );
-  }
+  bool _isMutableCollection(DartType? type) =>
+      type is InterfaceType &&
+      _mutableCollections.contains(type.element.name) &&
+      type.element.library.isDartCore;
+
+  bool _isBloc(DartType type) =>
+      type is InterfaceType &&
+      [type, ...type.allSupertypes].any(
+        (candidate) =>
+            candidate.element.name == 'BlocBase' &&
+            candidate.element.library.uri.toString().startsWith(
+              'package:bloc/',
+            ),
+      );
 }

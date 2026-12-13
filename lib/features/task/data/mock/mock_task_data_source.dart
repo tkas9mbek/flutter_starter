@@ -4,12 +4,14 @@ import 'package:starter/features/task/model/task.dart';
 import 'package:starter/features/task/model/task_create_request.dart';
 import 'package:starter_toolkit/data/mock/mock_network_behavior.dart';
 import 'package:starter_toolkit/data/model/paginated_list_items.dart';
+import 'package:starter_toolkit/utils/date/date_time_extension.dart';
 
 class MockTaskDataSource implements TaskDataSource {
   MockTaskDataSource(this._network) : _tasks = MockTaskScenarios.seed();
 
   final MockNetworkBehavior _network;
   final List<Task> _tasks;
+  var _createdCount = 0;
 
   @override
   Future<List<Task>> getTasks() async {
@@ -22,14 +24,7 @@ class MockTaskDataSource implements TaskDataSource {
   Future<List<Task>> getTasksByDate(DateTime date) async {
     await _network.simulate();
 
-    return _tasks
-        .where(
-          (task) =>
-              task.date.year == date.year &&
-              task.date.month == date.month &&
-              task.date.day == date.day,
-        )
-        .toList();
+    return _tasks.where((task) => task.date.isSameDay(date)).toList();
   }
 
   @override
@@ -66,7 +61,7 @@ class MockTaskDataSource implements TaskDataSource {
     await _network.simulate();
 
     final task = Task(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      id: 'created-${++_createdCount}',
       title: request.title,
       description: request.description,
       date: request.date,

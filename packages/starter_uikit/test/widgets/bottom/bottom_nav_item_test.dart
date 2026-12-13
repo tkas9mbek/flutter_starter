@@ -40,6 +40,24 @@ void main() {
       expect(tapped, [1]);
     });
 
+    testWidgets('announces only the active item as selected', (tester) async {
+      final handle = tester.ensureSemantics();
+
+      await tester.pumpApp(buildBar(active: 1, onTap: (_) {}));
+      final items = find.byType(BottomNavItem);
+
+      expect(
+        tester.getSemantics(items.at(1)),
+        isSemantics(isButton: true, isSelected: true),
+      );
+      expect(
+        tester.getSemantics(items.at(0)),
+        isSemantics(isButton: true, isSelected: false),
+      );
+
+      handle.dispose();
+    });
+
     testWidgets('tints the active item accent and the rest tertiary', (
       tester,
     ) async {
@@ -49,6 +67,20 @@ void main() {
 
       expect(colorOf(tester, 'Profile'), theme.accent);
       expect(colorOf(tester, 'Home'), theme.textTertiary);
+    });
+
+    testWidgets('keeps labels on one line at an accessibility text size', (
+      tester,
+    ) async {
+      await tester.pumpApp(
+        MediaQuery(
+          data: const MediaQueryData(textScaler: TextScaler.linear(3)),
+          child: buildBar(active: 0, onTap: (_) {}),
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(tester.getSize(find.text('Profile')).height, lessThan(30));
     });
   });
 }

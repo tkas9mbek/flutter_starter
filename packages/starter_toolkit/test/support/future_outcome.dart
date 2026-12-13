@@ -1,7 +1,6 @@
 import 'dart:async';
 
-/// Records how a future settles, so a `fakeAsync` body can start it, advance
-/// the fake clock, and then inspect the result synchronously.
+// Records how a future settles, so a `fakeAsync` body can start it, advance the clock, then inspect it synchronously.
 class FutureOutcome<T> {
   FutureOutcome(Future<T> future) {
     unawaited(

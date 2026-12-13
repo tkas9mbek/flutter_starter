@@ -1,22 +1,21 @@
 import 'package:intl/intl.dart';
 
+/// Formats money amounts for display.
 class MoneyConverters {
-  static NumberFormat numberFormat({required String? symbol}) =>
-      NumberFormat.currency(
-        customPattern: '###,### ${symbol ?? ''}',
-        symbol: symbol,
-        decimalDigits: 0,
-      );
+  /// Whole-number format with locale grouping and no currency symbol.
+  static NumberFormat createNumberFormat() => NumberFormat('#,##0');
 
+  /// Formats [amount] as a rounded whole number followed by [symbol] (`₽` by
+  /// default); [showSign] prefixes a positive amount with `+`.
   static String amountToString(
     num amount, {
     bool showSymbol = true,
     bool showSign = false,
     String? symbol,
   }) {
-    final formattedValue = numberFormat(
-      symbol: showSymbol ? symbol ?? '₽' : null,
-    ).format(amount);
+    final number = createNumberFormat().format(amount);
+    // The symbol is appended as text so pattern characters in it print as is.
+    final formattedValue = showSymbol ? '$number ${symbol ?? '₽'}' : number;
 
     if (showSign && amount > 0) {
       return '+$formattedValue';
@@ -25,6 +24,7 @@ class MoneyConverters {
     return formattedValue;
   }
 
+  /// Formats [value] with up to two decimals and no trailing zeros; null gives an empty string.
   static String formatDouble(double? value) {
     if (value == null) {
       return '';

@@ -14,7 +14,11 @@ class CalendarHorizontalDatePicker extends StatelessWidget {
   Widget build(BuildContext context) {
     final dates = List.generate(
       7,
-      (index) => selectedDate.add(Duration(days: index - 3)),
+      (index) => DateTime(
+        selectedDate.year,
+        selectedDate.month,
+        selectedDate.day + index - 3,
+      ),
     );
 
     return Column(

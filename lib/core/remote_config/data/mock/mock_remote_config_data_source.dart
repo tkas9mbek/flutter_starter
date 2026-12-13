@@ -12,8 +12,7 @@ class MockRemoteConfigDataSource implements RemoteConfigDataSource {
   @override
   Stream<void> get updates => const Stream<void>.empty();
 
-  // delay(), not simulate(): this twin also serves non-mock builds without
-  // Firebase, where a random failure would be a real bug.
+  // delay(), not simulate(): this twin also serves non-mock builds without Firebase, where a failure would be a bug.
   @override
   Future<T> get<T extends RemoteConfigEntry>() async {
     await _network.delay();

@@ -19,7 +19,7 @@ void main() {
           ),
         ),
         'ServerException without message': (
-          const ServerException(statusCode: 418),
+          const ServerException(statusCode: 503),
           (l10n) => ExceptionUiModel(
             title: l10n.errorMessageErrorWhileRequesting,
             description: l10n.errorMessageDefaultRequestError,
@@ -28,10 +28,16 @@ void main() {
         ),
         'ServerException with message': (
           const ServerException(statusCode: 418, message: 'Teapot'),
-          (l10n) => ExceptionUiModel(
+          (l10n) => ExceptionUiModel.noRetry(
             title: l10n.errorMessageErrorWhileRequesting,
             description: 'Teapot',
-            snackbarDescription: 'Teapot',
+          ),
+        ),
+        'ServerException with a non-retryable status': (
+          const ServerException(statusCode: 418),
+          (l10n) => ExceptionUiModel.noRetry(
+            title: l10n.errorMessageErrorWhileRequesting,
+            description: l10n.errorMessageDefaultRequestError,
           ),
         ),
         'UnauthorizedException without message': (

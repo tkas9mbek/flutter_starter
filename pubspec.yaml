@@ -3,13 +3,14 @@ description: "Mobile application for starter"
 
 publish_to: 'none'
 
-version: 3.1.0+1
+version: 3.3.0+1
 
 workspace:
   - packages/request_logger
   - packages/starter_toolkit
   - packages/starter_uikit
   - packages/starter_lints
+  - packages/starter_test_support
 
 environment:
   sdk: ^3.12.0
@@ -23,6 +24,7 @@ dependencies:
   bloc: ^9.0.0
   bloc_concurrency: ^0.3.0
   collection: ^1.19.1
+  connectivity_plus: ^7.3.2
   dio: ^5.9.0
   equatable: ^2.0.7
   firebase_core: ^4.9.0
@@ -36,6 +38,7 @@ dependencies:
   flutter_svg: ^2.2.1
   freezed_annotation: ^3.1.0
   get_it: ^9.2.1
+  image_picker: ^1.2.0
   intl: ^0.20.2
   intl_utils: ^2.8.8
   json_annotation: ^4.9.0
@@ -54,6 +57,7 @@ dev_dependencies:
   bloc_test: ^10.0.0
   build_runner: ^2.12.0
   custom_lint: ^0.8.1
+  fake_async: ^1.3.3
   freezed: ^3.2.3
   json_serializable: ^6.9.5
   mocktail: ^1.0.4
@@ -61,6 +65,7 @@ dev_dependencies:
   # an explicit path instead of bare workspace resolution
   starter_lints:
     path: ./packages/starter_lints
+  starter_test_support:
 
 dependency_overrides:
   # app_settings 6.1.1 (pulled in transitively by permission_handler) fails

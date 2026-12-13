@@ -8,11 +8,15 @@ class ExampleSection extends StatelessWidget {
   const ExampleSection({
     required this.title,
     required this.children,
+    this.crossAxisAlignment = CrossAxisAlignment.stretch,
     super.key,
   });
 
   final String title;
   final List<Widget> children;
+
+  /// How [children] line up; `start` keeps intrinsic-width widgets unstretched.
+  final CrossAxisAlignment crossAxisAlignment;
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +26,7 @@ class ExampleSection extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 24),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        crossAxisAlignment: crossAxisAlignment,
         children: [
           Text(
             title,

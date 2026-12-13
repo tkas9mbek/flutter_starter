@@ -9,8 +9,7 @@ abstract class AuthUnauthorizedDataSource {
 
   Future<AuthToken> register(AuthRegisterRequestBody body);
 
-  /// Sends a one-time code to the phone in [body]. Confirm it with
-  /// [verifyOtp].
+  // Confirm the code with verifyOtp.
   Future<void> requestOtp(AuthOtpRequestBody body);
 
   Future<AuthToken> verifyOtp(AuthVerifyOtpRequestBody body);

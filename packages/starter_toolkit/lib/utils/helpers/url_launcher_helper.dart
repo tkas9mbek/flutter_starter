@@ -1,19 +1,27 @@
+import 'package:flutter/foundation.dart';
 import 'package:starter_toolkit/configs/common_consts.dart';
 import 'package:starter_toolkit/data/exceptions/app_exception.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-/// Launches phone, messaging, web, and store URLs through `url_launcher`.
-///
-/// Throws [UrlLaunchFailedException] when the platform refuses to handle
-/// the URL.
+/// Launches phone, messaging, web and store URLs; throws [UrlLaunchFailedException] when the platform refuses one.
 class UrlLauncherHelper {
+  /// The platform call; replaced in tests.
+  @visibleForTesting
+  static Future<bool> Function(Uri uri, {LaunchMode mode}) launcher = launchUrl;
+
   static Future<void> _launch(
     Uri uri, {
     LaunchMode mode = LaunchMode.platformDefault,
   }) async {
+    final bool isLaunched;
+
     try {
-      await launchUrl(uri, mode: mode);
+      isLaunched = await launcher(uri, mode: mode);
     } catch (e) {
+      throw const UrlLaunchFailedException();
+    }
+
+    if (!isLaunched) {
       throw const UrlLaunchFailedException();
     }
   }
@@ -32,7 +40,9 @@ class UrlLauncherHelper {
   }) async {
     final url = '$baseUrl$contact';
     await _launch(
-      Uri.parse(message.isEmpty ? url : '$url?text=$message'),
+      Uri.parse(
+        message.isEmpty ? url : '$url?text=${Uri.encodeComponent(message)}',
+      ),
       mode: LaunchMode.externalApplication,
     );
   }

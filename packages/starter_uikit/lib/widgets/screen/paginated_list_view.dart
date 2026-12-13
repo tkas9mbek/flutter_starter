@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:starter_toolkit/data/exceptions/app_exception.dart';
 import 'package:starter_toolkit/utils/bloc/bloc_load_state.dart';
 import 'package:starter_toolkit/utils/bloc/paginated_data.dart';
 import 'package:starter_uikit/widgets/status/custom_circular_progress_indicator.dart';
+import 'package:starter_uikit/widgets/status/failure_widget.dart';
 
-/// Scrollable list that renders paginated [data] and triggers [onLoadMore] as
-/// the user reaches the end, showing a trailing loading or error indicator.
-///
-/// [status] is the load-more state: `initial`/`loaded` request the next page
-/// once the trailing slot becomes visible, `loading` shows the indicator, and
-/// `failure` shows [errorWidget].
+/// List of paginated [data] that calls [onLoadMore] as the end comes into view.
+/// The trailing slot follows [status]: a spinner while loading, and on failure
+/// [errorWidget] or a [FailureWidget.small] that retries.
 class PaginatedListView<T> extends StatelessWidget {
   const PaginatedListView({
     required this.data,
@@ -18,6 +17,7 @@ class PaginatedListView<T> extends StatelessWidget {
     this.shrinkWrap = false,
     this.loadingIndicator,
     this.errorWidget,
+    this.exception,
     this.controller,
     this.padding,
     this.physics,
@@ -31,6 +31,7 @@ class PaginatedListView<T> extends StatelessWidget {
   final VoidCallback onLoadMore;
   final Widget? loadingIndicator;
   final Widget? errorWidget;
+  final AppException? exception;
   final ScrollController? controller;
   final EdgeInsetsGeometry? padding;
   final bool shrinkWrap;
@@ -40,6 +41,20 @@ class PaginatedListView<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final itemCount = data.length + (data.canLoadMore ? 1 : 0);
+    final trailing = _LoadMoreIndicator(
+      status: status,
+      onLoadMore: onLoadMore,
+      loadingIndicator: loadingIndicator,
+      errorWidget: errorWidget,
+      exception: exception,
+    );
+
+    Widget itemAt(BuildContext context, int index) => _PaginatedItem(
+      data: data,
+      index: index,
+      itemBuilder: itemBuilder,
+      trailing: trailing,
+    );
 
     if (separator != null) {
       return ListView.separated(
@@ -52,7 +67,7 @@ class PaginatedListView<T> extends StatelessWidget {
             data.canLoadMore && index == data.length - 1
             ? const SizedBox.shrink()
             : separator!,
-        itemBuilder: buildItem,
+        itemBuilder: itemAt,
       );
     }
 
@@ -62,21 +77,8 @@ class PaginatedListView<T> extends StatelessWidget {
       shrinkWrap: shrinkWrap,
       physics: physics,
       itemCount: itemCount,
-      itemBuilder: buildItem,
+      itemBuilder: itemAt,
     );
-  }
-
-  Widget buildItem(BuildContext context, int index) {
-    if (index >= data.length) {
-      return _LoadMoreIndicator(
-        status: status,
-        onLoadMore: onLoadMore,
-        loadingIndicator: loadingIndicator,
-        errorWidget: errorWidget,
-      );
-    }
-
-    return itemBuilder(context, data.items[index], index);
   }
 }
 
@@ -89,6 +91,7 @@ class SliverPaginatedListView<T> extends StatelessWidget {
     required this.onLoadMore,
     this.loadingIndicator,
     this.errorWidget,
+    this.exception,
     super.key,
   });
 
@@ -98,43 +101,71 @@ class SliverPaginatedListView<T> extends StatelessWidget {
   final VoidCallback onLoadMore;
   final Widget? loadingIndicator;
   final Widget? errorWidget;
+  final AppException? exception;
 
   @override
   Widget build(BuildContext context) {
     final itemCount = data.length + (data.canLoadMore ? 1 : 0);
 
-    return SliverList(
-      delegate: SliverChildBuilderDelegate((context, index) {
-        if (index >= data.length) {
-          return _LoadMoreIndicator(
-            status: status,
-            onLoadMore: onLoadMore,
-            loadingIndicator: loadingIndicator,
-            errorWidget: errorWidget,
-          );
-        }
+    final trailing = _LoadMoreIndicator(
+      status: status,
+      onLoadMore: onLoadMore,
+      loadingIndicator: loadingIndicator,
+      errorWidget: errorWidget,
+      exception: exception,
+    );
 
-        return itemBuilder(context, data.items[index], index);
-      }, childCount: itemCount),
+    return SliverList(
+      delegate: SliverChildBuilderDelegate(
+        (context, index) => _PaginatedItem(
+          data: data,
+          index: index,
+          itemBuilder: itemBuilder,
+          trailing: trailing,
+        ),
+        childCount: itemCount,
+      ),
     );
   }
 }
 
-/// Trailing slot after the last item: requests the next page once when it
-/// enters the tree (or its status settles) in a non-loading state, otherwise
-/// renders the loading or error indicator.
+// The item at index, or trailing in the slot after the last item.
+class _PaginatedItem<T> extends StatelessWidget {
+  const _PaginatedItem({
+    required this.data,
+    required this.index,
+    required this.itemBuilder,
+    required this.trailing,
+  });
+
+  final PaginatedData<T> data;
+  final int index;
+  final Widget Function(BuildContext context, T item, int index) itemBuilder;
+  final Widget trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    return index < data.length
+        ? itemBuilder(context, data.items[index], index)
+        : trailing;
+  }
+}
+
+// Requests the next page once on entering the tree (or when its status settles); else shows loading or error.
 class _LoadMoreIndicator extends StatefulWidget {
   const _LoadMoreIndicator({
     required this.status,
     required this.onLoadMore,
     this.loadingIndicator,
     this.errorWidget,
+    this.exception,
   });
 
   final BlocLoadState status;
   final VoidCallback onLoadMore;
   final Widget? loadingIndicator;
   final Widget? errorWidget;
+  final AppException? exception;
 
   @override
   State<_LoadMoreIndicator> createState() => _LoadMoreIndicatorState();
@@ -171,7 +202,15 @@ class _LoadMoreIndicatorState extends State<_LoadMoreIndicator> {
     return switch (widget.status) {
       BlocLoadState.loading =>
         widget.loadingIndicator ?? const _DefaultLoadingIndicator(),
-      BlocLoadState.failure => widget.errorWidget ?? const SizedBox.shrink(),
+      BlocLoadState.failure =>
+        widget.errorWidget ??
+            switch (widget.exception) {
+              final exception? => FailureWidget.small(
+                exception: exception,
+                onRetry: widget.onLoadMore,
+              ),
+              null => const SizedBox.shrink(),
+            },
       BlocLoadState.initial || BlocLoadState.loaded => const SizedBox.shrink(),
     };
   }

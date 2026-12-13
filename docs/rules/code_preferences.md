@@ -9,8 +9,8 @@ Section numbers are cited from other docs (`§ 11`, `§ 14`, `§ 15`) — keep t
 1. [Flat widget folders](#flat-widget-folders)
 2. [Class Member Ordering](#class-member-ordering)
 3. [Required-named for 5+ parameters](#required-named-for-5-parameters)
-4. [Form fields inside a `FormBuilder`](#form-fields-inside-a-formbuilder)
-5. [Comments stay within two lines](#comments-stay-within-two-lines)
+4. [Form fields inside a form](#form-fields-inside-a-form)
+5. [Comments stay on one line](#comments-stay-on-one-line)
 6. [Container padding is horizontal-only](#container-padding-is-horizontal-only)
 7. [Top-level private consts go right after imports](#top-level-private-consts-go-right-after-imports)
 8. [Feature word leads the widget name](#feature-word-leads-the-widget-name)
@@ -82,16 +82,16 @@ configure(host: 'localhost', port: 8080, secure: true, retries: 3, timeout: 5);
 
 ---
 
-## Form fields inside a `FormBuilder`
+## Form fields inside a form
 
-When a field sits inside an ancestor `FormBuilder`, seed its starting value through `FormBuilder(initialValue: {...})`, not the field's own `initialValue:`. The `FormBuilder` is the single source of truth for what the form starts with; a field-level `initialValue` only makes sense when the field has no `FormBuilder` ancestor.
+When a field sits inside an ancestor `AppForm` (or `FormBuilder`), seed its starting value through `AppForm(initialValue: {...})`, not the field's own `initialValue:`. The form is the single source of truth for what it starts with; a field-level `initialValue` only makes sense when the field has no form ancestor.
 
 ```dart
 // ❌ Bad
 AppTextField(name: AddressDetailsForm.cityField, initialValue: initialAddress.city);
 
 // ✅ Good
-FormBuilder(
+AppForm(
   initialValue: {AddressDetailsForm.cityField: initialAddress.city},
   child: AppTextField(name: AddressDetailsForm.cityField),
 );
@@ -99,9 +99,10 @@ FormBuilder(
 
 ---
 
-## Comments stay within two lines
+## Comments stay on one line
 
-A multi-line explanatory comment is compressed to at most two lines (≤240 chars total, ~120 per line); trim the wording until it fits rather than keeping a longer version because it's under some other limit.
+A `//` comment is one line of at most 120 characters. Trim the wording until it fits. This rule is for `//` only:
+`///` doc comments stay 1–3 lines.
 
 ```dart
 // ❌ Bad
@@ -110,8 +111,7 @@ A multi-line explanatory comment is compressed to at most two lines (≤240 char
 // leaves the current selection alone.
 
 // ✅ Good
-// Adding doesn't select the task; this call selects it in a second write. Editing deliberately leaves
-// the current selection alone — nothing else touches it.
+// Adding does not select the task, so this second call does. Editing leaves the selection alone.
 ```
 
 ---
@@ -203,7 +203,7 @@ AppStatusScreen(
   primaryButtonLabel: localizer.done,
   onPrimaryPressed: () => context.router.pop(),
   secondaryButtonLabel: localizer.backToList,        // optional, with onSecondaryPressed
-  onSecondaryPressed: () => context.router.replaceAll([const TaskListRoute()]),
+  onSecondaryPressed: () => context.router.replaceAll([const TasksListRoute()]),
 );
 ```
 
@@ -282,6 +282,8 @@ Shared converters (`PrimitiveTypeConverters`) live in `starter_toolkit`; check t
 ## Prefer polymorphism over a repeated switch (Open/Closed)
 
 When an enum's per-value behavior (a label, a color, an icon, an action) is computed by a `switch`/if-chain copy-pasted across files, give each variant its own class carrying that behavior instead of adding branches at every call site — a sealed Freezed union, or for a 1:1 mapping with no payload and 3+ values/call sites, a plain value-variant UI model. Adding a variant is then one case in one place, and a forgotten call site is a compile error (non-exhaustive `switch`), not a silent gap a `default`/`orElse` would hide. Skip it for 1–2 simple values. Decision ladder and thresholds: [polymorphism guide](../guides/polymorphism.md).
+
+Live examples in the Notebook feature: data-only variants in [`note_kind_ui_model.dart`](../../lib/features/note/ui/common/model/note_kind_ui_model.dart), variants with their own behavior in [`note_action_ui_model.dart`](../../lib/features/note/ui/details/model/note_action_ui_model.dart) and [`note_editor_ui_model.dart`](../../lib/features/note/ui/editor/model/note_editor_ui_model.dart).
 
 The base class is `sealed` (an `abstract` one makes the `switch (this)` non-exhaustive).
 

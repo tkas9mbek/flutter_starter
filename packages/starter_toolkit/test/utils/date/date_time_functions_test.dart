@@ -90,5 +90,18 @@ void main() {
       final currentMonth = getCurrentMonth(context, 'en');
       expect(currentMonth, DateFormat.MMMM('en').format(DateTime.now()));
     });
+
+    for (final (locale, expected) in [
+      ('ru', '5 января 2026'),
+      ('en', '5 January 2026'),
+    ]) {
+      testWidgets('getTextualDayMonthYear reads as a date in $locale', (
+        tester,
+      ) async {
+        await pumpWithLocale(tester, locale);
+
+        expect(getTextualDayMonthYear(DateTime(2026, 1, 5), context), expected);
+      });
+    }
   });
 }

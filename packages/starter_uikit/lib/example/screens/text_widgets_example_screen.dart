@@ -6,6 +6,7 @@ import 'package:starter_uikit/theme/theme_provider.dart';
 import 'package:starter_uikit/widgets/app_bar/title_app_bar.dart';
 import 'package:starter_uikit/widgets/text/auto_formatted_text.dart';
 import 'package:starter_uikit/widgets/text/bulleted_text_list.dart';
+import 'package:starter_uikit/widgets/text/section_label.dart';
 import 'package:starter_uikit/widgets/text/title_subtitle.dart';
 
 /// **INTERNAL USE ONLY**: This screen is for UIKit testing and demonstration.
@@ -38,6 +39,16 @@ class TextWidgetsExampleScreen extends StatelessWidget {
                   title: 'Start-aligned heading',
                   subtitle: 'Used above forms and long content',
                   textAlign: TextAlign.start,
+                ),
+              ],
+            ),
+            const ExampleSection(
+              title: 'Section label',
+              children: [
+                SectionLabel('Inset above a card'),
+                SectionLabel(
+                  'Flush with the content',
+                  padding: EdgeInsets.zero,
                 ),
               ],
             ),

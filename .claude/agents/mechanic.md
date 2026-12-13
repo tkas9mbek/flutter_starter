@@ -20,8 +20,8 @@ Method, in order:
    affected packages instead. Never hand-edit `packages/starter_uikit/lib/resources/`
    (spider-generated) — rerun `spider build` there instead.
 4. Use Edit only for cases sed cannot do safely; list which and why.
-5. Verify: `fvm flutter analyze` on affected packages. Clean analyzer = done.
-   Any new finding = you missed something; fix before reporting.
+5. Verify: `fvm flutter analyze` and `fvm dart run custom_lint` on affected packages
+   (the analyzer does not report `starter_lints`). Both clean = done. Any new finding = you missed something; fix before reporting.
 
 Report: occurrences found → transformed → verified, files renamed, packages
 where build_runner ran. If any occurrence was ambiguous (same name, different

@@ -1,12 +1,8 @@
 import 'package:flutter/widgets.dart';
 
-/// [AnimatedSwitcher] with a stack-based layout builder for smooth transitions
-/// between BLoC state views.
-///
-/// Children are keyed automatically by their runtime type, so state-based
-/// children (each state returning a different widget type) animate without
-/// manual keys. Pass an explicit [Key] on a child only to distinguish two
-/// states that render the same widget type.
+/// [AnimatedSwitcher] with a stacked layout for BLoC state views. Children are
+/// keyed by runtime type, so pass a [Key] only to tell apart two states that
+/// render the same widget type.
 class StackAnimatedSwitcher extends StatelessWidget {
   const StackAnimatedSwitcher({
     required this.child,

@@ -9,10 +9,11 @@ Concise rules. Full guide: [../guides/repository_executor.md](../guides/reposito
 - Repositories never import `repository_executor_extensions.dart` and never call `withX()`.
 - Executors are never registered in getIt — local expressions in the repo's one registration.
 - Retry (`.withRetry(maxAttempts: 3, retryDelay: ...)`) only for idempotent reads.
+- Two behaviors in one repo: `NoteRepository` (`readExecutor` retries, `writeExecutor` does not).
 
 ## Caching
 
-- Caching is **not** a decorator: inject the `RepositoryCache` collaborator. No consumer exists yet; when one does, register `registerLazySingleton<RepositoryCache>(InMemoryRepositoryCache.new)` in `DataModule` (`lib/core/di/data_module.dart`).
+- Caching is **not** a decorator: inject the `RepositoryCache` collaborator (lazy singleton in `DataModule`, `lib/core/di/data_module.dart`). Consumer: `NoteRepository.getLinkPreview` / `refreshLinkPreview`.
 - Keys/TTLs live in repository method bodies; the executor pipeline runs inside the `getOrFetch` fetch closure (a hit skips it).
 - Invalidate after mutations: `_cache.invalidate('key')`.
 

@@ -7,7 +7,7 @@ abstract final class MockAuthScenarios {
     refreshToken: 'mock_refresh_token_dGhpcyBpcyBhIG1vY2sgcmVmcmVzaCB0b2tlbg',
   );
 
-  /// Sentinel: verifying this code is refused.
+  // Verifying this code is refused.
   static const wrongOtp = '0000';
 
   static AppException wrongOtpRefusal() =>

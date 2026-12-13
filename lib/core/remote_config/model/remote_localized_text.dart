@@ -1,7 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-/// Locale-keyed text payload used inside remote config entries,
-/// e.g. `{"en": "Kyrgyzstan", "ru": "Кыргызстан"}`.
+// Locale-keyed text inside remote config entries, e.g. `{"en": "Kyrgyzstan", "ru": "Кыргызстан"}`.
 @immutable
 class RemoteLocalizedText {
   const RemoteLocalizedText(this.values);
@@ -13,8 +12,7 @@ class RemoteLocalizedText {
 
   final Map<String, String> values;
 
-  /// Text for [languageCode], falling back to `en`, then `ru`, then the
-  /// first available translation.
+  // Falls back to `en`, then `ru`, then the first available translation.
   String resolve(String languageCode) =>
       values[languageCode] ??
       values['en'] ??

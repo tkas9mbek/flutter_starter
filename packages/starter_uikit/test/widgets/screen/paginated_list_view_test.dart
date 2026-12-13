@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:starter_toolkit/data/exceptions/app_exception.dart';
 import 'package:starter_toolkit/utils/bloc/bloc_load_state.dart';
 import 'package:starter_toolkit/utils/bloc/paginated_data.dart';
 import 'package:starter_uikit/widgets/screen/paginated_list_view.dart';
 import 'package:starter_uikit/widgets/status/custom_circular_progress_indicator.dart';
+import 'package:starter_uikit/widgets/status/failure_widget.dart';
 
 import '../../support/pump_app.dart';
 
@@ -22,11 +25,13 @@ void main() {
     required BlocLoadState status,
     required VoidCallback onLoadMore,
     Widget? errorWidget,
+    AppException? exception,
   }) => PaginatedListView<int>(
     data: data,
     status: status,
     onLoadMore: onLoadMore,
     errorWidget: errorWidget,
+    exception: exception,
     itemBuilder: (context, item, index) =>
         SizedBox(height: 40, child: Text('item $item')),
   );
@@ -83,6 +88,47 @@ void main() {
 
       expect(find.text('load failed'), findsOneWidget);
       expect(loadMoreCalls, 0);
+    });
+
+    testWidgets('shows the mapped exception and retries from its icon', (
+      tester,
+    ) async {
+      var loadMoreCalls = 0;
+
+      await tester.pumpApp(
+        buildList(
+          data: pageOf(page: 1, pagesCount: 2),
+          status: BlocLoadState.failure,
+          onLoadMore: () => loadMoreCalls++,
+          exception: const NoInternetException(),
+        ),
+      );
+
+      expect(
+        find.text(tester.uikitL10n.errorMessageCouldNotConnectServer),
+        findsOneWidget,
+      );
+      expect(loadMoreCalls, 0);
+
+      await tester.tap(find.byType(SvgPicture));
+
+      expect(loadMoreCalls, 1);
+    });
+
+    testWidgets('keeps the errorWidget row when no exception is given', (
+      tester,
+    ) async {
+      await tester.pumpApp(
+        buildList(
+          data: pageOf(page: 1, pagesCount: 2),
+          status: BlocLoadState.failure,
+          onLoadMore: () {},
+          errorWidget: const Text('load failed'),
+        ),
+      );
+
+      expect(find.text('load failed'), findsOneWidget);
+      expect(find.byType(FailureWidget), findsNothing);
     });
 
     testWidgets('requests again once a failed load is retried', (tester) async {
@@ -161,6 +207,35 @@ void main() {
       );
 
       expect(find.text('item 3'), findsOneWidget);
+      expect(loadMoreCalls, 1);
+    });
+
+    testWidgets('the sliver variant shows the mapped exception', (
+      tester,
+    ) async {
+      var loadMoreCalls = 0;
+
+      await tester.pumpApp(
+        CustomScrollView(
+          slivers: [
+            SliverPaginatedListView<int>(
+              data: pageOf(page: 1, pagesCount: 2),
+              status: BlocLoadState.failure,
+              onLoadMore: () => loadMoreCalls++,
+              exception: const NoInternetException(),
+              itemBuilder: (context, item, index) => Text('item $item'),
+            ),
+          ],
+        ),
+      );
+
+      expect(
+        find.text(tester.uikitL10n.errorMessageCouldNotConnectServer),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byType(SvgPicture));
+
       expect(loadMoreCalls, 1);
     });
 

@@ -1,22 +1,23 @@
 import 'dart:math';
 
-/// Parses and compares dotted numeric version strings such as `1.4.2`.
-///
-/// Segments are compared numerically, left to right. Non-numeric segments
-/// and missing trailing segments are treated as `0`, so `1.2` and `1.2.0`
-/// compare equal and `1.0.10` is greater than `1.0.9`.
+/// Parses and compares dotted numeric versions such as `1.4.2`, numerically and left to right.
+/// A `+build` or `-pre` suffix is ignored; non-numeric or missing segments count as `0` (`1.2` == `1.2.0` == `1.2+7`).
 class SemanticVersion implements Comparable<SemanticVersion> {
   const SemanticVersion(this.segments);
 
   factory SemanticVersion.parse(String value) {
     final segments = value
         .trim()
+        .split(_suffix)
+        .first
         .split('.')
         .map((segment) => int.tryParse(segment.trim()) ?? 0)
         .toList(growable: false);
 
     return SemanticVersion(segments);
   }
+
+  static final _suffix = RegExp('[-+]');
 
   final List<int> segments;
 

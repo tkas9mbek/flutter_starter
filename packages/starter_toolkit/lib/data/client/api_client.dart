@@ -6,6 +6,7 @@ abstract class ApiClient {
   String get baseUrl;
 
   /// Performs a request that returns a JSON-deserialized object of type [T].
+  /// [onSendProgress] reports bytes of [body] sent so far; only POST, PUT and PATCH ever call it.
   Future<T> requestJson<T>({
     required HttpMethod method,
     required String path,
@@ -13,6 +14,7 @@ abstract class ApiClient {
     dynamic body,
     Map<String, dynamic>? queryParameters,
     Map<String, dynamic>? headers,
+    void Function(int sent, int total)? onSendProgress,
   });
 
   /// Performs a request that returns a JSON-deserialized list of type [T].

@@ -5,17 +5,14 @@ import 'package:starter/core/remote_config/domain/remote_config_registry.dart';
 import 'package:starter/core/remote_config/model/remote_general_settings.dart';
 import 'package:starter/core/remote_config/model/remote_phone_codes.dart';
 
+import '../model/remote_config_mock_models.dart';
+
 void main() {
-  const generalSettings = RemoteGeneralSettings(
-    appVersion: AppVersion(
-      minimal: AppVersionPlatform(ios: '1.0.0', android: '1.0.0'),
-      current: AppVersionPlatform(ios: '2.0.0', android: '2.0.0'),
-    ),
-  );
+  final generalSettings = RemoteConfigMockModels.generalSettings;
 
   group('descriptorFor', () {
     final registry = RemoteConfigRegistry([
-      const RemoteConfigDescriptor<RemoteGeneralSettings>(
+      RemoteConfigDescriptor<RemoteGeneralSettings>(
         key: 'general',
         fromJson: RemoteGeneralSettings.fromJson,
         defaultValue: generalSettings,
@@ -28,12 +25,7 @@ void main() {
       expect(descriptor.key, 'general');
       expect(descriptor.defaultValue, generalSettings);
       expect(
-        descriptor.fromJson({
-          'appVersion': {
-            'minimal': {'ios': '1.0.0', 'android': '1.0.0'},
-            'current': {'ios': '2.0.0', 'android': '2.0.0'},
-          },
-        }),
+        descriptor.fromJson(RemoteConfigMockModels.rawGeneralSettings),
         generalSettings,
       );
     });

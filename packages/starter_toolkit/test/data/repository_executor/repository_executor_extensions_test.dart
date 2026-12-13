@@ -109,8 +109,7 @@ void main() {
     );
   });
 
-  // Retry only understands AppException, so error handling must sit
-  // innermost; in the reverse order a raw 500 is mapped but never retried.
+  // Retry only understands AppException, so error handling sits innermost; reversed, a raw 500 is never retried.
   test(
     'withRetry().withErrorHandling() cannot retry a raw DioException',
     () => fakeAsync((async) {

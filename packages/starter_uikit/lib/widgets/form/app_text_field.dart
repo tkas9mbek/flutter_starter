@@ -1,26 +1,22 @@
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:starter_toolkit/utils/form/form_validators.dart';
-import 'package:starter_uikit/l10n/generated/l10n.dart';
-import 'package:starter_uikit/resources/resources.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
 import 'package:starter_uikit/widgets/form/decoration/field_error_text.dart';
+import 'package:starter_uikit/widgets/form/decoration/field_trailing_content.dart';
 import 'package:starter_uikit/widgets/form/decoration/filled_text_field_decoration.dart';
 import 'package:starter_uikit/widgets/form/decoration/text_field_decoration.dart';
 import 'package:starter_uikit/widgets/form/decoration/text_field_visual_state.dart';
-import 'package:starter_uikit/widgets/media/svg_icon.dart';
-import 'package:starter_uikit/widgets/misc/app_tap_area.dart';
-import 'package:starter_uikit/widgets/status/custom_circular_progress_indicator.dart';
 
 /// Themed text field wrapping [FormBuilderTextField] in a customizable
 /// [TextFieldDecoration], with optional clear/obscure/loading suffixes,
 /// character counter, and animated inline error text below the box.
 class AppTextField extends StatefulWidget {
-  /// Non-obvious params:
-  /// * [hasClearButton] requires a parent [FormBuilder] to work.
-  /// * [loading] shows a loading indicator in place of the clear button.
-  /// * [prefixWidget] is always visible inside the field box before the input.
+  /// [hasClearButton] requires a parent [FormBuilder]; [loading] shows an indicator in place of the clear button.
+  /// [prefixWidget] is always visible inside the field box before the input.
   const AppTextField({
     required this.name,
     this.decoration = const FilledTextFieldDecoration(),
@@ -112,21 +108,40 @@ class _AppTextFieldState extends State<AppTextField> {
     });
   }
 
-  String? validateField(String? value) {
-    if (widget.validators != null && widget.validators!.isNotEmpty) {
-      for (final validator in widget.validators!) {
-        final result = validator(value);
-        if (result != null) {
-          return result;
+  @override
+  void didUpdateWidget(AppTextField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (widget.canObscureText != oldWidget.canObscureText) {
+      obscureText = widget.canObscureText;
+    }
+  }
+
+  String? validateField(String? value) =>
+      [...?widget.validators]
+          .map((validator) => validator(value))
+          .firstWhereOrNull((error) => error != null) ??
+      (widget.required ? FormValidators.required(context)(value) : null);
+
+  /// Autovalidation runs the validator while the field builds, when setState
+  /// is not allowed; the error then appears on the next frame.
+  void showError(String? error) {
+    if (errorText == error) {
+      return;
+    }
+
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          setState(() => errorText = error);
         }
-      }
+      });
+
+      return;
     }
 
-    if (widget.required) {
-      return FormValidators.required(context)(value);
-    }
-
-    return null;
+    setState(() => errorText = error);
   }
 
   @override
@@ -184,7 +199,7 @@ class _AppTextFieldState extends State<AppTextField> {
                       ],
                       validator: (value) {
                         final error = validateField(value);
-                        setState(() => errorText = error);
+                        showError(error);
 
                         return error;
                       },
@@ -192,11 +207,13 @@ class _AppTextFieldState extends State<AppTextField> {
                       minLines: widget.minLines,
                       initialValue: widget.initialValue,
                       decoration: InputDecoration(
+                        // Drops Material's 48 px minimum and padding; the decoration box sets the field height.
+                        isDense: true,
+                        contentPadding: EdgeInsets.zero,
                         hintText: widget.hint,
                         labelText: widget.label,
                         prefix: widget.prefix,
-                        // Collapses Material's error line; FieldErrorText draws
-                        // the message below the box instead.
+                        // Collapses Material's error line; FieldErrorText draws the message below the box.
                         errorStyle: textStyles.regularBody10.copyWith(
                           fontSize: 0,
                           height: -10,
@@ -212,49 +229,19 @@ class _AppTextFieldState extends State<AppTextField> {
                       ),
                     ),
                   ),
-                  if (widget.loading) ...[
-                    const SizedBox(width: 12),
-                    const CustomCircularProgressIndicator.adaptive(size: 20),
-                  ] else if (widget.suffix != null) ...[
-                    const SizedBox(width: 12),
-                    widget.suffix!,
-                  ] else if (widget.hasClearButton &&
-                      (value?.isNotEmpty ?? false)) ...[
-                    const SizedBox(width: 12),
-                    AppTapArea(
-                      onTap: () => controller?.didChange(null),
-                      semanticLabel: UikitLocalizer.of(context).clearField,
-                      child: SvgIcon(
-                        UiSvgIcons.closeMark,
-                        size: 20,
-                        color: theme.textTertiary,
-                      ),
-                    ),
-                  ] else if (widget.canObscureText) ...[
-                    const SizedBox(width: 12),
-                    AppTapArea(
-                      onTap: () => setState(() => obscureText = !obscureText),
-                      semanticLabel: UikitLocalizer.of(
-                        context,
-                      ).togglePasswordVisibility,
-                      child: SvgIcon(
-                        obscureText ? UiSvgIcons.eyeSlash : UiSvgIcons.eyeOpen,
-                        size: 20,
-                        color: theme.textTertiary,
-                      ),
-                    ),
-                  ],
-                  if (widget.maxLength != null) ...[
-                    const SizedBox(width: 12),
-                    Text(
-                      (value?.isEmpty ?? true)
-                          ? widget.maxLength.toString()
-                          : '${value?.length ?? 0}/${widget.maxLength}',
-                      style: textStyles.regularBody12.copyWith(
-                        color: theme.textTertiary,
-                      ),
-                    ),
-                  ],
+                  FieldTrailingContent(
+                    loading: widget.loading,
+                    suffix: widget.suffix,
+                    hasClearButton:
+                        widget.hasClearButton && (value?.isNotEmpty ?? false),
+                    canObscureText: widget.canObscureText,
+                    obscureText: obscureText,
+                    maxLength: widget.maxLength,
+                    value: value ?? '',
+                    onCleared: () => controller?.didChange(null),
+                    onObscureToggled: () =>
+                        setState(() => obscureText = !obscureText),
+                  ),
                 ],
               ),
               state,

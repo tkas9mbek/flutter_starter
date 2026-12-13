@@ -48,8 +48,12 @@ final class ServerException extends AppException {
   @override
   String get name => 'Server';
 
+  // Only a transient failure is retried; any other 4xx would fail again the same way.
   @override
-  bool get canRetry => true;
+  bool get canRetry => switch (statusCode) {
+    null || 408 => true,
+    final code => code >= 500,
+  };
 }
 ```
 
@@ -128,7 +132,7 @@ class ExceptionUiMapper {
       description: message ?? _localizer.errorMessageDefaultRequestError,
       snackbarDescription: message ?? _localizer.errorMessageDefaultRequestError,
       title: _localizer.errorMessageErrorWhileRequesting,
-      canRetry: true,
+      canRetry: ServerException(statusCode: statusCode, message: message).canRetry,
     );
   }
 }
@@ -311,13 +315,16 @@ Extend `ExceptionUiMapperDecorator` for custom messages. The decorator's delegat
 
 ```dart
 class PaymentExceptionMapper extends ExceptionUiMapperDecorator {
-  PaymentExceptionMapper(super.context, super.wrapped);
+  PaymentExceptionMapper(super.context, super.wrapped)
+    : _localizer = UikitLocalizer.of(context);
+
+  final UikitLocalizer _localizer;
 
   @override
   ExceptionUiModel mapPaymentFailed(String? paymentMethod, String? errorCode) {
     if (errorCode == 'insufficient_funds') {
       return ExceptionUiModel.simple(
-        description: UikitLocalizer.of(context).insufficientFunds,
+        description: _localizer.insufficientFunds,
         canRetry: false,
       );
     }

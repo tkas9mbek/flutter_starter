@@ -2,8 +2,8 @@
 
 Page-based "load more" lists with the toolkit/uikit pieces shipped in this starter. Compact rules (`PAG-*`):
 [../ai-context/pagination.md](../ai-context/pagination.md). Worked example throughout: **Task search**
-(`lib/features/task/ui/search/`), the only paginated flow in the template. Pull-to-refresh comes from **Task list**
-(`lib/features/task/ui/list/`), the canonical `RefreshableBloc` consumer.
+(`lib/features/task/ui/search/`). The second reference, the **Notebook feed** (`lib/features/note/ui/feed/`), adds a
+query, a filter and pull-to-refresh to the same list; read it when yours needs those.
 
 ## 1. Overview
 
@@ -51,27 +51,31 @@ Fields: `page` (last merged page), `pagesCount`, `items`, `itemsCount`, `perPage
 | `nextPage` | `page + 1` — pass this to the repository |
 | `merge(next)` | Appends `next.items`, bumps `page`, takes the counts from the new page |
 | `add(item)` / `addToStart(item)` | Optimistic insert; bumps `itemsCount` |
+| `remove(item)` / `removeWhere(test)` | Drops matches and lowers `itemsCount` by the number removed |
+| `update(test, transform)` | Replaces each match; `itemsCount` stays |
+| `map(convert)` | Converts the item type, keeping the page metadata |
 | `copyWith(...)` | Field-level override |
-
-There is **no** `remove` / `removeWhere` / `update` / `map` — see §9.
 
 ### `BlocLoadState`
 
-`enum { initial, loading, loaded, failure }` with `isLoading`. Being an enum, a load-more `failure` carries no
-`AppException` (§9). The first-page load uses the state's normal `loading` / `success` / `failure(AppException)` variants.
+`enum { initial, loading, loaded, failure }` with `isLoading`. The enum carries no error, so keep the load-more error
+beside it as `AppException? loadMoreException`. The first-page load uses the state's normal
+`loading` / `success` / `failure(AppException)` variants.
 
 ### `PaginatedListView<T>` / `SliverPaginatedListView<T>`
 
 Required: `data`, `status` (the load-more status), `itemBuilder(context, item, index)`, `onLoadMore`. Optional on the
-box variant: `shrinkWrap`, `loadingIndicator` (default adaptive spinner), `errorWidget` (default `SizedBox.shrink()` —
-pass a retry button), `controller`, `padding`, `physics`, `separator` (switches to `ListView.separated`). The sliver
-variant takes `data`, `status`, `itemBuilder`, `onLoadMore`, `loadingIndicator`, `errorWidget` and goes inside a
-`CustomScrollView`.
+box variant: `shrinkWrap`, `loadingIndicator` (default adaptive spinner), `exception`, `errorWidget`, `controller`,
+`padding`, `physics`, `separator` (switches to `ListView.separated`). The sliver variant takes `data`, `status`,
+`itemBuilder`, `onLoadMore`, `loadingIndicator`, `exception`, `errorWidget` and goes inside a `CustomScrollView`.
+
+On `failure` the trailing slot shows `errorWidget` if you pass one. Otherwise it shows `FailureWidget.small` for
+`exception`, with a retry that calls `onLoadMore`. With neither, it shows nothing.
 
 Trigger: when `data.canLoadMore`, the list renders one extra trailing slot. It calls `onLoadMore()` (via
 `addPostFrameCallback`) when it first enters the tree **and** whenever `status` changes, but only while `status` is
-`initial` or `loaded`. `loading` shows the indicator; `failure` shows `errorWidget` and waits — nothing auto-retries, so
-the error widget must dispatch the event again.
+`initial` or `loaded`. `loading` shows the indicator; `failure` shows the error slot and waits. Nothing retries on its
+own.
 
 ### `RefreshableBloc` and `MultiBlocRefreshIndicator`
 
@@ -104,6 +108,7 @@ const factory TasksSearchStatus.results({
   required PaginatedData<Task> data,
   required String query,
   @Default(BlocLoadState.loaded) BlocLoadState loadMoreState,
+  AppException? loadMoreException,
 }) = ResultsTasksSearchStatus;
 // siblings: idle, loading, suggestions({tasks, query}), failure(AppException)
 // outer TasksSearchState: status, query, recentQueries
@@ -129,40 +134,53 @@ Future<void> _onLoadMoreRequested(_LoadMoreRequestedTasksSearchEvent event, Emit
     return;                             // (2) only from the data-carrying variant, only if a page is left
   }
 
-  emit(state.copyWith(
-    status: status.copyWith(loadMoreState: BlocLoadState.loading),  // (3) items stay on screen
-  ));
+  final loadingStatus = status.copyWith(     // (3) items stay on screen, old error cleared
+    loadMoreState: BlocLoadState.loading,
+    loadMoreException: null,
+  );
+
+  emit(state.copyWith(status: loadingStatus));
 
   try {
     final nextPage = await _taskRepository.searchTasks(
       status.query,
       page: status.data.nextPage,       // (4) page number comes from the data, never a counter field
     );
-    if (emit.isDone) {
-      return;
+    if (emit.isDone || !_isStillShowing(status.query, loadingStatus)) {
+      return;                           // (5) a new query or refresh replaced the list: drop the answer
     }
 
     return emit(state.copyWith(
-      status: status.copyWith(
-        data: status.data.merge(PaginatedData.fromApi(nextPage)),   // (5) immutable append
+      status: loadingStatus.copyWith(
+        data: status.data.merge(PaginatedData.fromApi(nextPage)),   // (6) immutable append
         loadMoreState: BlocLoadState.loaded,
       ),
     ));
-  } on AppException catch (_) {
+  } on AppException catch (e) {
+    if (emit.isDone || !_isStillShowing(status.query, loadingStatus)) {
+      return;                           // the same check: a stale failure must not land on the new list
+    }
+
     return emit(state.copyWith(
-      status: status.copyWith(loadMoreState: BlocLoadState.failure),  // (6) keep data, flag the slot
+      status: loadingStatus.copyWith(        // (7) keep data, flag the slot, keep the error
+        loadMoreState: BlocLoadState.failure,
+        loadMoreException: e,
+      ),
     ));
   }
 }
+
+bool _isStillShowing(String query, TasksSearchStatus status) => state.query == query && state.status == status;
 ```
 
 First page and refresh share one private method (`_runQuery`): emit `loading`, fetch `page: 1`, emit
-`results(data: PaginatedData.fromApi(firstPage), query: query)` or `failure(e)`. `refreshed()` re-runs it with
+`results(data: PaginatedData.fromApi(firstPage), query: query)` or `failure(e)`, unless `state.query` has changed
+since the request started. `refreshed()` re-runs it with
 `state.query` — the UI never re-extracts data from state to retry. Register the BLoC like any other
 (`..registerFactory(() => TasksSearchBloc(getIt<TaskRepository>()))` in `task_module.dart`).
 
 For a Shape A list the handler is the same with `successState.copyWith(...)` instead of `status.copyWith(...)`. Add
-`with RefreshableBloc` for pull-to-refresh and copy `_onRefreshed` / `close()` from `TasksListBloc`:
+`with RefreshableBloc` for pull-to-refresh and copy `_onRefreshed` / `close()` from `TasksListBloc` (its `close()` also cancels the `TaskRepository.changes` subscription that adds `.refreshed()` after a create or delete; see [common_problems.md](common_problems.md#2-other-screens-show-old-data)):
 
 ```dart
 /// No `loading` emit: the indicator is already visible and `loading` would unmount the scrollable.
@@ -224,8 +242,8 @@ The screen switches exhaustively on the status and hands the two fields to a sma
 (`tasks_search_screen.dart`, `search_results_list.dart`):
 
 ```dart
-ResultsTasksSearchStatus(:final data, :final loadMoreState) =>
-    SearchResultsList(data: data, loadMoreState: loadMoreState),
+ResultsTasksSearchStatus(:final data, :final loadMoreState, :final loadMoreException) =>
+    SearchResultsList(data: data, loadMoreState: loadMoreState, loadMoreException: loadMoreException),
 // other arms: idle → RecentQueriesList, loading → skeleton,
 // failure → FailureWidget.large(onRetry: add(TasksSearchEvent.refreshed()))
 ```
@@ -240,18 +258,13 @@ return PaginatedListView<Task>(
   data: data,
   status: loadMoreState,
   onLoadMore: () => context.read<TasksSearchBloc>().add(const TasksSearchEvent.loadMoreRequested()),
-  errorWidget: Center(
-    child: TextButton(
-      onPressed: () => context.read<TasksSearchBloc>().add(const TasksSearchEvent.loadMoreRequested()),
-      child: Text(Localizer.of(context).retry),
-    ),
-  ),
-  itemBuilder: (context, task, index) => Card(margin: EdgeInsets.zero, child: TaskListItemTile(task: task)),
+  exception: loadMoreException,   // the list draws the error and the retry
+  itemBuilder: (context, task, index) => AppCard(child: TaskListItemTile(task: task)),
 );
 ```
 
-Copy: the empty check **before** the list (`EmptyInformationBody`, `UI-3`); `errorWidget` re-dispatching
-`loadMoreRequested()`; strings from `Localizer` (`UI-1`). Wrapping a non-paginated list in a single-page
+Copy: the empty check **before** the list (`EmptyInformationBody`, `UI-3`); `exception:` for the error row;
+strings from `Localizer` (`UI-1`). Wrapping a non-paginated list in a single-page
 `PaginatedData` (the `suggestions` arm) is an acceptable way to reuse the widget.
 
 ### 5.2 Slivers
@@ -261,7 +274,8 @@ slivers — same arguments, no scroll parameters.
 
 ### 5.3 Pull-to-refresh
 
-`MultiBlocRefreshIndicator` wraps the `BlocBuilder` so the indicator survives state changes (`tasks_list_screen.dart`):
+`MultiBlocRefreshIndicator` wraps the `BlocBuilder` so the indicator survives state changes (`tasks_list_screen.dart`,
+`notes_feed_screen.dart`):
 
 ```dart
 body: MultiBlocRefreshIndicator(
@@ -275,30 +289,39 @@ Requirements: every bloc in `blocs` mixes in `RefreshableBloc`; its refresh hand
 `finally { refreshing = false; }` (else the spinner never hides); `close()` calls `dispose()`. For several blocs, list
 them all and dispatch each `.refreshed()` inside `onRefresh` (`calendar_screen.dart` shows the single-bloc case).
 
-Combining both on one screen (none does yet — the search screen deliberately has no pull-to-refresh, inferred from
-`TasksSearchBloc` not mixing in `RefreshableBloc`): `MultiBlocRefreshIndicator` outside, `PaginatedListView` inside with
-`physics: const AlwaysScrollableScrollPhysics()` so a short first page can still be pulled (as in
-`pagination_example_screen.dart`).
+To combine it with load-more, put `MultiBlocRefreshIndicator` outside and `PaginatedListView` inside with
+`physics: const AlwaysScrollableScrollPhysics()`, so a short first page can still be pulled. The Notebook feed does
+this (`notes_feed_screen.dart`, `notes_feed_list.dart`).
+
+### 5.4 Query and filter
+
+The Notebook feed keeps `query` and `kind` in the outer state, beside the status union. A changed value emits
+`loading` and reloads page 1; an unchanged value does nothing. `queryChanged` and `kindFilterChanged` are
+`restartable()`, and every first-page path ends in one `_load(emit)` that reads both from `state`.
 
 ## 6. Load-more rules
 
 1. **Guard first.** Return unless the status is the data-carrying variant **and** `data.canLoadMore`; match with `is!`
    on a local so the promoted local is reused.
-2. **One in flight.** `transformer: droppable()` replaces an `isLoadingMore` flag; a request arriving mid-load is
-   dropped, not queued.
+2. **One in flight.** Use `transformer: droppable()`, or a `loadMoreState` guard when the list can be replaced
+   mid-request. `droppable()` drops a request that arrives mid-load, also one for the list that just replaced the old
+   one. The guard keeps the default transformer and returns when `status.loadMoreState.isLoading`, so a stale request
+   does not block the new list. The Notebook feed does this (query, filter and refresh replace its list). Neither needs
+   an `isLoadingMore` flag.
 3. **Flag, don't replace.** First emit is `copyWith(loadMoreState: loading)` on the existing variant; items stay on screen.
 4. **Ask for `data.nextPage`.** No counter field on the bloc (`BLOC-1`).
 5. **Merge immutably.** `data.merge(PaginatedData.fromApi(nextPage))` — never `items.add(...)`, never hand-build `PaginatedData`.
-6. **Failure keeps the data.** `on AppException` → `loadMoreState: failure` on the same variant; the top-level
-   `failure(exception)` would throw away everything already scrolled.
-7. **Guard after every `await`** in a `restartable()`/`droppable()` handler: `if (emit.isDone) return;`
+6. **Failure keeps the data.** `on AppException` → `loadMoreState: failure` and `loadMoreException: e` on the same
+   variant; the top-level `failure(exception)` would throw away everything already scrolled.
+7. **Guard after every `await`**: `if (emit.isDone) return;`, plus the replaced-list check below
    ([bloc.md](../ai-context/bloc.md), "Debounced / restartable handlers").
 8. **Refresh = page 1 again** from state (`state.query` in search), producing a brand-new `PaginatedData` — never a merge.
 
-Known edge (inference, not a bug report): handlers for *different* event types run concurrently, so a `refreshed()`
-completing while a load-more is in flight is overwritten by the load-more's `status.copyWith(...)` built from the
-pre-refresh `status`. If a screen can trigger both at once, re-read `state.status` after the `await` and bail when it is
-no longer the same results variant (same `query`, same `data.page`).
+Handlers for *different* event types run concurrently, and `emit.isDone` does not cover that: a refresh or a new query
+that finishes while a load-more is in flight leaves the load-more handler running, holding the old `status`. When a
+screen can trigger both, check after the `await` (success and failure alike) that the state still holds the value you
+emitted before it: `TasksSearchBloc._onLoadMoreRequested` calls `_isStillShowing(status.query, loadingStatus)`,
+`NotesFeedBloc._onLoadMoreRequested` compares `state.status == loadingMore`.
 
 ## 7. Anti-patterns
 
@@ -319,75 +342,28 @@ Each is the inverse of a §6 rule; the extras:
 Per [testing.md](testing.md): a **BLoC unit test (#2)** and the feature's **feature-flow test (#4)**; the list widget is
 already a row in the uikit smoke table (#5).
 
-### 8.1 BLoC unit (#2) — load-more branches
+**BLoC unit (#2).** Cover the three load-more branches `TEST-4` asks for: merge (success), `canLoadMore == false` →
+no emit (empty), and failure (throw `const NoInternetException()` immediately, no `wait:` — `T6`; check that page 1 is
+still in `data` and `loadMoreException` is set). `PaginatedData` is Equatable, so `expect:` compares whole states.
+Copy the `loadMoreRequested` groups in `test/features/task/bloc/tasks_search_bloc_test.dart` or
+`test/features/note/bloc/notes_feed_bloc_test.dart`.
 
-Scaffold like `test/features/task/bloc/tasks_list_bloc_test.dart` (mocktail `Mock` of the abstract data source behind a
-real `TaskRepository` with `RawRepositoryExecutor().withErrorHandling()`). Build page fixtures through
-`TaskMockModels` (`T4`; add `searchPage1` / `searchPage2` returning `PaginatedListItems<Task>`) and seed the results state:
+**Feature-flow (#4).** Build the real repository over the `Mock*DataSource` with `MockNetworkBehavior.instant()`; see
+`test/features/note/integration/integration_test.dart`. The task seed has 4 tasks against a page size of 10, so task
+search never reaches page 2 in mock builds. The note seed does, and the query
+`MockNoteScenarios.brokenSecondPageQuery` makes page 2 fail (`M7`).
 
-```dart
-blocTest<TasksSearchBloc, TasksSearchState>(
-  'loadMoreRequested merges page 2 and settles on loaded',
-  build: () {
-    when(() => dataSource.searchTasks(any(), page: 2)).thenAnswer((_) async => TaskMockModels.searchPage2);
+**Widget smoke (#5).** `PaginatedListView` (end reached, loading more) and `MultiBlocRefreshIndicator` already have rows
+in `test/uikit/uikit_widgets_smoke_test.dart`. The `loading` row sits in `endlessAnimationCases` because the trailing
+spinner never settles — do the same for any new row rendering the loading slot.
 
-    return bloc;
-  },
-  seed: () => TasksSearchState(
-    query: 'task',
-    status: TasksSearchStatus.results(data: PaginatedData.fromApi(TaskMockModels.searchPage1), query: 'task'),
-  ),
-  act: (bloc) => bloc.add(const TasksSearchEvent.loadMoreRequested()),
-  expect: () => [
-    // results(loadMoreState: loading) on page 1, then results(data: page1.merge(page 2), loaded)
-  ],
-);
-```
+## 9. Porting from other codebases
 
-Cover the three branches `TEST-4` asks for: merge (success), `canLoadMore == false` → no emit (empty), failure
-(`thenThrow(const NoInternetException())` → `loadMoreState == failure` and page 1 still in `data`; immediate throw, no
-`wait:` — `T6`). `PaginatedData` is Equatable, so `expect:` can compare whole states.
-
-### 8.2 Feature-flow (#4) — real twin, nothing stubbed
-
-Mirror `test/features/task/integration/integration_test.dart` (its `buildBloc` / `settle` helpers and
-`_ThrowingTaskDataSource`) for the search bloc: build `TasksSearchBloc(TaskRepository(const
-RawRepositoryExecutor().withErrorHandling(), MockTaskDataSource(const MockNetworkBehavior.instant())))`, add
-`querySubmitted('meeting')`, await a `Results…` / `Failure…` status, assert `isA<ResultsTasksSearchStatus>()`; the error
-branch swaps in `const _ThrowingTaskDataSource()`.
-
-To make load-more observable through the twin, `MockTaskScenarios.seed()` must return more than `searchPageSize`
-matches for some query — today 4 tasks against a page size of 10, so page 2 is unreachable in mock builds and in this
-test (§9).
-
-### 8.3 Widget smoke (#5)
-
-`PaginatedListView` (end reached, loading more) and `MultiBlocRefreshIndicator` already have rows in
-`test/uikit/uikit_widgets_smoke_test.dart`. The `loading` row sits in `endlessAnimationCases` because the trailing
-spinner never settles — do the same for any new row rendering the loading slot. `SearchResultsList` reads
-`TasksSearchBloc`, so it is covered through the bloc test, not pumped standalone.
-
-## 9. Gaps vs eldik / recommended additions
-
-The eldik guide this was adapted from describes things the starter does **not** have. None are required to use
-pagination today; they are listed so nobody looks for them.
-
-| eldik concept | Starter equivalent | Gap |
-|---|---|---|
-| `PaginatedItemsList<T>` (`offset`, `limit`, `totalCount`) | `PaginatedData<T>` (`page`, `pagesCount`, `itemsCount`, `perPage`) | Page-based, not offset-based. Nothing to add; map vocabulary (`offset/limit` → `page/perPage`, `totalCount` → `itemsCount`, `nextOffset` → `nextPage`). |
-| `PaginationStatus` union with `failure(error)` | `BlocLoadState` enum | **A load-more failure carries no `AppException`** — `TasksSearchBloc` discards it (`on AppException catch (_)`), so the error row shows only a generic retry. Recommended: a sealed `PaginationStatus` (`initial / loading / loaded / failure(AppException)`) in `starter_toolkit/lib/utils/bloc/` with `PaginatedListView.status` widened, **or** a lighter `AppException? loadMoreException` next to `loadMoreState`. |
-| `remove`, `removeWhere`, `update`, `map` on the container | `merge`, `add`, `addToStart`, `copyWith` only | In-place edits after delete/update are not expressible; the search screen re-runs the whole query after a delete instead. Recommended: the four immutable ops on `PaginatedData`, each adjusting `itemsCount`. |
-| `RefreshableBloc`, `MultiBlocRefreshIndicator` | Same names and contract | No gap. |
-| `requestedMore()`; `isLoadingMore` guard | `loadMoreRequested()`; `transformer: droppable()` | Naming / equivalent; no state getter needed. |
-
-Other observations (inferences, for triage — this guide changes no code):
-
-- `PaginatedData.fromApi` assigns `perPage: data.countPages`; `data.pageLimit` looks like the intended source. Harmless
-  today (nothing reads `perPage` for control flow) but misleading in tests.
-- There is no `test/features/task/bloc/tasks_search_bloc_test.dart`, and `integration_test.dart` only drives
-  `TasksListBloc` — the sole paginated flow has no automated coverage of `loadMoreRequested` (§8 sketches the tests).
-  The mock seed (4 tasks, page size 10) cannot produce a second page, so a larger seed or a sentinel query in
-  `MockTaskScenarios` (`M7`) is needed before a load-more test can pass against the twin.
+| You may know | Starter equivalent |
+|---|---|
+| `PaginatedItemsList<T>` (`offset`, `limit`, `totalCount`) | `PaginatedData<T>`: page-based (`offset/limit` → `page/perPage`, `totalCount` → `itemsCount`, `nextOffset` → `nextPage`) |
+| `PaginationStatus` union with `failure(error)` | `BlocLoadState` plus `AppException? loadMoreException` |
+| `requestedMore()`, `isLoadingMore` guard | `loadMoreRequested()`, `transformer: droppable()` or a `loadMoreState` guard (§6) |
 
 ## See also
 

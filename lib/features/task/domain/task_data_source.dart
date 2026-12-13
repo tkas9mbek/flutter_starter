@@ -7,7 +7,10 @@ abstract class TaskDataSource {
 
   Future<List<Task>> getTasksByDate(DateTime date);
 
-  Future<PaginatedListItems<Task>> searchTasks(String query, {required int page});
+  Future<PaginatedListItems<Task>> searchTasks(
+    String query, {
+    required int page,
+  });
 
   Future<Task> createTask(TaskCreateRequest request);
 

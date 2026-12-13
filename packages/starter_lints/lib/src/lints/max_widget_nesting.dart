@@ -3,9 +3,10 @@ import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart' show DiagnosticSeverity;
 import 'package:analyzer/error/listener.dart';
 import 'package:custom_lint_builder/custom_lint_builder.dart';
+import 'package:starter_lints/src/starter_lint_rule.dart';
 
 /// Warns when widget nesting in build() exceeds 8 levels.
-class MaxWidgetNesting extends DartLintRule {
+class MaxWidgetNesting extends StarterLintRule {
   const MaxWidgetNesting() : super(code: _code);
 
   static const _code = LintCode(
@@ -19,14 +20,17 @@ class MaxWidgetNesting extends DartLintRule {
 
   static const _maxDepth = 8;
 
+  // `buildWithChild` is the build of a nested `SingleChildWidget` wrapper.
+  static const _measuredMethods = {'build', 'buildWithChild'};
+
   @override
-  void run(
+  void runRule(
     CustomLintResolver resolver,
     DiagnosticReporter reporter,
     CustomLintContext context,
   ) {
     context.registry.addMethodDeclaration((node) {
-      if (node.name.lexeme != 'build') {
+      if (!_measuredMethods.contains(node.name.lexeme)) {
         return;
       }
 
@@ -52,7 +56,7 @@ class _NestingVisitor extends RecursiveAstVisitor<void> {
   int _currentDepth = 0;
   int maxDepth = 0;
 
-  /// Non-widget types that inflate nesting count with false depth.
+  // Non-widget types that inflate nesting count with false depth.
   static const _skipTypes = {
     'EdgeInsets',
     'EdgeInsetsDirectional',

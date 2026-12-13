@@ -1,3 +1,5 @@
+// ignore_for_file: match_file_name_to_class — the app's dev menu imports the example entry by this path
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

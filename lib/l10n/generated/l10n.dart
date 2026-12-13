@@ -200,33 +200,15 @@ class Localizer {
     );
   }
 
-  /// `task`
-  String get task {
-    return Intl.message(
-      'task',
-      name: 'task',
+  /// `{count, plural, one{{count} task} other{{count} tasks}}`
+  String tasksCount(int count) {
+    return Intl.plural(
+      count,
+      one: '$count task',
+      other: '$count tasks',
+      name: 'tasksCount',
       desc: '',
-      args: [],
-    );
-  }
-
-  /// `tasks`
-  String get tasks_plural {
-    return Intl.message(
-      'tasks',
-      name: 'tasks_plural',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `tasks`
-  String get tasks_many {
-    return Intl.message(
-      'tasks',
-      name: 'tasks_many',
-      desc: '',
-      args: [],
+      args: [count],
     );
   }
 
@@ -270,21 +252,11 @@ class Localizer {
     );
   }
 
-  /// `Settings`
-  String get settings {
+  /// `Preferences`
+  String get preferences {
     return Intl.message(
-      'Settings',
-      name: 'settings',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Appearance`
-  String get appearance {
-    return Intl.message(
-      'Appearance',
-      name: 'appearance',
+      'Preferences',
+      name: 'preferences',
       desc: '',
       args: [],
     );
@@ -425,6 +397,16 @@ class Localizer {
     return Intl.message(
       'Profile',
       name: 'profile',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Personal info`
+  String get personalInfo {
+    return Intl.message(
+      'Personal info',
+      name: 'personalInfo',
       desc: '',
       args: [],
     );
@@ -597,16 +579,6 @@ class Localizer {
     return Intl.message(
       'Task deleted successfully',
       name: 'taskDeletedSuccessfully',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Failed to delete task`
-  String get failedToDeleteTask {
-    return Intl.message(
-      'Failed to delete task',
-      name: 'failedToDeleteTask',
       desc: '',
       args: [],
     );
@@ -889,6 +861,652 @@ class Localizer {
       name: 'signInWithCode',
       desc: '',
       args: [],
+    );
+  }
+
+  /// `End time must be after start time`
+  String get endTimeMustBeAfterStart {
+    return Intl.message(
+      'End time must be after start time',
+      name: 'endTimeMustBeAfterStart',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No internet connection`
+  String get connectivityOffline {
+    return Intl.message(
+      'No internet connection',
+      name: 'connectivityOffline',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Back online`
+  String get connectivityRestored {
+    return Intl.message(
+      'Back online',
+      name: 'connectivityRestored',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Notebook`
+  String get notebook {
+    return Intl.message(
+      'Notebook',
+      name: 'notebook',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Search notes`
+  String get searchNotesHint {
+    return Intl.message(
+      'Search notes',
+      name: 'searchNotesHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `All`
+  String get noteFilterAll {
+    return Intl.message(
+      'All',
+      name: 'noteFilterAll',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Task`
+  String get noteKindTask {
+    return Intl.message(
+      'Task',
+      name: 'noteKindTask',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Event`
+  String get noteKindEvent {
+    return Intl.message(
+      'Event',
+      name: 'noteKindEvent',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Memory`
+  String get noteKindMemory {
+    return Intl.message(
+      'Memory',
+      name: 'noteKindMemory',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Checklist`
+  String get noteKindChecklist {
+    return Intl.message(
+      'Checklist',
+      name: 'noteKindChecklist',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Link`
+  String get noteKindLink {
+    return Intl.message(
+      'Link',
+      name: 'noteKindLink',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No notes yet`
+  String get noNotesYet {
+    return Intl.message(
+      'No notes yet',
+      name: 'noNotesYet',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Done`
+  String get noteDone {
+    return Intl.message(
+      'Done',
+      name: 'noteDone',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Overdue`
+  String get noteOverdue {
+    return Intl.message(
+      'Overdue',
+      name: 'noteOverdue',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Due {date}`
+  String noteDue(String date) {
+    return Intl.message(
+      'Due $date',
+      name: 'noteDue',
+      desc: '',
+      args: [date],
+    );
+  }
+
+  /// `Video`
+  String get noteVideo {
+    return Intl.message(
+      'Video',
+      name: 'noteVideo',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{count, plural, one{{count} file} other{{count} files}}`
+  String noteAttachmentCount(int count) {
+    return Intl.plural(
+      count,
+      one: '$count file',
+      other: '$count files',
+      name: 'noteAttachmentCount',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `{done} of {total}`
+  String noteChecklistProgress(int done, int total) {
+    return Intl.message(
+      '$done of $total',
+      name: 'noteChecklistProgress',
+      desc: '',
+      args: [done, total],
+    );
+  }
+
+  /// `New note`
+  String get newNote {
+    return Intl.message(
+      'New note',
+      name: 'newNote',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `New task`
+  String get newNoteTask {
+    return Intl.message(
+      'New task',
+      name: 'newNoteTask',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `New event`
+  String get newNoteEvent {
+    return Intl.message(
+      'New event',
+      name: 'newNoteEvent',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `New memory`
+  String get newNoteMemory {
+    return Intl.message(
+      'New memory',
+      name: 'newNoteMemory',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `New checklist`
+  String get newNoteChecklist {
+    return Intl.message(
+      'New checklist',
+      name: 'newNoteChecklist',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `New link`
+  String get newNoteLink {
+    return Intl.message(
+      'New link',
+      name: 'newNoteLink',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Title`
+  String get noteTitle {
+    return Intl.message(
+      'Title',
+      name: 'noteTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `What is it about?`
+  String get noteTitleHint {
+    return Intl.message(
+      'What is it about?',
+      name: 'noteTitleHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Notes`
+  String get noteText {
+    return Intl.message(
+      'Notes',
+      name: 'noteText',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Anything else worth keeping`
+  String get noteTextHint {
+    return Intl.message(
+      'Anything else worth keeping',
+      name: 'noteTextHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Due date`
+  String get noteDueDate {
+    return Intl.message(
+      'Due date',
+      name: 'noteDueDate',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Location`
+  String get noteLocation {
+    return Intl.message(
+      'Location',
+      name: 'noteLocation',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `When it happened`
+  String get noteHappenedOn {
+    return Intl.message(
+      'When it happened',
+      name: 'noteHappenedOn',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Items`
+  String get noteChecklistItems {
+    return Intl.message(
+      'Items',
+      name: 'noteChecklistItems',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `One item per line`
+  String get noteChecklistItemsHint {
+    return Intl.message(
+      'One item per line',
+      name: 'noteChecklistItemsHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Web address`
+  String get noteUrl {
+    return Intl.message(
+      'Web address',
+      name: 'noteUrl',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `https://example.com`
+  String get noteUrlHint {
+    return Intl.message(
+      'https://example.com',
+      name: 'noteUrlHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Note saved`
+  String get noteSaved {
+    return Intl.message(
+      'Note saved',
+      name: 'noteSaved',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Loading the preview`
+  String get noteLinkPreviewLoading {
+    return Intl.message(
+      'Loading the preview',
+      name: 'noteLinkPreviewLoading',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The end must be after the start`
+  String get noteIssueEndNotAfterStart {
+    return Intl.message(
+      'The end must be after the start',
+      name: 'noteIssueEndNotAfterStart',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Write something or add a file`
+  String get noteIssueMemoryEmpty {
+    return Intl.message(
+      'Write something or add a file',
+      name: 'noteIssueMemoryEmpty',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{max, plural, one{No more than {max} file} other{No more than {max} files}}`
+  String noteIssueTooManyAttachments(int max) {
+    return Intl.plural(
+      max,
+      one: 'No more than $max file',
+      other: 'No more than $max files',
+      name: 'noteIssueTooManyAttachments',
+      desc: '',
+      args: [max],
+    );
+  }
+
+  /// `A file is too large`
+  String get noteIssueAttachmentTooLarge {
+    return Intl.message(
+      'A file is too large',
+      name: 'noteIssueAttachmentTooLarge',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Add at least one item`
+  String get noteIssueChecklistEmpty {
+    return Intl.message(
+      'Add at least one item',
+      name: 'noteIssueChecklistEmpty',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{max, plural, one{No more than {max} item} other{No more than {max} items}}`
+  String noteIssueTooManyItems(int max) {
+    return Intl.plural(
+      max,
+      one: 'No more than $max item',
+      other: 'No more than $max items',
+      name: 'noteIssueTooManyItems',
+      desc: '',
+      args: [max],
+    );
+  }
+
+  /// `Enter a web address that starts with http:// or https://`
+  String get noteIssueUrlInvalid {
+    return Intl.message(
+      'Enter a web address that starts with http:// or https://',
+      name: 'noteIssueUrlInvalid',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Note`
+  String get noteDetails {
+    return Intl.message(
+      'Note',
+      name: 'noteDetails',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Open`
+  String get noteOpen {
+    return Intl.message(
+      'Open',
+      name: 'noteOpen',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Time`
+  String get noteTime {
+    return Intl.message(
+      'Time',
+      name: 'noteTime',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No attachments`
+  String get noteNoAttachments {
+    return Intl.message(
+      'No attachments',
+      name: 'noteNoAttachments',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No preview yet`
+  String get noteNoPreview {
+    return Intl.message(
+      'No preview yet',
+      name: 'noteNoPreview',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Mark as done`
+  String get noteActionComplete {
+    return Intl.message(
+      'Mark as done',
+      name: 'noteActionComplete',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Mark as not done`
+  String get noteActionReopen {
+    return Intl.message(
+      'Mark as not done',
+      name: 'noteActionReopen',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Refresh preview`
+  String get noteActionRefreshPreview {
+    return Intl.message(
+      'Refresh preview',
+      name: 'noteActionRefreshPreview',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Delete note`
+  String get noteActionDelete {
+    return Intl.message(
+      'Delete note',
+      name: 'noteActionDelete',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Are you sure you want to delete this note?`
+  String get deleteNoteConfirmation {
+    return Intl.message(
+      'Are you sure you want to delete this note?',
+      name: 'deleteNoteConfirmation',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Note deleted`
+  String get noteDeleted {
+    return Intl.message(
+      'Note deleted',
+      name: 'noteDeleted',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Attachments`
+  String get noteAttachments {
+    return Intl.message(
+      'Attachments',
+      name: 'noteAttachments',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Add a file`
+  String get noteAttachmentAdd {
+    return Intl.message(
+      'Add a file',
+      name: 'noteAttachmentAdd',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Photo`
+  String get noteAttachmentKindPhoto {
+    return Intl.message(
+      'Photo',
+      name: 'noteAttachmentKindPhoto',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Video`
+  String get noteAttachmentKindVideo {
+    return Intl.message(
+      'Video',
+      name: 'noteAttachmentKindVideo',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `File`
+  String get noteAttachmentKindFile {
+    return Intl.message(
+      'File',
+      name: 'noteAttachmentKindFile',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{size} MB`
+  String noteAttachmentSize(String size) {
+    return Intl.message(
+      '$size MB',
+      name: 'noteAttachmentSize',
+      desc: '',
+      args: [size],
+    );
+  }
+
+  /// `Uploading, {percent}%`
+  String noteAttachmentUploading(int percent) {
+    return Intl.message(
+      'Uploading, $percent%',
+      name: 'noteAttachmentUploading',
+      desc: '',
+      args: [percent],
+    );
+  }
+
+  /// `Tap to try again`
+  String get noteAttachmentRetry {
+    return Intl.message(
+      'Tap to try again',
+      name: 'noteAttachmentRetry',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Remove {name}`
+  String noteAttachmentRemove(String name) {
+    return Intl.message(
+      'Remove $name',
+      name: 'noteAttachmentRemove',
+      desc: '',
+      args: [name],
     );
   }
 }

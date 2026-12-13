@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:starter/core/remote_config/domain/remote_config_data_source.dart';
 import 'package:starter/core/remote_config/domain/remote_config_registry.dart';
@@ -27,13 +25,6 @@ class FirebaseRemoteConfigDataSource implements RemoteConfigDataSource {
       return descriptor.defaultValue;
     }
 
-    final decoded = jsonDecode(raw);
-    // List-valued parameters (e.g. phone_code) are wrapped so every
-    // descriptor can keep a Map-based fromJson.
-    final json = decoded is List
-        ? <String, dynamic>{'items': decoded}
-        : decoded as Map<String, dynamic>;
-
-    return descriptor.fromJson(json);
+    return descriptor.decode(raw);
   }
 }

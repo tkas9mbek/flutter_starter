@@ -31,7 +31,7 @@ Personal/AI-session stylistic conventions that are more specific than (but must 
 
 ### No Flutter in data/domain `[lint: no_flutter_in_data_domain]`
 
-Files under `**/data/**` and `**/domain/**` must not import `package:flutter/*` or `dart:ui`. Use pure-Dart alternatives (`package:meta/meta.dart` instead of `foundation.dart`).
+Files under a `data/` or `domain/` folder in `lib/` must not import or export `package:flutter/*`, `package:flutter_bloc/*`, `package:starter_uikit/*` or `dart:ui`. Use pure-Dart alternatives (`package:meta/meta.dart` instead of `foundation.dart`).
 
 ### No BLoC-to-BLoC dependency `[lint: bloc_no_bloc_dependency]`
 
@@ -59,7 +59,7 @@ Every feature has `configs/{feature}_module.dart extends AppModule`, registered 
 
 ### Use repository executors for cross-cutting concerns
 
-Compose executors in the repository's DI module closure from a single local `base = const RawRepositoryExecutor().withErrorHandling()` and inject them via constructor params, instead of writing manual `try/catch`/retry loops. `withErrorHandling()` must be the innermost (first in the chain — it converts raw throws to `AppException` for the outer decorators to see). Baseline is `.withErrorHandling()` alone; append `.withRetry(maxAttempts: 3, retryDelay: ...)` only for idempotent reads (today `ProfileRepository`, `PushTokenRepository`, `RemoteConfigRepository` do). Caching is the `RepositoryCache` collaborator (`InMemoryRepositoryCache`), not a decorator — it ships in `starter_toolkit` but has no consumer yet. See [repository_executor.md](../guides/repository_executor.md).
+Compose executors in the repository's DI module closure from a single local `base = const RawRepositoryExecutor().withErrorHandling()` and inject them via constructor params, instead of writing manual `try/catch`/retry loops. `withErrorHandling()` must be the innermost (first in the chain — it converts raw throws to `AppException` for the outer decorators to see). Baseline is `.withErrorHandling()` alone; append `.withRetry(maxAttempts: 3, retryDelay: ...)` only for idempotent reads (today `ProfileRepository`, `PushTokenRepository`, `RemoteConfigRepository`, `NoteRepository` do). Caching is the `RepositoryCache` collaborator (`InMemoryRepositoryCache` in `starter_toolkit`; consumer: `NoteRepository` link previews), not a decorator. See [repository_executor.md](../guides/repository_executor.md).
 
 ---
 
@@ -98,7 +98,7 @@ lib/features/{feature}/
     └── {subfeature}/   # bloc/, screen/, widget/
 ```
 
-`ui/` never holds `bloc/`, `screen/`, or `widget/` directly — a single-flow feature uses one subfeature folder named after the feature (e.g. `profile/ui/overview/`).
+`ui/` never holds `bloc/`, `screen/`, or `widget/` directly — a single-flow feature uses one subfeature folder named after the flow (e.g. `auth/ui/login/`). Code that several subfeatures use goes in `ui/common/`.
 
 > Widget folder layout inside `ui/{subfeature}/widget/` (flat vs. nested) is a stylistic convention — see [code_preferences.md § Flat widget folders](./code_preferences.md#flat-widget-folders).
 
@@ -187,11 +187,11 @@ Leading `_` declares class-level privacy; locals are `final result = ...`, never
 
 Write self-documenting code first. Comments and docs are concise but give enough context for non-obvious purpose, constraints, invariants, or workarounds.
 
-- Comment / doc lines may exceed the 80-character code limit but stay **under 120 characters**.
+- A `//` comment is **one line, at most 120 characters** (it may exceed the 80-character code limit).
 - Describe only non-trivial behavior; never comment what the code already says.
-- `///` summaries for public APIs in shared packages (1–3 lines).
+- `///` summaries for public APIs in shared packages (1–3 lines, each at most 120 characters).
 
-AI-session comment length (≤2 lines per block): [code_preferences.md § Comments stay within two lines](./code_preferences.md#comments-stay-within-two-lines).
+Example: [code_preferences.md § Comments stay on one line](./code_preferences.md#comments-stay-on-one-line).
 
 ### Single quotes
 
@@ -209,7 +209,7 @@ Read the theme in `build()` (or a local helper called from build). Don't store i
 
 ### No hardcoded colors `[lint: no_hardcoded_colors]`
 
-`Color(0xFF…)` and `Colors.X` are forbidden outside `**/theme/**`, `**/constants/**`, `**/tokens/**`, `**/converters/**`. Use `theme.primary`, `theme.onPrimary`, `theme.accent`, `theme.error`, etc. The lint does not catch the raw palette (`AppColors.navy700`) — by review it is off-limits outside `starter_uikit/lib/theme/` (only `AppColors.transparent` is allowed).
+`Color(0xFF…)` and `Colors.X` are forbidden outside `**/theme/**`, `**/constants/**`, `**/tokens/**`, `**/converters/**`. Use `theme.primary`, `theme.onPrimary`, `theme.accent`, `theme.error`, etc. The lint also reports the raw palette (`AppColors.navy700`) outside those folders; only `AppColors.transparent` is allowed anywhere.
 
 ### Flat design, role tokens
 
@@ -230,7 +230,7 @@ final textStyles = ThemeProvider.of(context).textStyles;
 
 ### No widget functions `[lint: avoid_widget_functions]`
 
-`Widget _buildHeader() => ...` is forbidden — extract a `StatelessWidget` class. Keep `build()` nesting ≤ 8 levels `[lint: max_widget_nesting]` by extracting inner widgets.
+`Widget _buildHeader() => ...` is forbidden — extract a `StatelessWidget` class. Under `lib/` the lint also reports any other private method or private/local function returning a widget or a list of widgets (builder callbacks and overrides excepted). Keep `build()` nesting ≤ 8 levels `[lint: max_widget_nesting]` by extracting inner widgets.
 
 ### No BuildContext fields `[lint: avoid_build_context_field]`
 
@@ -349,7 +349,7 @@ The builder returns a non-null `Widget`; an exhaustive `switch` over the sealed 
 
 ### `BlocListener` uses `if-case` / `is` checks `[lint: prefer_map_or_null]`
 
-Side-effect handlers pattern-match with `if (state case FailureMyState(:final exception))` or `state is SuccessMyState`. `prefer_map_or_null` and `bloc_listener_builder_usage` target legacy Freezed 2 `maybeMap`/`maybeWhen`/`whenOrNull` code — those methods no longer exist in Freezed 3, so neither fires on current code.
+Side-effect handlers pattern-match with `if (state case FailureMyState(:final exception))` or `state is SuccessMyState`. Freezed still generates `when`/`map` extensions; don't call them here: `bloc_listener_builder_usage` flags them inside `listener:` / `builder:`, and `prefer_map_or_null` flags a `maybeMap`/`maybeWhen` whose `orElse` does nothing.
 
 ---
 
@@ -379,12 +379,12 @@ Bare `catch (e)` is allowed only with an `// ignore: avoid_catches_without_on_cl
 ### Adding a new exception
 
 1. Add a `final class` subtype of `AppException` in `packages/starter_toolkit/lib/data/exceptions/app_exception.dart`, annotated with `@ExceptionUiConfig(...)` (`descriptionKey` required, `titleKey`/`snackbarKey` optional).
-2. Add the localization key to `packages/starter_uikit/lib/l10n/intl_en.arb`.
+2. Add the localization key to `intl_en.arb` and `intl_ru.arb` in `packages/starter_uikit/lib/l10n/`.
 3. Run codegen:
 
 ```bash
 dart run utils/generators/generate_exception_mapper.dart
-fvm flutter --no-color pub global run intl_utils:generate
+(cd packages/starter_uikit && fvm flutter --no-color pub global run intl_utils:generate)
 ```
 
 `exception_ui_mapper.dart` and `exception_ui_mapper_decorator.dart` are generator output — never edit by hand.
@@ -469,9 +469,9 @@ Mock-first doctrine — full guide: [../guides/testing.md](../guides/testing.md)
 |------|-----|
 | No backwards-compat aliases | Dead code bloat |
 | No empty stub methods | File clutter |
-| No scattered `// ignore:` lines | Fix the root cause; if unavoidable, `// ignore_for_file:` at the top with a `—` justification (e.g. `// ignore_for_file: avoid_print — developer-only generator`) |
+| No scattered `// ignore:` lines | Fix the root cause; if unavoidable, `// ignore_for_file:` at the top with a `—` justification (e.g. `// ignore_for_file: avoid_print — developer-only generator`). Every `starter_lints` rule accepts the reason on a `// ignore_for_file:` line ([package README](../../packages/starter_lints/README.md#suppressing-a-rule)) |
 | `Key` only when needed | Unused keys defeat Flutter widget reuse |
-| Comments only when WHY is non-obvious | Code says WHAT; lines ≤ 120 chars |
+| Comments only when WHY is non-obvious | Code says WHAT; `//` is one line ≤ 120 chars, `///` 1–3 lines |
 | No leftover `_unused` renamed locals after a refactor | Delete instead |
 
 ---
@@ -484,7 +484,7 @@ All generated files are produced by tools — never edit them by hand.
 |------|---------|--------------------|-----------|
 | build_runner | `fvm flutter pub run build_runner build --delete-conflicting-outputs` | Routes, JSON models, Freezed BLoC events/states | `*.freezed.dart`, `*.g.dart`, `*.gr.dart` |
 | Exception mapper | `dart run utils/generators/generate_exception_mapper.dart` | `AppException` subtypes / `@ExceptionUiConfig` | `exception_ui_mapper.dart`, `exception_ui_mapper_decorator.dart` |
-| intl_utils | `fvm flutter --no-color pub global run intl_utils:generate` | ARB files (`en`, `ru`) | `l10n/generated/` localizers |
+| intl_utils | `fvm flutter --no-color pub global run intl_utils:generate` | ARB files (`en`, `ru`); run in each package whose ARB changed | `l10n/generated/` localizers |
 | Spider | `(cd packages/starter_uikit && spider build)` | SVG/image assets in `starter_uikit` | `lib/resources/ui_svg_icons.dart` from `spider.json` |
 
 Install Spider once with `dart pub global activate spider`.
@@ -508,10 +508,10 @@ Branch / commit / PR formats are owned by [git_workflow.md](./git_workflow.md) (
 
 ## Lint Rules Reference
 
-All 19 [`starter_lints`](../../packages/starter_lints) rules, run by `fvm dart run custom_lint` (and surfaced during `fvm flutter analyze`). Severity is what the rule reports:
+All 30 [`starter_lints`](../../packages/starter_lints) rules, run by `fvm dart run custom_lint` (`fvm flutter analyze` does not report them). Severity is what the rule reports:
 
 | Severity | Lints |
 |---|---|
-| ERROR | `no_flutter_in_data_domain` |
+| ERROR | `avoid_getit_outside_ui`, `no_flutter_in_data_domain`, `no_raw_http_calls`, `repository_data_source_roles`, `ui_skips_data_layer` |
 | WARNING | `avoid_build_context_field`, `avoid_mutable_bloc_fields`, `avoid_widget_functions`, `bloc_no_bloc_dependency`, `braces_in_flow_control`, `no_hardcoded_colors`, `theme_in_build_only`; `avoid_naming_antipatterns` (`Impl`, `Module`); `prefer_arrow_except_build` (arrow-bodied `build()`) |
-| INFO | `always_spread_in_collections`, `blank_line_before_return`, `bloc_listener_builder_usage`, `class_size_warning`, `max_widget_nesting`, `multi_line_ternary`, `prefer_bool_default`, `prefer_map_or_null`, `sort_constructor_params`; `avoid_naming_antipatterns` (`Model`); `prefer_arrow_except_build` (single-expression callbacks) |
+| INFO | `always_spread_in_collections`, `avoid_abstract_name_prefix`, `blank_line_before_emit`, `blank_line_before_return`, `bloc_inline_event_handler`, `bloc_listener_builder_usage`, `class_size_warning`, `match_file_name_to_class`, `max_widget_nesting`, `multi_line_ternary`, `no_manual_bloc_hierarchy`, `no_manual_copy_with`, `prefer_bool_default`, `prefer_map_or_null`, `prefer_named_parameters`, `sort_constructor_params`; `avoid_naming_antipatterns` (`Model`); `prefer_arrow_except_build` (single-expression callbacks) |

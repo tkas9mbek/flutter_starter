@@ -4,7 +4,6 @@ import 'package:starter_uikit/l10n/generated/l10n.dart';
 import 'package:starter_uikit/models/exception_ui_model.dart';
 
 /// Maps domain exceptions to UI models with localization.
-///
 /// Methods are auto-generated from @ExceptionUiConfig annotations.
 /// Run: dart run utils/generators/generate_exception_mapper.dart
 class ExceptionUiMapper {
@@ -50,7 +49,10 @@ class ExceptionUiMapper {
       snackbarDescription:
           message ?? _localizer.errorMessageDefaultRequestError,
       title: _localizer.errorMessageErrorWhileRequesting,
-      canRetry: true,
+      canRetry: ServerException(
+        statusCode: statusCode,
+        message: message,
+      ).canRetry,
     );
   }
 

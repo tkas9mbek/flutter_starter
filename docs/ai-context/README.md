@@ -22,7 +22,7 @@ directory (plans, reviews) is scratch and usually absent — don't rely on it.
 - [git.md](git.md) - branch, commit, PR naming. Source: [git workflow](../rules/git_workflow.md).
 - [estimation.md](estimation.md) - estimates. Source: [estimation](../guides/estimation.md).
 
-Also: [deployment.md](../guides/deployment.md) (CI/CD: TestFlight + Firebase App Distribution).
+Also: [deployment.md](../guides/deployment.md) (CI/CD: TestFlight + Firebase App Distribution); [common_problems.md](../guides/common_problems.md) (recipes: sign-out, stale data across screens, form errors).
 
 ## Fast Loading Paths
 
@@ -39,12 +39,14 @@ Shape every `docs/ai-context/<topic>.md` the same way:
 | Rule | As done today |
 |---|---|
 | Title + one-line source pointer | `# Testing — AI Context` / `Concise rules. Full guide: [../guides/testing.md](../guides/testing.md).` |
-| Rule IDs with a topic prefix, in a table | `A1`-`A8` architecture, `T1`-`T8` testing, `S1`-`S9` style, `M1`-`M10` mocking, `PAG-1`…`PAG-9`, `POLY-1`…`POLY-10`; review IDs `ARCH/BLOC/EXC/UI/NAME/FILE/TEST/STYLE/REUSE/MODEL-n` |
+| Rule IDs with a topic prefix, in a table | `A1`-`A8` architecture, `T1`-`T9` testing, `S1`-`S9` style, `M1`-`M10` mocking, `PAG-1`…`PAG-9`, `POLY-1`…`POLY-10`; review IDs `ARCH/BLOC/EXC/UI/NAME/FILE/TEST/STYLE/REUSE/MODEL-n` |
 | IDs are stable keys | Append (`T9`); never renumber or reuse — reviews, prompts and `TODO`s cite them |
 | Tables over prose; one example per pattern, ≤ ~30 lines | `bloc.md` shows one simple and one nested-status state |
 | Pointer, not duplication; a `Don't` list at the end | Link the guide section; each `Don't` is a concrete anti-pattern |
 | Size | Aim under ~150 lines; `code_review.md` is the largest |
 
+- **One owner doc per topic.** Each rule is explained in one `docs/guides/` or `docs/rules/` file; other docs state it in a line and link there.
+- **No auto-commit.** Agents commit or push only when the user asks ([git.md](git.md)).
 - **Source doc wins on conflict.** `docs/guides/` / `docs/rules/` are the source (BLoC rules live only in [`rules/bloc.md`](../rules/bloc.md)); fix the compact file (and `AGENTS.md`) and flag it in the PR.
 - **`AGENTS.md` and `ai-context` stay in sync.** `AGENTS.md` repeats the `A*`, `T*`, `S*` tables and the BLoC / exception / git summaries — a rule change edits both, same wording, same ID.
 - **`[lint]` in `code_review.md`** means `starter_lints` / the analyzer catches it; reviewers skip it.

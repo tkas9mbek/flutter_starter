@@ -15,7 +15,7 @@ Every REST/platform `DataSource` has an offline `Mock*DataSource` twin; `useMock
 | M5 | `MockNetworkBehavior` is a constructor argument, resolved in the module via `getIt<MockNetworkBehavior>()` (registered once in `DataModule` — the single place to tune wait / failure rate). Tests pass `MockNetworkBehavior.instant()`. |
 | M6 | A failure is an `AppException` subtype carrying the **backend's** text (`ServerException(statusCode: 404, message: 'Task not found')`). Never `UnimplementedError`, never a localized/UI string — the UI decides the copy. |
 | M7 | Sentinel inputs select outcomes (`MockAuthScenarios.wrongOtp`); name them in the scenarios file, no magic literals in the twin. |
-| M8 | Platform twins with no I/O (`MockMessagingDataSource`, `MockPushTokenDataSource`) skip `simulate()`. |
+| M8 | Platform twins with no I/O (`MockMessagingDataSource`, `MockPushTokenDataSource`, `MockConnectivityDataSource`, `MockAttachmentPickerDataSource`) skip `simulate()`. |
 | M9 | Tests: the feature-flow test (`T2`) wires the real twin with `.instant()`; sentinel branches are covered through that flow. Never unit-test a twin or its fault-injection trigger. |
 | M10 | Pick twin vs prod with `mockOrProd(mock: …, prod: …)` (`lib/core/di/mock_or_prod.dart`) passed to `registerFactory` / `registerLazySingleton`. Plain `if` only when the condition differs from `useMock` (e.g. `useMock \|\| !FirebaseConfig.enabled`). |
 
@@ -40,6 +40,12 @@ class MockTaskDataSource implements TaskDataSource {
   }
 }
 ```
+
+## Variations
+
+- Progress (upload): one `simulate()`, then `delay()` before each `onProgress` step.
+- Platform picker behind `domain/`: twin via `mockOrProd`, no `simulate()`, canned files served in turn (`MockAttachmentPickerDataSource`).
+- Sentinels: `MockAuthScenarios.wrongOtp`; `MockNoteScenarios.brokenSecondPageQuery` / `unreachableUrl` / `rejectedByServerFileName`.
 
 ## Don't
 

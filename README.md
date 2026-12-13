@@ -1,6 +1,6 @@
 # Flutter Starter Template
 
-> **Version 3.1.0** - [View Changelog](CHANGELOG.md)
+> **Version 3.3.0** - [View Changelog](CHANGELOG.md)
 
 A production-ready Flutter template for building small to medium-sized applications.
 
@@ -24,25 +24,27 @@ This template provides a complete, production-ready foundation with:
 - **BLoC state management** with Freezed
 - **Repository pattern** with abstract DataSources
 - **Dependency injection** with GetIt (modular configuration)
-- **Repository executors** with decorator pattern (retry, caching, error handling)
+- **Repository executors** with decorator pattern (retry, error handling), plus a `RepositoryCache` collaborator
 - **Two-layer exception handling** (domain exceptions + UI models)
 
 ### Features
-- **Authentication flow** (phone login with OTP, registration, token management)
-- **User profile** management
-- **Settings** (theme toggle, language selection)
-- **Task management** with calendar (example feature)
+- **Authentication flow** (phone login with OTP, registration, token management); the native splash stays until the first screen is known
+- **Account** (user profile, theme and language settings)
+- **Task management** with calendar (the basic example feature)
+- **Notebook** with five note kinds, search, filters and file uploads (the polymorphism example)
+- **Patterns** (dev builds): a "Why is this built this way?" button on each screen, plus a list of all patterns
+- **Offline banner** when the device loses its connection
+- **Dev menu** (environment, theme, language, text scale, floating log pill, request log, UI Kit examples, Patterns), opened by tapping the login screen 7 times
 - **Flat navy design system** (light/dark mode, role-token theme, bordered surfaces)
 - **Localization** (English & Russian)
-- **Environment configuration** (mock, dev, prod) with an in-app HTTP request logger on non-prod builds
+- **Environment configuration** (mock, dev, prod); non-prod builds float an environment pill over the screen that toggles an in-app HTTP request log
 - **Offline mock environment** (`Mock*DataSource` twins with configurable latency/failures)
 - **Crash reporting** (Crashlytics, off by default behind `FirebaseConfig`)
 - **CI/CD** to TestFlight and Firebase App Distribution
 
 ### Code Quality
-- **680+ tests passing** (100% pass rate)
-- **Comprehensive BLoC and integration tests**
-- **Full-stack integration testing** for all features
+- **Tests** for BLoCs, repositories, data sources and full-stack flows
+- **Architecture specs** that fail the build on a broken layer or feature boundary
 - **Zero analyzer warnings**
 - **Custom lint rules** (starter_lints package)
 - **Extensive documentation** (CLAUDE.md + /docs)
@@ -68,9 +70,9 @@ fvm flutter run
 
 ### First 10-Minute Bootstrap Checklist
 
-1. Update API base URLs in `lib/core/global/core_consts.dart` (a debug-only assert blocks a non-mock environment from running against the placeholder `example.com` hosts)
+1. Update API base URLs in `lib/core/global/core_consts.dart` (while a host is still the `example.com` placeholder, every build refuses a dev-menu switch to that environment; a debug-only assert also catches a stored one at startup)
 2. Update store URLs in `lib/core/global/core_consts.dart`
-3. Confirm environment defaults (`mock`, `dev`, `prod`) in `lib/features/application/environment/model/app_environment.dart`
+3. Confirm environment defaults (`mock`, `dev`, `prod`) in `lib/core/environment/model/app_environment.dart`
 4. Set your app version in `pubspec.yaml` and keep `CoreConsts.appVersion` in sync
 5. Run code generation if you changed models/routes/localization:
    - `fvm flutter pub run build_runner build --delete-conflicting-outputs`
@@ -78,19 +80,20 @@ fvm flutter run
 
 ## CI
 
-GitHub Actions is configured in `.github/workflows/ci.yml` and runs:
+The workflows ship disabled, so nothing runs until you turn one on. Rename
+`.github/workflows/ci.yml.example` to `ci.yml` and uncomment it. It then runs:
 
 1. `flutter pub get`
 2. `dart run custom_lint --no-fatal-infos --no-fatal-warnings`
-3. `flutter analyze`
-4. `flutter test --concurrency 4` (in CI, one parallel job per package in a matrix)
+3. `flutter analyze --no-pub --no-fatal-warnings --no-fatal-infos`
+4. `flutter test`, one parallel job per package, then a slowest-tests report
+5. The `starter_lints` fixtures and unit tests
 
-Optional strict lint gate:
+For a strict lint gate, use **Run workflow** (`workflow_dispatch`) with `strict_lint = true`: warnings become
+fatal and infos are reported.
 
-- Use **Run workflow** (`workflow_dispatch`) with `strict_lint = true` to run `dart run custom_lint --no-fatal-infos` (fatal warnings, infos reported).
-
-Once CI is green on `main`, `.github/workflows/release.yml` ships an iOS build to TestFlight and an Android build to
-Firebase App Distribution (fastlane). Secrets, local deploy and runner choice:
+`release.yml.example` ships an iOS build to TestFlight and an Android build to Firebase App Distribution
+(fastlane) once CI is green on `main`. Setup, secrets and runner choice:
 [docs/guides/deployment.md](docs/guides/deployment.md).
 
 ---
@@ -100,43 +103,55 @@ Firebase App Distribution (fastlane). Secrets, local deploy and runner choice:
 ```
 flutter_starter/
 ├── lib/
-│   ├── core/              # App-wide configuration
-│   │   ├── global/        # Constants (API URLs, etc.), DI globals
+│   ├── core/              # App-wide code, not tied to one feature
+│   │   ├── connectivity/  # Offline banner
+│   │   ├── data/          # Dio setup
+│   │   ├── dev_tools/     # Dev menu
 │   │   ├── di/            # Dependency injection modules
-│   │   ├── router/        # Navigation (auto_route)
+│   │   ├── environment/   # mock / dev / prod and the switcher
+│   │   ├── global/        # Constants (API URLs, etc.), DI globals
 │   │   ├── notifications/ # Push notifications
-│   │   └── remote_config/ # Remote config (Firebase or asset-backed)
+│   │   ├── preferences/   # Theme and language choice
+│   │   ├── remote_config/ # Remote config (Firebase or asset-backed)
+│   │   ├── router/        # Navigation (auto_route)
+│   │   └── teaching/      # Pattern catalog, "Why" sheet, Patterns screen
 │   │
 │   ├── features/          # Feature modules
-│   │   ├── auth/          # Authentication (login, registration)
-│   │   ├── profile/       # User profile
-│   │   ├── settings/      # App settings (theme, language)
-│   │   ├── task/          # Example feature (task management)
-│   │   └── application/   # App shell, environment switcher, dev menu
+│   │   ├── account/       # User profile and settings
+│   │   ├── application/   # App shell: composes the other features
+│   │   ├── auth/          # Authentication (login, registration, session)
+│   │   ├── note/          # Notebook: polymorphism example
+│   │   └── task/          # Basic example feature (task management)
 │   │
 │   ├── l10n/              # Localization files
+│   ├── resources/         # Generated asset references (spider)
 │   └── main.dart          # App entry point
 │
 ├── packages/
 │   ├── starter_toolkit/   # Shared utilities and data infrastructure
-│   │   ├── data/          # API client, exceptions, executors, cache, mock behavior
-│   │   ├── utils/         # Helpers, validators, formatters, crash reporter
+│   │   ├── lib/data/      # API client, exceptions, executors, cache, mock behavior
+│   │   ├── lib/utils/     # Helpers, validators, formatters, crash reporter
 │   │   └── README.md
 │   │
 │   ├── starter_uikit/     # Flutter UI components
-│   │   ├── widgets/       # Reusable widgets
-│   │   ├── theme/         # AppColors, AppTheme tokens, AppRadii, text styles
-│   │   ├── example/       # Demo app (widget gallery)
+│   │   ├── lib/widgets/   # Reusable widgets
+│   │   ├── lib/theme/     # AppColors, AppTheme tokens, AppRadii, text styles
+│   │   ├── lib/example/   # Demo app (widget gallery)
 │   │   └── README.md
 │   │
 │   ├── request_logger/    # In-app HTTP request logger (Dio interceptor + UI)
-│   │   └── lib/           # interceptor/, data/, screen/, widget/, controller/
+│   │   └── README.md
 │   │
-│   └── starter_lints/     # Custom lint rules
-│       ├── lib/src/lints/ # Lint implementations
-│       └── README.md
+│   ├── starter_lints/     # Custom lint rules
+│   │   ├── lib/src/lints/ # Lint implementations
+│   │   ├── lint_fixtures/ # Cases the rules must and must not report
+│   │   └── README.md
+│   │
+│   └── starter_test_support/ # Shared test helpers
 │
-├── test/                  # Tests (680+ tests across the app and packages)
+├── test/                  # App tests, including test/architecture/
+├── assets/                # App images, icons, remote config defaults
+├── utils/                 # deploy/, generators/, lint_report/, testing/ (coverage, slow tests)
 ├── docs/                  # Documentation
 ├── AGENTS.md              # AI assistant guide (canonical rules, tool-agnostic)
 ├── CLAUDE.md              # Claude Code-specific pointer to AGENTS.md
@@ -167,8 +182,10 @@ features/feature_name/
 │   └── x_module.dart
 │
 └── ui/                    # Presentation layer: subfeature folders only
+    ├── common/            # Widgets and BLoCs that several subfeatures share
     └── {subfeature}/
         ├── bloc/          # BLoC (state management)
+        ├── model/         # UI models
         ├── screen/        # UI screens
         └── widget/        # UI widgets
 ```
@@ -187,15 +204,15 @@ Type-safe HTTP client with response-based methods:
 ```dart
 // Clear intent - returns User object
 final user = await client.requestJson<User>(
-method: HttpMethod.get,
-path: '/users/123',
-fromJson: User.fromJson,
+  method: HttpMethod.get,
+  path: '/users/123',
+  fromJson: User.fromJson,
 );
 
 // Clear intent - returns void
 await client.requestVoid(
-method: HttpMethod.delete,
-path: '/users/123',
+  method: HttpMethod.delete,
+  path: '/users/123',
 );
 ```
 
@@ -273,24 +290,14 @@ The template includes comprehensive tests:
 # Run all tests
 fvm flutter test --concurrency 4
 
-# Run with coverage
-fvm flutter test --coverage --concurrency 4
-
-# View coverage report
-genhtml coverage/lcov.info -o coverage/html
+# Logic coverage, with generated and wiring files left out
+utils/testing/coverage.sh
 open coverage/html/index.html
 ```
 
-**Test Summary:**
-- **680+ tests** across the app and the packages (`starter_toolkit`, `starter_uikit`, `request_logger`; `starter_lints` has none)
-- Unit tests (BLoC, repositories, data sources) and full-stack integration tests per feature
-
-**Integration Test Coverage:**
-- ✅ Auth (LoginBloc, RegistrationBloc)
-- ✅ Task (CalendarBloc, TasksListBloc, TaskDeleteBloc)
-- ✅ Profile (UserBloc)
-- ✅ Settings (LanguageCubit, ThemeCubit)
-- ✅ Application (EnvironmentCubit)
+Each feature has BLoC, repository, data source and integration-flow tests under `test/features/`.
+`test/architecture/` checks layer and feature boundaries. Smoke-test the running app with
+[docs/guides/quick_regression.md](docs/guides/quick_regression.md).
 
 ---
 
@@ -308,7 +315,8 @@ dart run utils/generators/generate_exception_mapper.dart
 # Localization files
 fvm flutter --no-color pub global run intl_utils:generate
 
-# Asset references (run inside packages/starter_uikit — spider.json is package-scoped)
+# Asset references: the app (root spider.json) and the UIKit (its own spider.json)
+spider build
 cd packages/starter_uikit && spider build
 ```
 
@@ -356,24 +364,33 @@ are not dependencies of this template.
 ### Request Logger (In-App HTTP Logger)
 
 **What it provides:**
-- `RequestLogger.dioInterceptor()` capturing requests, responses and errors (last 50 calls, in memory)
-- Redaction of `Authorization` headers and token fields before anything is stored
-- Log list and details screens with a JSON viewer, opened from the environment banner button
+- `RequestLogger.dioInterceptor()` capturing requests, responses and errors (last 100 calls, in memory)
+- Redaction of credential headers, token and password fields and OTP codes before anything is stored
+- Log list and details screens with search, filters, a JSON viewer and "Copy cURL"
+- Toggled by the environment pill or the optional floating pill; also opened from the dev menu
+- In the app, a settings action in the log's top bar opens the dev menu
 
-Wired into Dio and the banner only in environments with `showBanner` (`dev`, `mock`), never in `prod`.
+Wired into Dio and the environment pill only in environments with `showBanner` (`dev`, `mock`), never in `prod`.
 
 **Use it for:** Inspecting backend traffic on a test build without a proxy
 
+[📖 Request Logger Documentation](packages/request_logger/README.md)
+
 ### Starter Lints (Custom Lint Rules)
 
-**What it provides:** 19 custom `custom_lint` rules covering widget structure,
-BLoC discipline, naming, formatting, and theming — see
+**What it provides:** custom `custom_lint` rules covering widget structure,
+BLoC discipline, layer boundaries, naming, formatting and theming — see
 [packages/starter_lints/README.md](packages/starter_lints/README.md) for the
 full list with examples.
 
 **Use it for:** Enforcing consistent code style across the project
 
 [📖 Lints Documentation](packages/starter_lints/README.md)
+
+### Starter Test Support
+
+`packages/starter_test_support` holds test helpers the app and the packages share: `MockJsonApi`, `settle`,
+`FieldEditor`, `dispatchTwiceWhileHeld` and a fake Dio adapter.
 
 ---
 
@@ -387,18 +404,20 @@ The template includes extensive documentation:
 - **[Architecture Guide](docs/guides/architecture.md)** - Three-layer architecture, dependency inversion
 - **[BLoC Rules](docs/rules/bloc.md)** - Freezed states/events, state shapes, handler rules, UI integration
 - **[Code Review Guide](docs/guides/code_review.md)** - Severity-based review checklist
+- **[Common Problems](docs/guides/common_problems.md)** - Recipes: sign-out, stale data across screens, form errors, large text
 - **[Deployment Guide](docs/guides/deployment.md)** - TestFlight & Firebase App Distribution CI/CD, fastlane, secrets
 - **[Estimation Guide](docs/guides/estimation.md)** - Story-point estimation method
 - **[Mocking Guide](docs/guides/mocking.md)** - `Mock*DataSource` twins, scenarios, `MockNetworkBehavior`
+- **[Networking Guide](docs/guides/networking.md)** - The two Dio clients, interceptor order, proxy
 - **[Pagination Guide](docs/guides/pagination.md)** - `PaginatedData`, load-more, refresh
 - **[Polymorphism Guide](docs/guides/polymorphism.md)** - Sealed/UI-model patterns instead of repeated enum switches
+- **[Quick Regression](docs/guides/quick_regression.md)** - Manual smoke pass over the running app
 - **[Repository Executor Guide](docs/guides/repository_executor.md)** - Error handling, retry, caching composition
 - **[Exception Handling](docs/guides/exception_handling.md)** - Two-layer exception system, code generation
 - **[Structure Guide](docs/guides/structure.md)** - File organization, feature layout
 - **[Testing Guide](docs/guides/testing.md)** - Testing strategies, patterns, best practices
 - **[Code Standards](docs/rules/code_standards.md)** - Objective, tool-enforced, and architecture rules + lint mapping
 - **[Code Preferences](docs/rules/code_preferences.md)** - Personal/AI-session stylistic conventions
-- **[BLoC File Rules](docs/rules/bloc.md)** - File layout & basic flow
 - **[Git Workflow](docs/rules/git_workflow.md)** - Branch / commit / PR naming
 - **[Naming Conventions](docs/rules/naming.md)** - Consistent naming patterns
 - **[UIKit Rules](docs/rules/uikit.md)** - Token-only theming, widget folder layout, gallery + test per widget
@@ -411,9 +430,9 @@ The template includes extensive documentation:
 
 1. Create feature directory: `lib/features/my_feature/`
 2. Follow the feature structure pattern (data, domain, model, ui, configs)
-3. Create DI module extending `AppModule`
-4. Register module in `app_configurator.dart`
-5. Add routes to `app_router.dart`
+3. Create DI module extending `AppModule` (see `AccountModule` in `lib/features/account/configs/`)
+4. Register module in `lib/core/di/app_configurator.dart`
+5. Add routes to `lib/core/router/app_router.dart`
 6. Write tests in `test/features/my_feature/`
 
 ### Customize Theme
@@ -428,10 +447,10 @@ Preview changes in the UIKit example app (gallery). Widgets must read `AppTheme`
 
 ### Add Localizations
 
-1. Add language code to `pubspec.yaml` → `flutter_intl:`
-2. Create `lib/l10n/intl_[lang].arb`
-3. Run: `fvm flutter --no-color pub global run intl_utils:generate`
-4. Repeat for toolkit and uikit packages
+1. Create `lib/l10n/intl_[lang].arb`
+2. Run: `fvm flutter --no-color pub global run intl_utils:generate`
+3. Repeat in `packages/starter_toolkit` and `packages/starter_uikit`
+4. Add the language to `languageOptionsAvailable` (`lib/core/preferences/model/language_option.dart`)
 
 ---
 
@@ -499,12 +518,9 @@ Preview changes in the UIKit example app (gallery). Widgets must read `AppTheme`
 **Testing:**
 - bloc_test
 - mocktail
-- http_mock_adapter
 
 ---
 
 ## License
 
-No license file is currently included — treat this repository as all-rights-reserved
-until one is added. Add a `LICENSE` file matching your intended terms (e.g. MIT)
-before relying on others being able to freely use or fork this template.
+[MIT](./LICENSE). The bundled [Inter](https://github.com/rsms/inter) font keeps its own [SIL Open Font License](./packages/starter_uikit/assets/fonts/Inter/LICENSE.txt).

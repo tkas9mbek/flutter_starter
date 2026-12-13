@@ -14,7 +14,7 @@ Comments and dartdoc only. You never change what the code does.
 Apply the comment-rules skill to every decision. Core rules: max 120 chars per line;
 smallest comment that explains the non-obvious; remove comments that are obvious or
 restate a self-explanatory name. Work one file at a time. After each
-file run `fvm flutter analyze` on its package — any new finding means you changed
+file run `fvm flutter analyze` and `fvm dart run custom_lint` on its package — any new finding means you changed
 behavior: revert and redo.
 
 Report: files touched, comments added, comments removed, per file. Nothing else.

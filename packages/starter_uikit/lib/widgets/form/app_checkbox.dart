@@ -1,3 +1,5 @@
+// ignore_for_file: match_file_name_to_class — public widget path; renaming it would break package imports
+
 import 'package:flutter/material.dart';
 import 'package:starter_uikit/theme/app_colors.dart';
 import 'package:starter_uikit/theme/app_radii.dart';
@@ -65,8 +67,7 @@ class AppCheckBox extends StatelessWidget {
   }
 }
 
-// The icon set's tick is a filled square with a cut-out, which cannot sit on
-// a primary fill, so the check stroke is painted directly.
+// The icon set's tick is a cut-out square that cannot sit on a primary fill, so the stroke is painted.
 class _TickPainter extends CustomPainter {
   const _TickPainter(this.color);
 

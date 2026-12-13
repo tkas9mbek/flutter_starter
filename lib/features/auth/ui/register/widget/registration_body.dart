@@ -7,11 +7,13 @@ import 'package:starter_uikit/widgets/text/title_subtitle.dart';
 
 class RegistrationBody extends StatelessWidget {
   const RegistrationBody({
+    required this.loading,
     required this.onLoginTap,
     required this.onRegisterPressed,
     super.key,
   });
 
+  final bool loading;
   final VoidCallback onLoginTap;
   final VoidCallback onRegisterPressed;
 
@@ -33,6 +35,7 @@ class RegistrationBody extends StatelessWidget {
             const SizedBox(height: 24),
             AppElevatedButton.big(
               context: context,
+              loading: loading,
               text: localizer.toRegister,
               onPressed: onRegisterPressed,
             ),

@@ -1,14 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:starter_uikit/theme/app_colors.dart';
 
-/// Makes any [child] tappable the accessible way: an [InkWell], so the child
-/// can be focused with a keyboard, wrapped in semantics that tell screen
-/// readers it is a button, with [semanticLabel] when the child has no text
-/// (an icon).
-///
-/// Use it instead of a bare `GestureDetector`, which a screen reader and a
-/// keyboard cannot reach. There is no splash or hover tint (flat design); only
-/// a keyboard focus is drawn.
+/// Makes [child] tappable the accessible way: a focusable [InkWell] announced
+/// as a button, with [semanticLabel] for an icon. Use it instead of a bare
+/// `GestureDetector`; flat, so only a keyboard focus is drawn.
 class AppTapArea extends StatelessWidget {
   const AppTapArea({
     required this.child,

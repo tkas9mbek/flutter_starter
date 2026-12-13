@@ -1,0 +1,24 @@
+name: starter_test_support
+
+description: "Dev-only fakes shared by app and package tests. List it under dev_dependencies only."
+
+publish_to: 'none'
+
+version: 0.1.0
+
+resolution: workspace
+
+environment:
+  sdk: ^3.12.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_test:
+    sdk: flutter
+  bloc:
+  dio:
+  starter_toolkit:
+
+flutter:
+  uses-material-design: true

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
+import 'package:starter_uikit/widgets/misc/app_tap_area.dart';
 import 'package:starter_uikit/widgets/size/safe_vertical_box.dart';
 
 /// A single bottom navigation destination showing an SVG icon above its
@@ -29,9 +30,9 @@ class BottomNavItem extends StatelessWidget {
     final color = isActive ? theme.accent : theme.textTertiary;
 
     return Expanded(
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
+      child: AppTapArea(
         onTap: onTap,
+        selected: isActive,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
@@ -46,7 +47,15 @@ class BottomNavItem extends StatelessWidget {
               colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
             ),
             const SizedBox(height: 4),
-            Text(title, style: textStyles.mediumBody12.copyWith(color: color)),
+            MediaQuery.withClampedTextScaling(
+              maxScaleFactor: 1.3,
+              child: Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: textStyles.mediumBody12.copyWith(color: color),
+              ),
+            ),
             const SafeVerticalBox(height: 8, bottom: true),
           ],
         ),

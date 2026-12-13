@@ -23,16 +23,22 @@ class TaskCreateForm {
   static const String startTimeField = 'startTime';
   static const String endTimeField = 'endTime';
 
+  // An unset time passes: the required check reports it, not this rule.
+  static bool endsAfterStart(TimeOfDay? start, TimeOfDay? end) =>
+      start == null ||
+      end == null ||
+      end.hour * 60 + end.minute > start.hour * 60 + start.minute;
+
   final String title;
   final String description;
   final DateTime date;
   final TimeOfDay startTime;
   final TimeOfDay endTime;
 
-  DateTime get startDateTime => _onDate(startTime);
+  DateTime get startDateTime => _combineWithDate(startTime);
 
-  DateTime get endDateTime => _onDate(endTime);
+  DateTime get endDateTime => _combineWithDate(endTime);
 
-  DateTime _onDate(TimeOfDay time) =>
+  DateTime _combineWithDate(TimeOfDay time) =>
       DateTime(date.year, date.month, date.day, time.hour, time.minute);
 }
