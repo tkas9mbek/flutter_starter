@@ -15,9 +15,6 @@ import 'package:starter_uikit/theme/app_theme.dart';
 import 'package:starter_uikit/theme/theme_data_from_theme.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
 
-/// The MaterialApp shell: resolves the active theme from the selected
-/// language/theme options and wires routing, localization, and the global
-/// route/app wrappers.
 class ThemedMaterialApp extends StatelessWidget {
   const ThemedMaterialApp({
     required this.router,
@@ -50,7 +47,13 @@ class ThemedMaterialApp extends StatelessWidget {
           theme: AppTheme.dark(),
           textStyles: AppTextStyles(AppTheme.dark()),
         ),
-        routerDelegate: router.delegate(),
+        routerDelegate: router.delegate(
+          deepLinkBuilder: (link) => GlobalRouteWrapper.resolveLaunchLink(
+            context,
+            link: link,
+            router: router,
+          ),
+        ),
         routeInformationParser: router.defaultRouteParser(),
         localizationsDelegates: const [
           Localizer.delegate,

@@ -11,7 +11,8 @@ import 'package:starter/features/application/application.dart';
 import 'package:starter_toolkit/utils/crash/crash_reporter.dart' as crash;
 
 Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  // Keeps the native splash up until resolveLaunchLink has placed the first screen.
+  WidgetsFlutterBinding.ensureInitialized().deferFirstFrame();
 
   if (FirebaseConfig.enabled) {
     await _configureFirebaseCrashReporting();
@@ -26,8 +27,7 @@ Future<void> _configureFirebaseCrashReporting() async {
   try {
     await Firebase.initializeApp();
 
-    // Debug builds report to the console instead, so local crashes don't
-    // pollute the dashboard.
+    // Debug builds report to the console instead, so local crashes don't pollute the dashboard.
     await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(
       !kDebugMode,
     );
