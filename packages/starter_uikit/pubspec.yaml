@@ -55,39 +55,39 @@ flutter:
     - assets/fonts/
 
   fonts:
-    - family: SFUIText
+    - family: Inter
       fonts:
-        - asset: assets/fonts/SFUIText/SFUIText-Bold.ttf
-          weight: 700
-        - asset: assets/fonts/SFUIText/SFUIText-BoldItalic.ttf
-          weight: 700
-          style: italic
-        - asset: assets/fonts/SFUIText/SFUIText-Heavy.ttf
-          weight: 900
-        - asset: assets/fonts/SFUIText/SFUIText-HeavyItalic.ttf
-          weight: 900
-          style: italic
-        - asset: assets/fonts/SFUIText/SFUIText-Light.ttf
+        - asset: assets/fonts/Inter/Inter-Light.ttf
           weight: 300
-        - asset: assets/fonts/SFUIText/SFUIText-LightItalic.ttf
+        - asset: assets/fonts/Inter/Inter-LightItalic.ttf
           weight: 300
           style: italic
-        - asset: assets/fonts/SFUIText/SFUIText-Medium.ttf
-          weight: 500
-        - asset: assets/fonts/SFUIText/SFUIText-MediumItalic.ttf
-          weight: 500
-          style: italic
-        - asset: assets/fonts/SFUIText/SFUIText-Regular.ttf
+        - asset: assets/fonts/Inter/Inter-Regular.ttf
           weight: 400
-        - asset: assets/fonts/SFUIText/SFUIText-RegularItalic.ttf
+        - asset: assets/fonts/Inter/Inter-Italic.ttf
           weight: 400
           style: italic
-        - asset: assets/fonts/SFUIText/SFUIText-Semibold.ttf
+        - asset: assets/fonts/Inter/Inter-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Inter/Inter-MediumItalic.ttf
+          weight: 500
+          style: italic
+        - asset: assets/fonts/Inter/Inter-SemiBold.ttf
           weight: 600
-        - asset: assets/fonts/SFUIText/SFUIText-SemiboldItalic.ttf
+        - asset: assets/fonts/Inter/Inter-SemiBoldItalic.ttf
           weight: 600
           style: italic
-          
+        - asset: assets/fonts/Inter/Inter-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Inter/Inter-BoldItalic.ttf
+          weight: 700
+          style: italic
+        - asset: assets/fonts/Inter/Inter-Black.ttf
+          weight: 900
+        - asset: assets/fonts/Inter/Inter-BlackItalic.ttf
+          weight: 900
+          style: italic
+
 flutter_intl:
   enabled: true
   main_locale: en

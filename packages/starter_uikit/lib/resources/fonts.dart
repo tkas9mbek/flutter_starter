@@ -3,5 +3,5 @@ part of 'resources.dart';
 class FontFamily {
   FontFamily._();
 
-  static const String sfuitext = 'SFUIText';
+  static const String inter = 'Inter';
 }

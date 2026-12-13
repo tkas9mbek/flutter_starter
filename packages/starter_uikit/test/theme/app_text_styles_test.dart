@@ -53,7 +53,7 @@ void main() {
         expect(
           style.fontFamily,
           'packages/${UiConsts.package}/'
-          '${FontFamily.sfuitext}',
+          '${FontFamily.inter}',
         );
       }),
     ),
