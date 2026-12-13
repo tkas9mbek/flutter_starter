@@ -46,7 +46,6 @@ test/core/di_graph_test.dart              # DI smoke (app-wide)
 test/uikit/uikit_widgets_smoke_test.dart  # data-driven widget smoke table (app-wide)
 test/support/
 ├── pump.dart      # wrapApp() / wrapWidget() for widget smokes
-├── finders.dart   # shared finders
 ├── fixtures.dart  # fixtureMap/List(feature, file)  +  sharedFixtureMap/List(file)
 └── assets/        # shared cross-feature fixtures (create when a fixture is used by 2+ features)
 ```

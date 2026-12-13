@@ -42,7 +42,7 @@ test/core/di_graph_test.dart              # DI smoke (app-wide)
 test/uikit/uikit_widgets_smoke_test.dart  # data-driven widget smoke table (app-wide)
 packages/starter_uikit/test/widgets/<category>/<widget>_test.dart  # behavior tests, `tester.pumpApp(...)` from packages/starter_uikit/test/support/pump_app.dart
 packages/{starter_toolkit,starter_lints,starter_test_support,request_logger}/test/   # package-local unit tests
-test/support/{pump,fixtures,finders}.dart # wrapApp()/wrapWidget()/pumpTall()/visibleTexts(); fixtureMap/List(feature, file), sharedFixtureMap/List(file); finders
+test/support/{pump,fixtures}.dart         # wrapApp()/wrapWidget()/pumpTall()/visibleTexts(); fixtureMap/List(feature, file), sharedFixtureMap/List(file)
 test/support/assets/                      # shared cross-feature fixtures — create when 2+ features use one
 ```
 
