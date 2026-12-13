@@ -70,7 +70,7 @@ fvm flutter run
 
 ### First 10-Minute Bootstrap Checklist
 
-1. Update API base URLs in `lib/core/global/core_consts.dart` (a debug-only assert blocks a non-mock environment from running against the placeholder `example.com` hosts)
+1. Update API base URLs in `lib/core/global/core_consts.dart` (while a host is still the `example.com` placeholder, every build refuses a dev-menu switch to that environment; a debug-only assert also catches a stored one at startup)
 2. Update store URLs in `lib/core/global/core_consts.dart`
 3. Confirm environment defaults (`mock`, `dev`, `prod`) in `lib/core/environment/model/app_environment.dart`
 4. Set your app version in `pubspec.yaml` and keep `CoreConsts.appVersion` in sync

@@ -40,7 +40,7 @@ twenty fails on purpose, so retry once before you report a failure.
 
 | Case-ID | Do | Expect |
 |---|---|---|
-| APP-1 | In settings, switch the theme to dark and the language to Russian | Every tab follows, also after a restart |
+| APP-1 | On the profile tab, switch the theme to dark and the language to Russian | Every tab follows, also after a restart |
 | APP-2 | On the login screen, tap an empty area 7 times quickly | The dev menu opens |
 | APP-3 | In the dev menu, open `Request log` | The log opens; mock calls are not listed, they never reach Dio |
-| APP-4 | In settings, tap `Patterns`, then a `Why` button on any screen | The pattern list opens; the button opens a sheet for that screen |
+| APP-4 | On the profile tab, tap `Patterns`, then a `Why` button on any screen | The pattern list opens; the button opens a sheet for that screen |

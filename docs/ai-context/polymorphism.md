@@ -22,7 +22,7 @@ One `switch` per enum/sealed type per concern, in one place. The N-th copy is th
 ## Pattern (value variant — the common case)
 
 ```dart
-// lib/features/note/ui/feed/model/note_kind_ui_model.dart (abridged)
+// lib/features/note/ui/common/model/note_kind_ui_model.dart (abridged)
 class NoteKindUiModel {
   const NoteKindUiModel({required this.label, required this.icon});
 

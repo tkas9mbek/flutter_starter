@@ -48,8 +48,12 @@ final class ServerException extends AppException {
   @override
   String get name => 'Server';
 
+  // Only a transient failure is retried; any other 4xx would fail again the same way.
   @override
-  bool get canRetry => true;
+  bool get canRetry => switch (statusCode) {
+    null || 408 => true,
+    final code => code >= 500,
+  };
 }
 ```
 
@@ -128,7 +132,7 @@ class ExceptionUiMapper {
       description: message ?? _localizer.errorMessageDefaultRequestError,
       snackbarDescription: message ?? _localizer.errorMessageDefaultRequestError,
       title: _localizer.errorMessageErrorWhileRequesting,
-      canRetry: true,
+      canRetry: ServerException(statusCode: statusCode, message: message).canRetry,
     );
   }
 }

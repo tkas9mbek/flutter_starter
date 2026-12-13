@@ -64,7 +64,9 @@ See [`dio_proxy.dart`](../../lib/core/data/dio_proxy.dart).
 ## 6. Base URLs and timeouts
 
 Both live in [`core_consts.dart`](../../lib/core/global/core_consts.dart). The URLs are `example.com`
-placeholders, and `DataModule` asserts in debug builds that a non-mock environment does not use them.
+placeholders. A dev-menu switch to an environment that still uses one is refused in every build, before anything
+changes (`EnvironmentRepository.changeEnvironment`); `DataModule` also asserts it in debug builds, for an
+environment stored earlier.
 
 **Do now:** replace `prodBaseUrl` and `devBaseUrl`, then run the app in the dev environment and check the
 request log for your host.

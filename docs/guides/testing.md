@@ -51,7 +51,7 @@ test/support/
 └── assets/        # shared cross-feature fixtures (create when a fixture is used by 2+ features)
 ```
 
-Widget smokes live in the app-wide table; a per-feature `widget/` directory exists only for bespoke-finder tests (today under `account`, `note` and `task`, e.g. `test/features/account/widget/settings_screen_test.dart`, which asserts the rendered content of the settings menu). Helpers shared with the packages (`MockJsonApi`, `settle`, `FieldEditor`, `dispatchTwiceWhileHeld`) live in `packages/starter_test_support`. Shared `starter_uikit` widgets and the `request_logger` UI have behavior tests inside their own packages (`packages/starter_uikit/test/widgets/<category>/`, `packages/request_logger/test/`), run with `flutter test` from the package.
+Widget smokes live in the app-wide table; a per-feature `widget/` directory exists only for bespoke-finder tests (today under `account`, `auth`, `note` and `task`, e.g. `test/features/account/widget/profile_screen_test.dart`, which asserts the rendered content of the profile screen). Helpers shared with the packages (`MockJsonApi`, `settle`, `FieldEditor`, `dispatchTwiceWhileHeld`) live in `packages/starter_test_support`. Shared `starter_uikit` widgets and the `request_logger` UI have behavior tests inside their own packages (`packages/starter_uikit/test/widgets/<category>/`, `packages/request_logger/test/`), run with `flutter test` from the package.
 
 **Fixtures have two homes:** a fixture used by **one** feature lives in `test/features/<feature>/assets/` (load via `fixtureMap('<feature>', 'x.json')`); a fixture used by **several** features lives in `test/support/assets/` (load via `sharedFixtureMap('x.json')` — no feature, so there's no cross-feature path coupling). Never hand-roll a `File(...).readAsStringSync()` loader — use `test/support/fixtures.dart`.
 
@@ -354,7 +354,7 @@ smokeCases.forEach((name, build) {
 });
 ```
 
-**Grow the table from this repo's reused widgets** — each row guards every screen that embeds the widget. Good candidates beyond the uikit table: `TaskDateGroupCard` (task list), `CalendarHorizontalDatePicker` / `CalendarDatePickerItem` (calendar), `SectionHeader` / `AboutSettingsSection` (settings menu), `TaskDetailsContent` (task details). Reserve a separate bespoke-finder test only where the *content* (not just absence of a crash) is the contract — e.g. an empty task list rendering the empty state.
+**Grow the table from this repo's reused widgets** — each row guards every screen that embeds the widget. Good candidates beyond the uikit table: `TaskDateGroupCard` (task list), `CalendarHorizontalDatePicker` / `CalendarDatePickerItem` (calendar), `ProfileHeader` / `AboutSettingsSection` (profile), `TaskDetailsContent` (task details). Reserve a separate bespoke-finder test only where the *content* (not just absence of a crash) is the contract — e.g. an empty task list rendering the empty state.
 
 > Don't pump **bloc-driven full screens** (they create their bloc via `getIt`); that needs DI setup for little gain. Their child widgets are covered by the table above, their logic by the bloc test. If you must, register a stub bloc in `getIt` for that test.
 

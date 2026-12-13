@@ -6,8 +6,9 @@ each platform, how to run the same deploy locally, and how to switch runners.
 
 Everything in this guide ships as a **working-but-placeholder template**: no real Apple Developer,
 Firebase, or Android signing credentials exist for this starter. Bundle IDs, package names, team
-IDs, and similar values are placeholders (e.g. `com.example.starter`) — replace them with your
-app's real identifiers before this pipeline can actually deploy anything. `flutterfire configure`
+IDs, and similar values are placeholders (the app ships as `com.example.flutter_starter` on Android and
+`com.example.flutterStarter` on iOS, while the fastlane `Appfile`s default to `com.example.starter`) — replace them
+with your app's real identifiers before this pipeline can actually deploy anything. `flutterfire configure`
 has not been run and no cloud resources have been created; see each secret's row below for what you
 still need to provision.
 
@@ -134,11 +135,10 @@ persisted (see "Choosing a runner" for why the scripts don't auto-commit it).
 
 `release.yml` defaults to **GitHub-hosted runners** (`macos-14` for iOS, `ubuntu-latest` for
 Android) so the workflow works out of the box for anyone who forks this starter, with no
-infrastructure to provision. This is a deliberate deviation from `jetjat_mobile`'s CI/CD, which
-assumes a **self-hosted macOS runner** with certificates already loaded into a persistent keychain
-— faster (no per-run keychain setup, no GitHub-hosted macOS minute cost) but org-specific and not
-portable to a fresh fork. Favoring portability over that speed optimization is a judgment call, not
-an oversight.
+infrastructure to provision. A **self-hosted macOS runner** with certificates already loaded into a
+persistent keychain is faster (no per-run keychain setup, no GitHub-hosted macOS minute cost) but
+org-specific and not portable to a fresh fork. Favoring portability over that speed optimization is
+a judgment call, not an oversight.
 
 To switch to a self-hosted runner:
 
@@ -150,12 +150,11 @@ To switch to a self-hosted runner:
    already has what's needed — and drop `IOS_DIST_CERTIFICATE_BASE64` /
    `IOS_DIST_CERTIFICATE_PASSWORD` / `IOS_PROVISIONING_PROFILE_BASE64` from the secrets you export
    to that job.
-4. Consider unlocking/extending the keychain timeout at the start of the job instead (see
-   `jetjat_mobile`'s `.github/workflows/testflight.yml` for the exact `security` commands), since a
-   persistent keychain can still lock on sleep/screen-lock between runs.
+4. Unlock the keychain and extend its timeout at the start of the job (`security unlock-keychain`,
+   `security set-keychain-settings`), since a persistent keychain can still lock on
+   sleep/screen-lock between runs.
 
-Known simplification: each CI run's build-number bump isn't committed back to `main` (unlike
-`jetjat_mobile`, whose workflow does a multi-app bump-and-push — not replicated here), so two
+Known simplification: each CI run's build-number bump isn't committed back to `main`, so two
 back-to-back releases from a clean checkout reuse the same base build number. Commit the bump
 yourself or use a monotonic source (e.g. `${{ github.run_number }}`); a real fork should decide how
 build numbers persist.
@@ -164,7 +163,7 @@ build numbers persist.
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
-| `errSecInternalComponent` / `User interaction is not allowed` during codesign | The signing keychain locked or wasn't unlocked before `xcodebuild` ran. | On GitHub-hosted runners this shouldn't happen (fresh keychain per run); on self-hosted, re-check the keychain unlock/timeout step — see `jetjat_mobile`'s `testflight.yml` for the exact `security set-keychain-settings` incantation. |
+| `errSecInternalComponent` / `User interaction is not allowed` during codesign | The signing keychain locked or wasn't unlocked before `xcodebuild` ran. | On GitHub-hosted runners this shouldn't happen (fresh keychain per run); on self-hosted, re-check the keychain unlock/timeout step (`security unlock-keychain`, `security set-keychain-settings`). |
 | `No signing certificate "iOS Distribution" found` | `IOS_DIST_CERTIFICATE_BASE64`/`_PASSWORD` decoded into the wrong keychain, or the cert doesn't match `IOS_TEAM_ID`/the app's bundle ID. | Re-export the `.p12` from Keychain Access on a machine where the cert is trusted; confirm `ios/fastlane/Appfile`'s `team_id` and `ios/ExportOptions.plist`'s `teamID` match the certificate's team. |
 | `Firebase CLI` / `firebase_app_distribution` auth failure | `FIREBASE_SERVICE_ACCOUNT_JSON_BASE64` is stale, malformed, or the service account lacks the "Firebase App Distribution Admin" role. | Regenerate the key from Firebase Console → Service accounts, re-base64 it, and confirm the role in IAM. |
 | `keystore was tampered with, or password was incorrect` | `ANDROID_KEYSTORE_PASSWORD`/`ANDROID_KEY_PASSWORD`/`ANDROID_KEY_ALIAS` don't match the keystore the `_BASE64` secret was generated from. | Re-run `keytool -list -v -keystore release.keystore` locally to confirm alias/password, then re-sync the secrets. |

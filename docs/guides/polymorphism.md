@@ -12,8 +12,8 @@ retry/error decorators → [`repository_executor.md`](./repository_executor.md);
 switch → [`../ai-context/code_review.md`](../ai-context/code_review.md) `REUSE-*`.
 
 > **Where to look.** The Notebook feature (`lib/features/note/`) has a live case for most rungs. Code blocks
-> are abridged from it unless marked **Illustrative**. In a dev build, "Patterns" (Settings → About) lists each
-> pattern with its file and a live example.
+> are abridged from it unless marked **Illustrative**. In a dev build, "Patterns" (Profile → About) lists each
+> pattern; tap one for its rules and files.
 
 ---
 
@@ -40,7 +40,7 @@ Climb only as far as the variation forces you.
 |---|---|---|
 | 1–2 simple values; each site tweaks one style | Inline `if` / ternary | `task.isCompleted` in `lib/features/task/ui/calendar/widget/task_timeline_item_card.dart` |
 | Closed set; rendering only; **one** consumer | `sealed` + exhaustive `switch` there | `CalendarStatusBody` over `CalendarStatus` (`lib/features/task/ui/calendar/widget/calendar_status_body.dart`) |
-| Same type switched in **3+ places**; differences are **data** | Value-variant UI model — `from()` holds the only switch | `NoteKindUiModel` (`lib/features/note/ui/feed/model/note_kind_ui_model.dart`) |
+| Same type switched in **3+ places**; differences are **data** | Value-variant UI model — `from()` holds the only switch | `NoteKindUiModel` (`lib/features/note/ui/common/model/note_kind_ui_model.dart`) |
 | 3+ values with differing **behavior** (event, fields, validation) | Behavior-variant UI model — `sealed` base, private `final` subclass per value | `NoteActionUiModel`, `NoteEditorUiModel` |
 | Variant *derived* from domain data, carries payload, one widget renders it | `@freezed sealed` union with `from()` | `NoteRowUiModel` ([Payload variant](#payload-variant)) |
 | Behavior varies by **caller or environment** | Strategy — inject abstract type, choose in DI | `AttachmentPickerDataSource` + `mockOrProd` (`lib/core/di/mock_or_prod.dart`) |
@@ -120,7 +120,7 @@ switch; widgets resolve it once and read fields; BLoCs never see it.
 One class, `from()` holds the switch. The filter chips, the kind picker and the details header read its fields.
 
 ```dart
-// lib/features/note/ui/feed/model/note_kind_ui_model.dart (abridged)
+// lib/features/note/ui/common/model/note_kind_ui_model.dart (abridged)
 class NoteKindUiModel {
   const NoteKindUiModel({required this.label, required this.icon});
 
@@ -206,7 +206,7 @@ union instead. Without a payload, prefer the value variant.
 ### Screen and route selection
 
 An enum choosing which screen to push is one `switch` at the navigation call site. If 3+ places
-choose, put the route on the model, as `Teaching.route` does. No widget-returning factory classes.
+choose, put the route on the model. No widget-returning factory classes.
 
 Rules: one switch in `from()`; resolve once at the top of `build` (never `from()` per field);
 nothing in BLoC state; context passed in, not stored (`POLY-3`…`POLY-6`).

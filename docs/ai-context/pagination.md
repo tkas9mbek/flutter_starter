@@ -11,7 +11,7 @@ Three types, one per layer: the DataSource returns the wire model `PaginatedList
 | PAG-1 | DataSource/Repository methods return `PaginatedListItems<T>` and take `{required int page}` (1-based); the `Mock*` twin returns the same shape, slicing `(page - 1) * pageSize` with the page size in `Mock*Scenarios`. |
 | PAG-2 | State stores `PaginatedData<T> data` (built with `PaginatedData.fromApi(...)`) and `@Default(BlocLoadState.loaded) BlocLoadState loadMoreState` and `AppException? loadMoreException` **inside the data-carrying variant** — no separate `loadingMore` variant/bool, no `int _page` field. |
 | PAG-3 | Events: `requested()` (or `querySubmitted(q)`), `loadMoreRequested()`, `refreshed()`; load-more registered with `transformer: droppable()`. |
-| PAG-4 | Load-more handler: early-return unless `status is ResultsX && status.data.canLoadMore`; emit `loadMoreState: loading, loadMoreException: null` on the same variant; fetch `page: data.nextPage`; `if (emit.isDone) return;` after the await. |
+| PAG-4 | Load-more handler: early-return unless `status is ResultsX && status.data.canLoadMore`; emit `loadMoreState: loading, loadMoreException: null` on the same variant; fetch `page: data.nextPage`; after the await, on success and failure, return if `emit.isDone` or the state no longer holds the loading status you emitted (another handler replaced the list). |
 | PAG-5 | Append with `data.merge(PaginatedData.fromApi(nextPage))` — never mutate `items`, never hand-build `PaginatedData`. |
 | PAG-6 | Load-more failure → `copyWith(loadMoreState: BlocLoadState.failure, loadMoreException: e)` keeping `data`; never top-level `failure(e)`. |
 | PAG-7 | UI: `PaginatedListView<T>` / `SliverPaginatedListView<T>` with `data`, `status: loadMoreState`, `onLoadMore` → `loadMoreRequested()`, and `exception: loadMoreException` (draws `FailureWidget.small` with a retry; pass `errorWidget` only for a custom row). The widget never auto-retries from `failure`. Empty first page → `EmptyInformationBody` before the list. |
@@ -32,19 +32,25 @@ Future<void> _onLoadMoreRequested(_LoadMoreRequestedTasksSearchEvent event, Emit
   final status = state.status;
   if (status is! ResultsTasksSearchStatus || !status.data.canLoadMore) return;
 
-  emit(state.copyWith(status: status.copyWith(loadMoreState: BlocLoadState.loading, loadMoreException: null)));
+  final loadingStatus = status.copyWith(loadMoreState: BlocLoadState.loading, loadMoreException: null);
+
+  emit(state.copyWith(status: loadingStatus));
 
   try {
     final nextPage = await _taskRepository.searchTasks(status.query, page: status.data.nextPage);
-    if (emit.isDone) return;
+    if (emit.isDone || !_isStillShowing(status.query, loadingStatus)) return;
 
     return emit(state.copyWith(
-      status: status.copyWith(data: status.data.merge(PaginatedData.fromApi(nextPage)), loadMoreState: BlocLoadState.loaded),
+      status: loadingStatus.copyWith(data: status.data.merge(PaginatedData.fromApi(nextPage)), loadMoreState: BlocLoadState.loaded),
     ));
   } on AppException catch (e) {
-    return emit(state.copyWith(status: status.copyWith(loadMoreState: BlocLoadState.failure, loadMoreException: e)));
+    if (emit.isDone || !_isStillShowing(status.query, loadingStatus)) return;
+
+    return emit(state.copyWith(status: loadingStatus.copyWith(loadMoreState: BlocLoadState.failure, loadMoreException: e)));
   }
 }
+
+bool _isStillShowing(String query, TasksSearchStatus status) => state.query == query && state.status == status;
 
 // UI (SearchResultsList): PaginatedListView<Task>(data:, status: loadMoreState, itemBuilder:,
 //   onLoadMore: () => context.read<TasksSearchBloc>().add(const TasksSearchEvent.loadMoreRequested()),

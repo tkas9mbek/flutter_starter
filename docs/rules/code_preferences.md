@@ -283,7 +283,7 @@ Shared converters (`PrimitiveTypeConverters`) live in `starter_toolkit`; check t
 
 When an enum's per-value behavior (a label, a color, an icon, an action) is computed by a `switch`/if-chain copy-pasted across files, give each variant its own class carrying that behavior instead of adding branches at every call site — a sealed Freezed union, or for a 1:1 mapping with no payload and 3+ values/call sites, a plain value-variant UI model. Adding a variant is then one case in one place, and a forgotten call site is a compile error (non-exhaustive `switch`), not a silent gap a `default`/`orElse` would hide. Skip it for 1–2 simple values. Decision ladder and thresholds: [polymorphism guide](../guides/polymorphism.md).
 
-Live examples in the Notebook feature: data-only variants in [`note_kind_ui_model.dart`](../../lib/features/note/ui/feed/model/note_kind_ui_model.dart), variants with their own behavior in [`note_action_ui_model.dart`](../../lib/features/note/ui/details/model/note_action_ui_model.dart) and [`note_editor_ui_model.dart`](../../lib/features/note/ui/editor/model/note_editor_ui_model.dart).
+Live examples in the Notebook feature: data-only variants in [`note_kind_ui_model.dart`](../../lib/features/note/ui/common/model/note_kind_ui_model.dart), variants with their own behavior in [`note_action_ui_model.dart`](../../lib/features/note/ui/details/model/note_action_ui_model.dart) and [`note_editor_ui_model.dart`](../../lib/features/note/ui/editor/model/note_editor_ui_model.dart).
 
 The base class is `sealed` (an `abstract` one makes the `switch (this)` non-exhaustive).
 

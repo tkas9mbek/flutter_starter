@@ -31,7 +31,7 @@ Personal/AI-session stylistic conventions that are more specific than (but must 
 
 ### No Flutter in data/domain `[lint: no_flutter_in_data_domain]`
 
-Files under `**/data/**` and `**/domain/**` must not import `package:flutter/*` or `dart:ui`. Use pure-Dart alternatives (`package:meta/meta.dart` instead of `foundation.dart`).
+Files under a `data/` or `domain/` folder in `lib/` must not import or export `package:flutter/*`, `package:flutter_bloc/*`, `package:starter_uikit/*` or `dart:ui`. Use pure-Dart alternatives (`package:meta/meta.dart` instead of `foundation.dart`).
 
 ### No BLoC-to-BLoC dependency `[lint: bloc_no_bloc_dependency]`
 
@@ -209,7 +209,7 @@ Read the theme in `build()` (or a local helper called from build). Don't store i
 
 ### No hardcoded colors `[lint: no_hardcoded_colors]`
 
-`Color(0xFF…)` and `Colors.X` are forbidden outside `**/theme/**`, `**/constants/**`, `**/tokens/**`, `**/converters/**`. Use `theme.primary`, `theme.onPrimary`, `theme.accent`, `theme.error`, etc. The lint does not catch the raw palette (`AppColors.navy700`) — by review it is off-limits outside `starter_uikit/lib/theme/` (only `AppColors.transparent` is allowed).
+`Color(0xFF…)` and `Colors.X` are forbidden outside `**/theme/**`, `**/constants/**`, `**/tokens/**`, `**/converters/**`. Use `theme.primary`, `theme.onPrimary`, `theme.accent`, `theme.error`, etc. The lint also reports the raw palette (`AppColors.navy700`) outside those folders; only `AppColors.transparent` is allowed anywhere.
 
 ### Flat design, role tokens
 
@@ -230,7 +230,7 @@ final textStyles = ThemeProvider.of(context).textStyles;
 
 ### No widget functions `[lint: avoid_widget_functions]`
 
-`Widget _buildHeader() => ...` is forbidden — extract a `StatelessWidget` class. Keep `build()` nesting ≤ 8 levels `[lint: max_widget_nesting]` by extracting inner widgets.
+`Widget _buildHeader() => ...` is forbidden — extract a `StatelessWidget` class. Under `lib/` the lint also reports any other private method or private/local function returning a widget or a list of widgets (builder callbacks and overrides excepted). Keep `build()` nesting ≤ 8 levels `[lint: max_widget_nesting]` by extracting inner widgets.
 
 ### No BuildContext fields `[lint: avoid_build_context_field]`
 
@@ -508,10 +508,10 @@ Branch / commit / PR formats are owned by [git_workflow.md](./git_workflow.md) (
 
 ## Lint Rules Reference
 
-All 19 [`starter_lints`](../../packages/starter_lints) rules, run by `fvm dart run custom_lint` (and surfaced during `fvm flutter analyze`). Severity is what the rule reports:
+All 30 [`starter_lints`](../../packages/starter_lints) rules, run by `fvm dart run custom_lint` (and surfaced during `fvm flutter analyze`). Severity is what the rule reports:
 
 | Severity | Lints |
 |---|---|
-| ERROR | `no_flutter_in_data_domain` |
+| ERROR | `avoid_getit_outside_ui`, `no_flutter_in_data_domain`, `no_raw_http_calls`, `repository_data_source_roles`, `ui_skips_data_layer` |
 | WARNING | `avoid_build_context_field`, `avoid_mutable_bloc_fields`, `avoid_widget_functions`, `bloc_no_bloc_dependency`, `braces_in_flow_control`, `no_hardcoded_colors`, `theme_in_build_only`; `avoid_naming_antipatterns` (`Impl`, `Module`); `prefer_arrow_except_build` (arrow-bodied `build()`) |
-| INFO | `always_spread_in_collections`, `blank_line_before_return`, `bloc_listener_builder_usage`, `class_size_warning`, `max_widget_nesting`, `multi_line_ternary`, `prefer_bool_default`, `prefer_map_or_null`, `sort_constructor_params`; `avoid_naming_antipatterns` (`Model`); `prefer_arrow_except_build` (single-expression callbacks) |
+| INFO | `always_spread_in_collections`, `avoid_abstract_name_prefix`, `blank_line_before_emit`, `blank_line_before_return`, `bloc_inline_event_handler`, `bloc_listener_builder_usage`, `class_size_warning`, `match_file_name_to_class`, `max_widget_nesting`, `multi_line_ternary`, `no_manual_bloc_hierarchy`, `no_manual_copy_with`, `prefer_bool_default`, `prefer_map_or_null`, `prefer_named_parameters`, `sort_constructor_params`; `avoid_naming_antipatterns` (`Model`); `prefer_arrow_except_build` (single-expression callbacks) |

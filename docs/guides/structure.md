@@ -40,20 +40,20 @@ App-wide code that belongs to no single feature.
 ```
 lib/core/
 ├── connectivity/         # Offline banner
-├── data/                 # Dio setup and paged response (NO Flutter imports)
+├── data/                 # Dio setup, debug proxy, stored-token interceptor (NO Flutter imports)
 ├── dev_tools/            # Hidden dev menu
 ├── di/                   # DI modules, mockOrProd
 ├── environment/          # AppEnvironment (mock/dev/prod), switcher and banner
 ├── global/               # Constants, storage keys, getIt
-├── notifications/        # Push notification setup, FCM/API token data sources
+├── notifications/        # Push: setup (configs/), tap resolver (domain/), gate (ui/gate/widget/), data sources
 ├── preferences/          # Theme and language choice
-├── remote_config/        # Firebase/asset-backed remote config
-├── router/               # auto_route configuration and guards
+├── remote_config/        # Firebase/asset-backed remote config (BLoC in ui/config/bloc/)
+├── router/               # auto_route configuration
 └── teaching/             # Pattern catalog, "Why" sheet, Patterns screen
 ```
 
 A core subfolder may have its own `data/`, `domain/`, `model/`, `ui/` layers, with the same rules as a feature.
-Core imports a feature only to wire it up: DI, the router, the push gate and the teaching card's live example.
+Core imports a feature only to wire it up: DI, the router and the push gate.
 
 ---
 
@@ -96,14 +96,16 @@ pure Dart.
 
 ## Feature Grouping
 
-Group small, tightly related screens in one feature. `account` holds both the profile and the settings menu:
+Group small, tightly related screens in one feature. `auth` holds login, OTP, registration and the session BLoC:
 
 ```
-lib/features/account/
+lib/features/auth/
 ├── configs/ data/ domain/ model/
 └── ui/
-    ├── profile/
-    └── settings/
+    ├── login/
+    ├── otp/
+    ├── register/
+    └── session/
 ```
 
 **Group when**: small, tightly related, used together.
@@ -190,7 +192,7 @@ packages/starter_uikit/lib/
 
 ```
 packages/request_logger/lib/
-├── controller/       # RequestLogger: one log, its interceptor and overlay
+├── controller/       # RequestLogger (one log, its interceptor and overlay), RequestLogNavigation
 ├── interceptor/      # DioLogInterceptor, LogRedaction, LogRedactor
 ├── capture/          # Attempt tracking and body normalizing
 ├── data/             # Log entry, request, response, error, status, filter
@@ -203,7 +205,8 @@ packages/request_logger/lib/
 └── widget/           # RequestLoggerButton, list item, filters, JSON view
 ```
 
-**Wired in**: `DataModule` (Dio interceptor), the environment banner and the dev menu, all gated by
+**Wired in**: `DataModule` (Dio interceptor, and `onSettings` so the log's top bar opens the dev menu), the environment
+pill and the dev menu, all gated by
 `AppEnvironment.showBanner` (dev/mock builds only). Debug tooling — keep feature code free of it.
 See the [package README](../../packages/request_logger/README.md).
 

@@ -134,42 +134,48 @@ Future<void> _onLoadMoreRequested(_LoadMoreRequestedTasksSearchEvent event, Emit
     return;                             // (2) only from the data-carrying variant, only if a page is left
   }
 
-  emit(state.copyWith(
-    status: status.copyWith(                 // (3) items stay on screen, old error cleared
-      loadMoreState: BlocLoadState.loading,
-      loadMoreException: null,
-    ),
-  ));
+  final loadingStatus = status.copyWith(     // (3) items stay on screen, old error cleared
+    loadMoreState: BlocLoadState.loading,
+    loadMoreException: null,
+  );
+
+  emit(state.copyWith(status: loadingStatus));
 
   try {
     final nextPage = await _taskRepository.searchTasks(
       status.query,
       page: status.data.nextPage,       // (4) page number comes from the data, never a counter field
     );
-    if (emit.isDone) {
-      return;
+    if (emit.isDone || !_isStillShowing(status.query, loadingStatus)) {
+      return;                           // (5) a new query or refresh replaced the list: drop the answer
     }
 
     return emit(state.copyWith(
-      status: status.copyWith(
-        data: status.data.merge(PaginatedData.fromApi(nextPage)),   // (5) immutable append
+      status: loadingStatus.copyWith(
+        data: status.data.merge(PaginatedData.fromApi(nextPage)),   // (6) immutable append
         loadMoreState: BlocLoadState.loaded,
-        loadMoreException: null,
       ),
     ));
   } on AppException catch (e) {
+    if (emit.isDone || !_isStillShowing(status.query, loadingStatus)) {
+      return;                           // the same check: a stale failure must not land on the new list
+    }
+
     return emit(state.copyWith(
-      status: status.copyWith(               // (6) keep data, flag the slot, keep the error
+      status: loadingStatus.copyWith(        // (7) keep data, flag the slot, keep the error
         loadMoreState: BlocLoadState.failure,
         loadMoreException: e,
       ),
     ));
   }
 }
+
+bool _isStillShowing(String query, TasksSearchStatus status) => state.query == query && state.status == status;
 ```
 
 First page and refresh share one private method (`_runQuery`): emit `loading`, fetch `page: 1`, emit
-`results(data: PaginatedData.fromApi(firstPage), query: query)` or `failure(e)`. `refreshed()` re-runs it with
+`results(data: PaginatedData.fromApi(firstPage), query: query)` or `failure(e)`, unless `state.query` has changed
+since the request started. `refreshed()` re-runs it with
 `state.query` — the UI never re-extracts data from state to retry. Register the BLoC like any other
 (`..registerFactory(() => TasksSearchBloc(getIt<TaskRepository>()))` in `task_module.dart`).
 
@@ -298,7 +304,8 @@ The Notebook feed keeps `query` and `kind` in the outer state, beside the status
 1. **Guard first.** Return unless the status is the data-carrying variant **and** `data.canLoadMore`; match with `is!`
    on a local so the promoted local is reused.
 2. **One in flight.** `transformer: droppable()` replaces an `isLoadingMore` flag; a request arriving mid-load is
-   dropped, not queued.
+   dropped, not queued. The Notebook feed is the exception: it keeps the default transformer and returns when
+   `status.loadMoreState.isLoading`, so a stale request does not block the next page of the list that replaced it.
 3. **Flag, don't replace.** First emit is `copyWith(loadMoreState: loading)` on the existing variant; items stay on screen.
 4. **Ask for `data.nextPage`.** No counter field on the bloc (`BLOC-1`).
 5. **Merge immutably.** `data.merge(PaginatedData.fromApi(nextPage))` — never `items.add(...)`, never hand-build `PaginatedData`.
@@ -308,10 +315,11 @@ The Notebook feed keeps `query` and `kind` in the outer state, beside the status
    ([bloc.md](../ai-context/bloc.md), "Debounced / restartable handlers").
 8. **Refresh = page 1 again** from state (`state.query` in search), producing a brand-new `PaginatedData` — never a merge.
 
-Handlers for *different* event types run concurrently. A refresh or a new query that finishes while a load-more is
-in flight can be overwritten by the load-more's `status.copyWith(...)`, built from the old `status`. When a screen can
-trigger both, check after the `await` that the state still holds the value you emitted before it, as
-`NotesFeedBloc._onLoadMoreRequested` does (`state.status == loadingMore`).
+Handlers for *different* event types run concurrently, and `emit.isDone` does not cover that: a refresh or a new query
+that finishes while a load-more is in flight leaves the load-more handler running, holding the old `status`. When a
+screen can trigger both, check after the `await` (success and failure alike) that the state still holds the value you
+emitted before it: `TasksSearchBloc._onLoadMoreRequested` calls `_isStillShowing(status.query, loadingStatus)`,
+`NotesFeedBloc._onLoadMoreRequested` compares `state.status == loadingMore`.
 
 ## 7. Anti-patterns
 

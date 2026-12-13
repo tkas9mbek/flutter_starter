@@ -12,7 +12,7 @@
 
 Flutter starter template: **Flutter 3.44.5** (`.fvmrc`, via FVM) · **State**: BLoC · **Navigation**: auto_route · **DI**: GetIt · three-layer architecture (Presentation → Domain → Data), strict dependency rules.
 
-**Local packages** (`packages/`): `starter_toolkit` (utilities, exceptions, API client, executors, `MockNetworkBehavior`, `CrashReporter`), `starter_uikit` (widgets, flat theme), `starter_lints` (custom lint rules), `starter_test_support` (shared test helpers: `MockJsonApi`, double-dispatch, fake HTTP adapter), `request_logger` (in-app HTTP request logger: `RequestLogger.dioInterceptor()` is added to Dio and `RequestLoggerButton` opens the log from the environment banner, both only when `AppEnvironment.showBanner`).
+**Local packages** (`packages/`): `starter_toolkit` (utilities, exceptions, API client, executors, `MockNetworkBehavior`, `CrashReporter`), `starter_uikit` (widgets, flat theme), `starter_lints` (custom lint rules), `starter_test_support` (shared test helpers: `MockJsonApi`, double-dispatch, fake HTTP adapter), `request_logger` (in-app HTTP request logger: `RequestLogger.dioInterceptor()` is added to Dio, the `RequestLoggerButton` environment pill toggles the log, and `RequestLogger.onSettings` opens the dev menu from it, all only when `AppEnvironment.showBanner`).
 
 ---
 
@@ -122,7 +122,7 @@ Class size: target <100 lines, split at >200. Never `Widget _buildFoo()` — ext
 Check before writing anything new; never re-implement.
 
 - **starter_toolkit**: `DateTimeHelpers`, date formatting (`getLocalizedDateLabel`, `getFormattedTimeRange`), validators, `AppException` hierarchy, `MockNetworkBehavior` (mock twins), `CrashReporter`.
-- **starter_uikit**: status (`EmptyInformationBody`, `FailureWidget.large/.small`, `CustomCircularProgressIndicator.adaptive`, `AppStatusScreen`), `NotificationSnackBar`, theme (`AppTheme`, `AppTextStyles`, `AppRadii`, `ThemeProvider`), app bars (`TitleAppBar`, `BaseAppBar`, `TransparentAppBar`), forms (`AppForm`, `AppTextField`, `AppDropdownField`, `AppCheckbox`, `AppDatePickerField`), buttons (`AppElevatedButton`, `AppOutlinedButton`), surfaces (`AppCard`, `GroupedRowsCard` + `AppListTile` for settings-style rows, `StatusPill`), taps (`AppTapArea`). Shared-widget rules: `docs/rules/uikit.md`.
+- **starter_uikit**: status (`EmptyInformationBody`, `FailureWidget.large/.small`, `CustomCircularProgressIndicator.adaptive`, `AppStatusScreen`), `NotificationSnackBar`, theme (`AppTheme`, `AppTextStyles`, `AppRadii`, `ThemeProvider`), app bars (`TitleAppBar`, `BaseAppBar`, `TransparentAppBar`), forms (`AppForm`, `AppTextField`, `AppDropdownField`, `AppCheckbox`, `AppDatePickerField`), buttons (`AppElevatedButton`, `AppOutlinedButton`, `AppAddButton`), surfaces (`AppCard`, `GroupedRowsCard` + `AppListTile` for settings-style rows, `StatusPill`, `SectionLabel`), taps (`AppTapArea`). Shared-widget rules: `docs/rules/uikit.md`.
 - **Flat design**: no shadows, elevation, ripples or surface tint — surfaces are separated by a 1px `theme.border` (`borderStrong` for emphasis) and an `AppRadii` step; app bar and scaffold both use `theme.background`. Colors only via `AppTheme` role tokens (`primary`/`onPrimary`, `accent` for brand-colored text/icons, `surface`, `error`/`errorText`, `success`/`successText`, …), never raw `Color(...)`/`Colors.*` or palette `AppColors.*` (only `AppColors.transparent`). Compose `AppCard`/`AppListTile` in features instead of writing feature-local card/tile widgets.
 - **Imports**: the specific file (`package:starter_uikit/widgets/app_bar/title_app_bar.dart`) — no barrel exports.
 - **Taps**: `AppTapArea` / `InkWell` / Material buttons, never a bare `GestureDetector` (not reachable by screen readers or keyboard); icon-only taps get a localized `semanticLabel`, disabled → `onTap: null` (`UI-13`).
@@ -130,7 +130,7 @@ Check before writing anything new; never re-implement.
 
 **Reference implementations**: `lib/features/task/` is the canonical end-to-end example (BLoC states, exceptions, forms, executor wiring, pagination, mock twins). `packages/starter_uikit/lib/example/` is the live widget gallery — in a debug build tap the hidden `DevModeActivator` (7 taps) → "UI Kit Examples". Read both before writing a new feature or widget.
 
-`lib/features/note/` is the second reference: sealed models, UI models and strategies instead of repeated switches, repository cache, upload with progress. `lib/core/teaching/` catalogs the patterns: open "Patterns" from Settings → About (dev builds) or the dev menu → "Learn", or "All patterns" in any "Why" sheet. A new `@RoutePage` screen needs a `TeachingButton` or an allowlist entry (`test/architecture/teaching_button_coverage_test.dart`).
+`lib/features/note/` is the second reference: sealed models, UI models and strategies instead of repeated switches, repository cache, upload with progress. `lib/core/teaching/` catalogs the patterns: open "Patterns" from Profile → About (dev builds) or the dev menu → "Learn", or "All patterns" in any "Why" sheet. A new `@RoutePage` screen needs a `TeachingButton` or an allowlist entry (`test/architecture/teaching_button_coverage_test.dart`).
 
 ---
 

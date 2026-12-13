@@ -79,7 +79,7 @@ class ProfileRepository {
 ```
 
 ```dart
-// profile_module.dart
+// account_module.dart
 ..registerLazySingleton<ProfileRepository>(
   () => ProfileRepository(
     const RawRepositoryExecutor().withErrorHandling().withRetry(

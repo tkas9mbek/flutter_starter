@@ -36,6 +36,7 @@ BLoC state holds the **`AppException`**, never the UI model; UI converts at rend
 ## Throwing from data sources
 
 - `RawRepositoryExecutor().withErrorHandling()` converts any thrown error to `AppException` (must be the innermost decorator; rest in [repository_executor.md](repository_executor.md)).
+- An error that is neither a `DioException` nor an `AppException` (a parsing bug, a `TypeError`): debug builds rethrow it as is; release builds report it to `crashReporter` and throw `UnknownException` (not retryable).
 - Typed cases (404 → `ServerException(statusCode: 404)`): throw directly in the data source; `AppException.fromDioResponse` maps common status codes. Mock twins throw backend-shaped `AppException`s the same way ([mocking.md](mocking.md) `M6`).
 
 ## UI consumption

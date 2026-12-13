@@ -7,20 +7,21 @@ All notable changes to this project will be documented in this file.
 ### Added
 - App renamed **Starter Notebook** with a new notebook logo (app icons, launch images and `assets/external/logo.png`); the Dart package stays `starter`
 - Dev menu sheet with Environment, Theme, Language, Text scale (applied on release, not persisted), Request log and UI Kit Examples rows
-- Offline banner under the environment strip (`lib/core/connectivity/`, `connectivity_plus`); the mock environment always reports online
-- `lib/core/teaching/`: the pattern catalog, a "Why is this built this way?" sheet and a Patterns screen (Settings → About, dev builds)
+- Offline banner (`lib/core/connectivity/`, `connectivity_plus`); the mock environment always reports online
+- `lib/core/teaching/`: the pattern catalog, a "Why is this built this way?" sheet and a Patterns screen (Profile → About, dev builds)
 - Notebook data layer in `lib/features/note/`: Task, Event, Memory, Checklist and Link kinds with per-kind rules, API and mock data sources, repository and fixtures
 - `starter_test_support` package: `MockJsonApi` serves raw JSON through a real `DioApiClient` and records requests (`reply`, `fail`, `replyInTurn`, `hold`); the shared fake HTTP adapter moved there, plus `settle()`, `FieldEditor` and `dispatchTwiceWhileHeld`
 - Architecture specs in `test/architecture/` with shrink-only allowlists: feature boundaries, ui-to-data imports, repository and bloc dependencies, every `Api*DataSource` having a `Mock*` twin, and every note kind having its strategies and l10n keys
 - `utils/coverage.sh` counts files no test imports (probe test) and reads `utils/coverage_exclude.txt`; `utils/slowest_tests.dart` reports slow tests and slow-to-load files; `utils/lint_report.dart` groups analyzer and `custom_lint` output
 - ARB key and placeholder parity test for the app, `starter_toolkit` and `starter_uikit`
-- Notebook tab (fifth bottom tab) in `lib/features/note/ui/feed/`: one feed of all five note kinds with search, kind filter chips, pagination, pull-to-refresh and per-kind row presentation
+- Notebook tab in `lib/features/note/ui/feed/`: one feed of all five note kinds with search, kind filter chips, pagination, pull-to-refresh and per-kind row presentation
 - Notebook editor (`lib/features/note/ui/editor/`): one `AppForm` that swaps its fields, validation and payload per kind for each of the five kinds
 - Memory attachments: photo, video and file picking behind `AttachmentPickerDataSource` (`image_picker` gallery for photo and video, a mock for the mock environment), upload with progress, and a size-check and content-type strategy per attachment type
 - Notebook details (`lib/features/note/ui/details/`): per-kind sections and an actions strategy (complete or reopen, toggle checklist items, refresh link preview, delete); feed rows open it
 - "Why is this built this way?" button on ten screens with 22 more catalog entries covering the 3.3.0 additions, and a Patterns row in the dev menu
 - Double-submit test for every `droppable()` handler (login, OTP, registration, task create/delete, task search)
 - `Dio.useProxy()` routes traffic through `HTTP_PROXY` in debug builds; `dart_test.yaml` declares the `golden` and `live` tags; the CI example reports the slowest tests and runs the lint fixtures
+- An architecture spec that keeps feature-to-feature imports in the documented direction
 
 ### Changed
 - **Breaking**: requests to `http://` URLs are rejected by `CleartextInterceptor`, which is first in the Dio interceptor chain
@@ -29,13 +30,34 @@ All notable changes to this project will be documented in this file.
 - **Breaking**: feature folders reorganized, so imports of these paths change (class names do not):
   - `features/application/environment/` → `lib/core/environment/`; the dev menu → `lib/core/dev_tools/`
   - theme and language preferences from `features/settings/` → `lib/core/preferences/` (`SettingsDataSource` now in its `domain/`)
-  - `features/profile/` and the settings menu → `lib/features/account/`
-  - `AuthBloc` → `features/auth/ui/session/`, `UserProvider` → `features/account/`, app wrappers and root screen → `features/application/shell/`
+  - `features/profile/` → `lib/features/account/`
+  - `AuthBloc` → `features/auth/ui/session/`, app wrappers and root screen → `features/application/shell/`
   - task widgets and the delete bloc shared between task screens → `features/task/ui/common/`
 - Analyzer excludes `**/*.gr.dart`
+- The Settings tab and screen are gone: theme and language sit in one "Preferences" card on Profile, under labelled blocks (Personal info, Preferences, About), with logout last
+- Tabs open without waiting for the user profile; Profile shows its own loading and retry, and preferences and logout stay usable meanwhile
+- The environment pill floats over the screen instead of taking its own strip, so sheet and dialog barriers dim the status bar too
+- In non-prod builds the request log's settings action opens the dev menu
+- Removed the "Open live example" action from the Why sheets, `Teaching.route` and the "Route on the model" teaching
+- `ProfileModule` is renamed `AccountModule`; note kind UI models moved to `note/ui/common/model/`
+- Choosing an environment that still has placeholder hosts is refused before anything is saved, and the dev menu shows why
+- Remote config bloc events and states are sealed with public state classes, under `remote_config/ui/config/bloc/`
+- Comments follow the project rule across the app, tests and packages
+- Removed unused code (a navigation guard, `PagedResponse` and others) and unused ARB keys
 
 ### Fixed
+- The login screen no longer flashes on launch: the native splash stays until the session is read, and the first screen is the right one
 - A request replayed after a token refresh kept the old `Authorization` header; the app's auth interceptor, now `StoredTokenInterceptor`, signs it again
+- The notes feed no longer stays on the loading skeleton when the same filter or query is sent again while it loads, and it keeps loading pages after the list is replaced
+- Registration shows a loading button and an error message when sign-up fails
+- A task swiped away stays when the delete fails, with the reason shown; deleting two tasks at once no longer drops one
+- Retrying a second failed upload works while another is retrying
+- Task search waits for a typing pause, and older answers no longer overwrite newer ones
+- Calendar no longer shows one day's tasks under another, and the date strip survives DST changes
+- OTP screen shows "invalid code" only for a rejected code, and Continue follows edits to the code
+- Profile age before the birthday, date headers in the app language and Russian task counts
+- Notifications are set up once, register the background handler and no longer show each push twice on iOS; push token errors are logged instead of unhandled
+- The offline banner no longer gets stuck after a failed first connectivity check; replayed requests are logged
 
 ## [3.2.0] - 2026-10-21
 
