@@ -17,7 +17,7 @@ import 'dart:io';
 /// is safe to mutate.
 ///
 /// ```dart
-/// final user = User.fromJson(fixtureMap('profile', 'user.json')); // feature-local
+/// final user = User.fromJson(fixtureMap('account', 'user.json')); // feature-local
 /// final cart = Cart.fromJson(sharedFixtureMap('cart.json'));      // shared
 /// ```
 final Map<String, String> _fileCache = <String, String>{};

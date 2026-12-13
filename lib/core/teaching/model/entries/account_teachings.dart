@@ -31,7 +31,7 @@ const accountTeachings = <Teaching>[
     ruleIds: ['T4b', 'TEST-1'],
     sources: [
       'packages/starter_test_support/lib/mock_json_api.dart',
-      'test/features/profile/data/api_profile_data_source_test.dart',
+      'test/features/account/data/api_profile_data_source_test.dart',
     ],
     screens: {TeachingScreen.profile},
   ),

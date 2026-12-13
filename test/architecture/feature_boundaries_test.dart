@@ -4,7 +4,7 @@ import 'helpers/feature_scan.dart';
 import 'helpers/shrink_only_allowlist.dart';
 
 const _allowlist = {
-  'application/root/screen/authenticated_wrapper.dart → profile/ui/overview/bloc/user_bloc.dart':
+  'application/root/screen/authenticated_wrapper.dart → account/ui/profile/bloc/user_bloc.dart':
       'the authenticated shell provides the signed-in user to every tab',
 };
 

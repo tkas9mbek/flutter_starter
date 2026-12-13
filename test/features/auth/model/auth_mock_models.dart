@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:starter/features/account/model/user.dart';
 import 'package:starter/features/auth/model/auth_token.dart';
-import 'package:starter/features/profile/model/user.dart';
 
 class AuthMockModels {
   static dynamic _getJsonFromFile(String fileName) {

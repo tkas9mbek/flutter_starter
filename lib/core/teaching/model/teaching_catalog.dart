@@ -95,7 +95,7 @@ const _composition = <Teaching>[
     topic: TeachingTopic.composition,
     ruleIds: ['POLY-9', 'ARCH-9'],
     sources: [
-      'lib/features/profile/configs/profile_module.dart',
+      'lib/features/account/configs/profile_module.dart',
       'packages/starter_toolkit/lib/data/repository_executor/repository_executor_decorator.dart',
     ],
     screens: {TeachingScreen.profile},

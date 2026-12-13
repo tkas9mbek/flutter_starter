@@ -1,0 +1,39 @@
+import 'package:flutter/material.dart';
+import 'package:starter/features/account/model/user.dart';
+import 'package:starter_uikit/theme/theme_provider.dart';
+
+class ProfileHeader extends StatelessWidget {
+  const ProfileHeader({required this.user, super.key});
+
+  final User user;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = ThemeProvider.of(context).theme;
+    final textStyles = ThemeProvider.of(context).textStyles;
+
+    return Column(
+      children: [
+        CircleAvatar(
+          radius: 40,
+          backgroundColor: theme.primary,
+          child: Text(
+            user.name.isNotEmpty ? user.name[0].toUpperCase() : '',
+            style: textStyles.boldTitle28.copyWith(color: theme.onPrimary),
+          ),
+        ),
+        const SizedBox(height: 16),
+        Text(
+          user.name,
+          style: textStyles.boldTitle20,
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 4),
+        Text(
+          user.phone,
+          style: textStyles.regularBody14.copyWith(color: theme.textSecondary),
+        ),
+      ],
+    );
+  }
+}

@@ -28,6 +28,8 @@ import 'package:starter/core/remote_config/domain/remote_config_repository.dart'
 import 'package:starter/core/remote_config/model/remote_general_settings.dart';
 import 'package:starter/core/remote_config/model/remote_phone_codes.dart';
 import 'package:starter/core/remote_config/ui/bloc/remote_configs_bloc.dart';
+import 'package:starter/features/account/domain/profile_repository.dart';
+import 'package:starter/features/account/ui/profile/bloc/user_bloc.dart';
 import 'package:starter/features/auth/domain/auth_repository.dart';
 import 'package:starter/features/auth/ui/login/bloc/login_bloc.dart';
 import 'package:starter/features/auth/ui/otp/bloc/otp_bloc.dart';
@@ -44,8 +46,6 @@ import 'package:starter/features/note/ui/editor/bloc/link_preview_bloc.dart';
 import 'package:starter/features/note/ui/editor/bloc/note_attachments_bloc.dart';
 import 'package:starter/features/note/ui/editor/bloc/note_editor_bloc.dart';
 import 'package:starter/features/note/ui/feed/bloc/notes_feed_bloc.dart';
-import 'package:starter/features/profile/domain/profile_repository.dart';
-import 'package:starter/features/profile/ui/overview/bloc/user_bloc.dart';
 import 'package:starter/features/task/domain/task_repository.dart';
 import 'package:starter/features/task/ui/calendar/bloc/calendar_bloc.dart';
 import 'package:starter/features/task/ui/common/bloc/task_delete_bloc.dart';

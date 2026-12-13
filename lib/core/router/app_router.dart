@@ -1,6 +1,8 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:starter/core/teaching/ui/patterns/screen/patterns_screen.dart';
+import 'package:starter/features/account/ui/profile/screen/profile_screen.dart';
+import 'package:starter/features/account/ui/settings/screen/settings_screen.dart';
 import 'package:starter/features/application/root/screen/authenticated_wrapper.dart';
 import 'package:starter/features/application/root/screen/root_screen.dart';
 import 'package:starter/features/auth/ui/login/screen/login_screen.dart';
@@ -11,8 +13,6 @@ import 'package:starter/features/note/model/note_kind.dart';
 import 'package:starter/features/note/ui/details/screen/note_details_screen.dart';
 import 'package:starter/features/note/ui/editor/screen/note_editor_screen.dart';
 import 'package:starter/features/note/ui/feed/screen/notes_feed_screen.dart';
-import 'package:starter/features/profile/ui/overview/screen/profile_screen.dart';
-import 'package:starter/features/settings/ui/menu/screen/settings_screen.dart';
 import 'package:starter/features/task/model/task.dart';
 import 'package:starter/features/task/ui/calendar/screen/calendar_screen.dart';
 import 'package:starter/features/task/ui/create/screen/task_create_screen.dart';
