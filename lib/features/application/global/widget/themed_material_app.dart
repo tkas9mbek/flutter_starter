@@ -7,7 +7,6 @@ import 'package:starter/features/application/global/widget/application_wrapper.d
 import 'package:starter/features/application/global/widget/global_route_wrapper.dart';
 import 'package:starter/features/settings/model/language_option.dart';
 import 'package:starter/features/settings/model/theme_mode_option.dart';
-import 'package:starter/features/settings/ui/theme/helpers/theme_mode_helper.dart';
 import 'package:starter/l10n/generated/l10n.dart';
 import 'package:starter_toolkit/l10n/generated/l10n.dart';
 import 'package:starter_uikit/l10n/generated/l10n.dart';
@@ -33,12 +32,9 @@ class ThemedMaterialApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final themeMode = ThemeModeHelper.getThemeMode(themeOption);
+    final themeMode = themeOption.themeMode;
     final brightness = MediaQuery.platformBrightnessOf(context);
-    final currentTheme = ThemeModeHelper.getCurrentTheme(
-      themeOption,
-      brightness,
-    );
+    final currentTheme = themeOption.resolveTheme(brightness);
 
     return ThemeProvider(
       theme: currentTheme,

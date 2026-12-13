@@ -18,8 +18,6 @@ const _allowlist = {
       'the app shell provides the app-wide theme cubit above MaterialApp',
   'application/root/screen/authenticated_wrapper.dart → profile/ui/overview/bloc/user_bloc.dart':
       'the authenticated shell provides the signed-in user to every tab',
-  'application/global/widget/themed_material_app.dart → settings/ui/theme/helpers/theme_mode_helper.dart':
-      'ThemeModeOption to ThemeMode mapping; candidate to move onto the model (S8)',
 };
 
 /// A feature reaches another one through its domain/ and model/, never its data/ or ui/.
