@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:request_logger/controller/request_logger.dart';
 import 'package:starter/core/data/dio_provider.dart';
+import 'package:starter/core/data/stored_token_interceptor.dart';
 import 'package:starter/core/di/app_module.dart';
 import 'package:starter/core/environment/model/app_environment.dart';
 import 'package:starter/core/global/global_variables.dart';
@@ -12,7 +13,6 @@ import 'package:starter/core/global/storage_keys.dart';
 import 'package:starter/features/auth/domain/auth_repository.dart';
 import 'package:starter_toolkit/data/client/api_client.dart';
 import 'package:starter_toolkit/data/client/dio_api_client.dart';
-import 'package:starter_toolkit/data/exceptions/app_exception.dart';
 import 'package:starter_toolkit/data/mock/mock_network_behavior.dart';
 import 'package:starter_toolkit/data/repository_cache/in_memory_repository_cache.dart';
 import 'package:starter_toolkit/data/repository_cache/repository_cache.dart';
@@ -41,39 +41,12 @@ class DataModule extends AppModule {
   @override
   void register() {
     final secureStorage = getIt<FlutterSecureStorage>();
-    final authInterceptor = InterceptorsWrapper(
-      onRequest: (options, handler) async {
-        // An explicit header wins: logout sends the token it captured before
-        // clearing storage.
-        if (options.headers.containsKey('Authorization')) {
-          return handler.next(options);
+    final authInterceptor = StoredTokenInterceptor(
+      readToken: () => secureStorage.read(key: SecureStorageKeys.jwtTokenKey),
+      onMissingToken: () {
+        if (getIt.isRegistered<AuthRepository>()) {
+          unawaited(getIt<AuthRepository>().logout());
         }
-
-        final token = await secureStorage.read(
-          key: SecureStorageKeys.jwtTokenKey,
-        );
-
-        if (token == null) {
-          if (getIt.isRegistered<AuthRepository>()) {
-            unawaited(getIt<AuthRepository>().logout());
-          }
-
-          return handler.reject(
-            DioException(
-              requestOptions: options,
-              response: Response<dynamic>(
-                requestOptions: options,
-                statusCode: 401,
-              ),
-              type: DioExceptionType.badResponse,
-              error: const UnauthorizedException(),
-            ),
-          );
-        }
-
-        options.headers['Authorization'] = 'Bearer $token';
-
-        return handler.next(options);
       },
     );
 

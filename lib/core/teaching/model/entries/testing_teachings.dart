@@ -24,8 +24,8 @@ const testingTeachings = <Teaching>[
     id: 'lint-fixtures',
     pattern: 'Lint fixtures and ignore-with-reason',
     summary:
-        'Each starter lint has a fixture folder with a bad, a clean and an '
-        'ignored case. StarterLintRule honours '
+        'A lint fixture folder holds a bad, a clean and an ignored case; the '
+        'oldest lints have none yet. StarterLintRule honours '
         "'// ignore_for_file: rule — reason', which custom_lint alone drops.",
     topic: TeachingTopic.testing,
     ruleIds: ['FILE-2', 'ARCH-4', 'ARCH-5'],

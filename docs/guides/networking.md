@@ -20,7 +20,7 @@ Dio runs interceptors in the order they were added, for requests and for errors 
 | # | Interceptor | Client | What it does |
 |---|---|---|---|
 | 1 | `CleartextInterceptor` | both | Rejects `http://` with a `DevelopmentException` before anything is sent |
-| 2 | Auth interceptor (built in `DataModule`) | token | Adds `Authorization: Bearer <token>`. A header already set wins. No stored token: logs out and rejects with `UnauthorizedException` |
+| 2 | `StoredTokenInterceptor` (wired in `DataModule`) | token | Adds `Authorization: Bearer <token>`. A header the caller set wins. No stored token: logs out and rejects with `UnauthorizedException` |
 | 3 | `AuthRefreshInterceptor` | token | Refreshes the token on a 401 and replays the request. **Not installed today**, see section 3 |
 | 4 | `AppErrorInterceptor` | both | Puts an `AppException` into `DioException.error` |
 | 5 | Request logger | both | Added only when `AppEnvironment.showBanner` is true. Runs last, so it logs the final headers and the mapped error |
@@ -36,10 +36,8 @@ none. So a 401 from the server reaches the BLoC as `UnauthorizedException`, and 
 To turn it on:
 
 1. Pass `tryRefreshToken` to `DioProvider` in `DataModule`. It should call the refresh endpoint through the
-   `unauthorized` client and store the new token.
-2. Change the auth interceptor. A replayed request still carries the old `Authorization` header, and a header
-   already set wins. Left as is, the replay gets a second 401 and signs the user out.
-3. Test with an expired token and two requests in flight. They should share one refresh.
+   `unauthorized` client and store the new token. A replayed request is signed again with that token.
+2. Test with an expired token and two requests in flight. They should share one refresh.
 
 ## 4. Plain HTTP and local backends
 

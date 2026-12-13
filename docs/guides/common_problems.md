@@ -33,7 +33,7 @@ Future<void> logout() async {
 }
 ```
 
-The auth interceptor in `data_module.dart` keeps an explicit `Authorization` header instead of reading storage, so the request still carries the old token.
+`StoredTokenInterceptor` keeps the caller's `Authorization` header instead of reading storage, so the request still carries the old token.
 
 **Where.** `AuthRepository.logout`, tests in `test/features/auth/integration/integration_test.dart` (`logout flow`).
 

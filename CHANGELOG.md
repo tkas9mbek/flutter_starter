@@ -34,6 +34,9 @@ All notable changes to this project will be documented in this file.
   - task widgets and the delete bloc shared between task screens → `features/task/ui/common/`
 - Analyzer excludes `**/*.gr.dart`
 
+### Fixed
+- A request replayed after a token refresh kept the old `Authorization` header; the app's auth interceptor, now `StoredTokenInterceptor`, signs it again
+
 ## [3.2.0] - 2026-10-21
 
 ### Added
