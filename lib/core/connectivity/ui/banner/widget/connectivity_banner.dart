@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:starter/core/connectivity/ui/banner/bloc/connectivity_cubit.dart';
+import 'package:starter/core/environment/ui/switcher/widget/environment_banner_stack.dart';
 import 'package:starter/l10n/generated/l10n.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
 
@@ -43,7 +44,12 @@ class _BannerStrip extends StatelessWidget {
       child: SafeArea(
         bottom: false,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          padding: EdgeInsets.fromLTRB(
+            16,
+            4 + EnvironmentBannerStack.clearanceOf(context),
+            16,
+            4,
+          ),
           child: SizedBox(
             width: double.infinity,
             child: Semantics(

@@ -18,12 +18,22 @@ class EnvironmentBannerStack extends StatelessWidget {
   final Widget child;
   final GlobalKey<NavigatorState> navigatorKey;
 
+  // Room a top-of-screen strip leaves below the status bar so the pill does not cover its text.
+  static double clearanceOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_PillClearance>()?.height ?? 0;
+
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<EnvironmentCubit, AppEnvironment>(
       builder: (context, env) => Stack(
         children: [
-          Positioned.fill(key: const ValueKey('app-content'), child: child),
+          Positioned.fill(
+            key: const ValueKey('app-content'),
+            child: _PillClearance(
+              height: env.showBanner ? _FloatingBanner.overhang : 0,
+              child: child,
+            ),
+          ),
           if (env.showBanner) ...[
             _FloatingBanner(env: env, navigatorKey: navigatorKey),
           ],
@@ -33,11 +43,24 @@ class EnvironmentBannerStack extends StatelessWidget {
   }
 }
 
+class _PillClearance extends InheritedWidget {
+  const _PillClearance({required this.height, required super.child});
+
+  final double height;
+
+  @override
+  bool updateShouldNotify(_PillClearance oldWidget) =>
+      height != oldWidget.height;
+}
+
 class _FloatingBanner extends StatelessWidget {
   const _FloatingBanner({required this.env, required this.navigatorKey});
 
   // How far the pill rises into the status bar, so it stays above app-bar titles.
   static const _rise = 13.0;
+
+  // How far the pill reaches below the status bar, with a little air.
+  static const overhang = 14.0;
 
   final AppEnvironment env;
   final GlobalKey<NavigatorState> navigatorKey;
