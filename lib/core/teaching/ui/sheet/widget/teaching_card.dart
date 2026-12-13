@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:starter/core/teaching/model/teaching.dart';
-import 'package:starter/features/application/global/bloc/auth_bloc.dart';
+import 'package:starter/features/auth/ui/session/bloc/auth_bloc.dart';
 import 'package:starter_uikit/resources/resources.dart';
 import 'package:starter_uikit/widgets/misc/app_list_tile.dart';
 import 'package:starter_uikit/widgets/misc/grouped_rows_card.dart';

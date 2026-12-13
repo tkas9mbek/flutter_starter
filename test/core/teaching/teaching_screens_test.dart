@@ -7,8 +7,8 @@ import 'package:starter/core/teaching/model/teaching_catalog.dart';
 import 'package:starter/core/teaching/model/teaching_screen.dart';
 import 'package:starter/core/teaching/ui/sheet/widget/teaching_sheet.dart';
 import 'package:starter/features/account/ui/profile/screen/profile_screen.dart';
-import 'package:starter/features/application/global/bloc/auth_bloc.dart';
-import 'package:starter/features/application/root/widget/user_provider.dart';
+import 'package:starter/features/account/ui/profile/widget/user_provider.dart';
+import 'package:starter/features/auth/ui/session/bloc/auth_bloc.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
 
 import '../../features/account/model/profile_mock_models.dart';

@@ -14,7 +14,7 @@ import 'package:starter/core/teaching/ui/patterns/screen/patterns_screen.dart';
 import 'package:starter/core/teaching/ui/patterns/widget/pattern_tile.dart';
 import 'package:starter/core/teaching/ui/sheet/widget/teaching_button.dart';
 import 'package:starter/core/teaching/ui/sheet/widget/teaching_sheet.dart';
-import 'package:starter/features/application/global/bloc/auth_bloc.dart';
+import 'package:starter/features/auth/ui/session/bloc/auth_bloc.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
 import 'package:starter_uikit/widgets/misc/app_list_tile.dart';
 

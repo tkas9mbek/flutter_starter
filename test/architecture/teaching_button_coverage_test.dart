@@ -8,8 +8,8 @@ import 'helpers/shrink_only_allowlist.dart';
 
 // Shells that only host other routes; their children carry the buttons.
 const _allowlist = <String, String>{
-  'application/root/screen/authenticated_wrapper.dart': 'auth route wrapper',
-  'application/root/screen/root_screen.dart': 'bottom-tab shell',
+  'application/shell/screen/authenticated_wrapper.dart': 'auth route wrapper',
+  'application/shell/screen/root_screen.dart': 'bottom-tab shell',
 };
 
 final _teachingButtonScreen = RegExp(

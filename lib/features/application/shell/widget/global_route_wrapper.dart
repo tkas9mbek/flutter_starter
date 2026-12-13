@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:nested/nested.dart';
 import 'package:starter/core/router/app_router.dart';
-import 'package:starter/features/application/global/bloc/auth_bloc.dart';
+import 'package:starter/features/auth/ui/session/bloc/auth_bloc.dart';
 
 /// Replaces the route stack when the auth status changes. Placed in a
 /// `Nested` list, which supplies the child.

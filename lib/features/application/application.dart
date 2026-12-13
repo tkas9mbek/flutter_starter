@@ -14,9 +14,9 @@ import 'package:starter/core/preferences/model/theme_mode_option.dart';
 import 'package:starter/core/preferences/ui/language/bloc/language_cubit.dart';
 import 'package:starter/core/preferences/ui/theme/bloc/theme_cubit.dart';
 import 'package:starter/core/router/app_router.dart';
-import 'package:starter/features/application/global/bloc/auth_bloc.dart';
-import 'package:starter/features/application/global/widget/themed_material_app.dart';
+import 'package:starter/features/application/shell/widget/themed_material_app.dart';
 import 'package:starter/features/auth/domain/auth_repository.dart';
+import 'package:starter/features/auth/ui/session/bloc/auth_bloc.dart';
 
 final _router = AppRouter();
 

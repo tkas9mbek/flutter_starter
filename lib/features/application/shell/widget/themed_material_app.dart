@@ -5,8 +5,8 @@ import 'package:starter/core/dev_tools/ui/dev_menu/widget/dev_text_scale_wrapper
 import 'package:starter/core/preferences/model/language_option.dart';
 import 'package:starter/core/preferences/model/theme_mode_option.dart';
 import 'package:starter/core/router/app_router.dart';
-import 'package:starter/features/application/global/widget/application_wrapper.dart';
-import 'package:starter/features/application/global/widget/global_route_wrapper.dart';
+import 'package:starter/features/application/shell/widget/application_wrapper.dart';
+import 'package:starter/features/application/shell/widget/global_route_wrapper.dart';
 import 'package:starter/l10n/generated/l10n.dart';
 import 'package:starter_toolkit/l10n/generated/l10n.dart';
 import 'package:starter_uikit/l10n/generated/l10n.dart';

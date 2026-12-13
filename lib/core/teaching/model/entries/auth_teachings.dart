@@ -37,7 +37,7 @@ const authTeachings = <Teaching>[
     topic: TeachingTopic.navigation,
     ruleIds: ['A3', 'BLOC-6'],
     sources: [
-      'lib/features/application/global/widget/global_route_wrapper.dart',
+      'lib/features/application/shell/widget/global_route_wrapper.dart',
       'lib/features/auth/domain/auth_repository.dart',
     ],
     screens: {

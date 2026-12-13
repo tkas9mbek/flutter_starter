@@ -64,7 +64,7 @@ const _branching = <Teaching>[
     ruleIds: ['POLY-2', 'POLY-7', 'BLOC-7'],
     sources: [
       'lib/features/task/ui/calendar/widget/calendar_status_body.dart',
-      'lib/features/application/root/screen/authenticated_wrapper.dart',
+      'lib/features/application/shell/screen/authenticated_wrapper.dart',
     ],
     screens: {TeachingScreen.calendar},
     route: CalendarRoute(),

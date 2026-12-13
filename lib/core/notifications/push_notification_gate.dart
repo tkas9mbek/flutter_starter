@@ -8,7 +8,7 @@ import 'package:starter/core/notifications/domain/push_notification_repository.d
 import 'package:starter/core/notifications/domain/push_token_repository.dart';
 import 'package:starter/core/notifications/model/push_message.dart';
 import 'package:starter/core/notifications/push_navigation_resolver.dart';
-import 'package:starter/features/application/global/bloc/auth_bloc.dart';
+import 'package:starter/features/auth/ui/session/bloc/auth_bloc.dart';
 
 /// App-side glue for push notifications: requests permission, posts the token
 /// once the user authenticates, and routes tapped pushes through the resolver.

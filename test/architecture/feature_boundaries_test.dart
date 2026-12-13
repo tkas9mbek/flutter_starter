@@ -4,8 +4,18 @@ import 'helpers/feature_scan.dart';
 import 'helpers/shrink_only_allowlist.dart';
 
 const _allowlist = {
-  'application/root/screen/authenticated_wrapper.dart → account/ui/profile/bloc/user_bloc.dart':
+  'application/application.dart → auth/ui/session/bloc/auth_bloc.dart':
+      'the app shell provides the app-wide auth bloc above MaterialApp',
+  'application/shell/widget/global_route_wrapper.dart → auth/ui/session/bloc/auth_bloc.dart':
+      'the shell replaces the route stack when the auth status changes',
+  'application/shell/screen/authenticated_wrapper.dart → auth/ui/session/bloc/auth_bloc.dart':
+      'logout stays reachable when the signed-in user fails to load',
+  'application/shell/screen/authenticated_wrapper.dart → account/ui/profile/bloc/user_bloc.dart':
       'the authenticated shell provides the signed-in user to every tab',
+  'application/shell/screen/authenticated_wrapper.dart → account/ui/profile/widget/user_provider.dart':
+      'the authenticated shell exposes the loaded user to every tab',
+  'account/ui/profile/screen/profile_screen.dart → auth/ui/session/bloc/auth_bloc.dart':
+      'the logout row dispatches to the app-wide auth bloc',
 };
 
 /// A feature reaches another one through its domain/ and model/, never its data/ or ui/.
