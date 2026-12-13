@@ -6,7 +6,6 @@ import 'package:starter_lints/src/layer_paths.dart';
 import 'package:starter_lints/src/starter_lint_rule.dart';
 
 /// Suggests named parameters for functions, methods and constructors with 5+ positional parameters.
-///
 /// `@override` methods are skipped: their signature belongs to the supertype.
 class PreferNamedParameters extends StarterLintRule {
   const PreferNamedParameters() : super(code: _code);

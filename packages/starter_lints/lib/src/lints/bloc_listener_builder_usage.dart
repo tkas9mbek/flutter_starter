@@ -1,33 +1,35 @@
 import 'package:analyzer/dart/ast/ast.dart';
+import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart' show DiagnosticSeverity;
 import 'package:analyzer/error/listener.dart';
 import 'package:custom_lint_builder/custom_lint_builder.dart';
 import 'package:starter_lints/src/starter_lint_rule.dart';
 
-/// Enforces correct Freezed method usage in BlocListener vs BlocBuilder.
-///
-/// - BlocListener: use whenOrNull/mapOrNull (no empty orElse)
-/// - BlocBuilder: use maybeMap/maybeWhen (returns widget with orElse)
+/// Flags legacy Freezed 2 pattern methods (`when`, `maybeWhen`, `whenOrNull`, `maybeMap`, `mapOrNull`) anywhere in
+/// the `listener` or `builder` of a `BlocListener`, `BlocBuilder` or `BlocConsumer` (BLOC-6, BLOC-7):
+/// a listener uses `if-case` / `is`, a builder an exhaustive `switch` over the sealed state.
 class BlocListenerBuilderUsage extends StarterLintRule {
   const BlocListenerBuilderUsage() : super(code: _listenerCode);
 
   static const _listenerCode = LintCode(
     name: 'bloc_listener_builder_usage',
     problemMessage:
-        'BlocListener should use whenOrNull/mapOrNull, not maybeWhen/maybeMap.',
+        'A BlocListener matches the sealed state with if-case, not Freezed pattern methods.',
     correctionMessage:
-        'Replace maybeWhen/maybeMap with whenOrNull/mapOrNull in BlocListener.',
+        'Write `if (state case FailureXState(:final exception)) { ... }` instead.',
     errorSeverity: DiagnosticSeverity.INFO,
   );
 
   static const _builderCode = LintCode(
     name: 'bloc_listener_builder_usage',
     problemMessage:
-        'BlocBuilder should use maybeMap/maybeWhen, not mapOrNull/whenOrNull.',
+        'A BlocBuilder matches the sealed state with an exhaustive switch, not Freezed pattern methods.',
     correctionMessage:
-        'Replace mapOrNull/whenOrNull with maybeMap/maybeWhen in BlocBuilder.',
+        'Return `switch (state) { LoadingXState() => ..., SuccessXState() => ... }` instead.',
     errorSeverity: DiagnosticSeverity.INFO,
   );
+
+  static const _widgets = {'BlocListener', 'BlocBuilder', 'BlocConsumer'};
 
   @override
   void runRule(
@@ -36,102 +38,50 @@ class BlocListenerBuilderUsage extends StarterLintRule {
     CustomLintContext context,
   ) {
     context.registry.addInstanceCreationExpression((node) {
-      final typeName = node.constructorName.type.name.lexeme;
-
-      if (typeName == 'BlocListener' || typeName.startsWith('BlocListener<')) {
-        _checkListener(node, reporter);
+      // The lexeme excludes type arguments and an import prefix.
+      if (!_widgets.contains(node.constructorName.type.name.lexeme)) {
+        return;
       }
 
-      if (typeName == 'BlocBuilder' || typeName.startsWith('BlocBuilder<')) {
-        _checkBuilder(node, reporter);
-      }
-    });
-  }
+      for (final argument
+          in node.argumentList.arguments.whereType<NamedExpression>()) {
+        final code = switch (argument.name.label.name) {
+          'listener' => _listenerCode,
+          'builder' => _builderCode,
+          _ => null,
+        };
 
-  void _checkListener(
-    InstanceCreationExpression node,
-    DiagnosticReporter reporter,
-  ) {
-    final listenerArg = node.argumentList.arguments
-        .whereType<NamedExpression>()
-        .where((arg) => arg.name.label.name == 'listener');
-
-    if (listenerArg.isEmpty) {
-      return;
-    }
-
-    _findMethodCalls(listenerArg.first.expression, (methodName, methodNode) {
-      if (methodName == 'maybeWhen' || methodName == 'maybeMap') {
-        reporter.atNode(methodNode, _listenerCode);
-      }
-    });
-  }
-
-  void _checkBuilder(
-    InstanceCreationExpression node,
-    DiagnosticReporter reporter,
-  ) {
-    final builderArg = node.argumentList.arguments
-        .whereType<NamedExpression>()
-        .where((arg) => arg.name.label.name == 'builder');
-
-    if (builderArg.isEmpty) {
-      return;
-    }
-
-    _findMethodCalls(builderArg.first.expression, (methodName, methodNode) {
-      if (methodName == 'mapOrNull' || methodName == 'whenOrNull') {
-        reporter.atNode(methodNode, _builderCode);
-      }
-    });
-  }
-
-  void _findMethodCalls(
-    Expression? expression,
-    void Function(String name, MethodInvocation node) callback,
-  ) {
-    if (expression == null) {
-      return;
-    }
-
-    if (expression is FunctionExpression) {
-      final body = expression.body;
-
-      if (body is BlockFunctionBody) {
-        for (final statement in body.block.statements) {
-          _visitStatement(statement, callback);
+        if (code != null) {
+          argument.expression.accept(
+            _LegacyPatternCallVisitor((call) => reporter.atNode(call, code)),
+          );
         }
       }
-
-      if (body is ExpressionFunctionBody) {
-        _visitExpression(body.expression, callback);
-      }
-    }
+    });
   }
+}
 
-  void _visitStatement(
-    Statement statement,
-    void Function(String, MethodInvocation) callback,
-  ) {
-    if (statement is ExpressionStatement) {
-      _visitExpression(statement.expression, callback);
+class _LegacyPatternCallVisitor extends RecursiveAstVisitor<void> {
+  _LegacyPatternCallVisitor(this.onCall);
+
+  // `map` is left out: it is far more often Iterable.map.
+  static const _legacyMethods = {
+    'when',
+    'maybeWhen',
+    'whenOrNull',
+    'maybeMap',
+    'mapOrNull',
+  };
+
+  final void Function(MethodInvocation call) onCall;
+
+  @override
+  void visitMethodInvocation(MethodInvocation node) {
+    // A target-less `when(...)` is a top-level function (mocktail), not a state method.
+    if (node.target != null && _legacyMethods.contains(node.methodName.name)) {
+      onCall(node);
     }
 
-    if (statement is ReturnStatement && statement.expression != null) {
-      _visitExpression(statement.expression!, callback);
-    }
-  }
-
-  void _visitExpression(
-    Expression expression,
-    void Function(String, MethodInvocation) callback,
-  ) {
-    if (expression is MethodInvocation) {
-      callback(expression.methodName.name, expression);
-
-      if (expression.target != null) {
-        _visitExpression(expression.target!, callback);
-      }
-    }
+    super.visitMethodInvocation(node);
   }
 }

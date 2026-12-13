@@ -18,3 +18,12 @@ custom_lint:
     - avoid_getit_outside_ui
     - no_raw_http_calls
     - repository_data_source_roles
+    - bloc_no_bloc_dependency
+    - no_flutter_in_data_domain
+    - no_hardcoded_colors
+    - avoid_widget_functions
+    - blank_line_before_emit
+    - avoid_mutable_bloc_fields
+    - bloc_listener_builder_usage
+    - max_widget_nesting
+    - always_spread_in_collections

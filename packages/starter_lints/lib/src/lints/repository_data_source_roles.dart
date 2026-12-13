@@ -6,10 +6,8 @@ import 'package:starter_lints/src/layer_paths.dart';
 import 'package:starter_lints/src/starter_lint_rule.dart';
 
 /// Flags an abstract `*Repository` (A1), a concrete `*DataSource` in `domain/` and an abstract `*DataSource` in
-/// `data/` (A2): a Repository is concrete; a DataSource is abstract in `domain/` and implemented in `data/`.
-///
-/// `abstract`, `interface` and `sealed` count as abstract. Mock twins (`mock/` folder, `mock_*`/`fake_*` file,
-/// `Mock*`/`Fake*` class) are skipped.
+/// `data/` (A2). `abstract`, `interface` and `sealed` count as abstract; mock twins (`mock/` folder,
+/// `mock_*`/`fake_*` file, `Mock*`/`Fake*` class) are skipped.
 class RepositoryDataSourceRoles extends StarterLintRule {
   const RepositoryDataSourceRoles() : super(code: _code);
 

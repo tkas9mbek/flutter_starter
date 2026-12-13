@@ -28,6 +28,24 @@ void main() {
     });
   });
 
+  group('sourceFolders', () {
+    test('returns the folders below lib/', () {
+      expect(sourceFolders('/data/ci/app/lib/features/note/ui/x.dart'), [
+        'features',
+        'note',
+        'ui',
+      ]);
+    });
+
+    test('falls back to the folders below test/', () {
+      expect(sourceFolders('/theme/app/test/widgets/x_test.dart'), ['widgets']);
+    });
+
+    test('returns null outside lib/ and test/', () {
+      expect(sourceFolders('/app/tool/x.dart'), isNull);
+    });
+  });
+
   group('isTwinFile', () {
     test('is true under a mock folder', () {
       expect(

@@ -4,9 +4,7 @@ import 'package:analyzer/error/listener.dart';
 import 'package:custom_lint_builder/custom_lint_builder.dart';
 import 'package:starter_lints/src/starter_lint_rule.dart';
 
-/// Lint rule that requires a blank line before return statements.
-///
-/// Improves readability by visually separating the return from logic above.
+/// Requires a blank line before a return statement, separating it from the logic above.
 class BlankLineBeforeReturn extends StarterLintRule {
   const BlankLineBeforeReturn() : super(code: _code);
 

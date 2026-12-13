@@ -8,6 +8,7 @@ import 'package:starter_lints/src/lints/avoid_getit_outside_ui.dart';
 import 'package:starter_lints/src/lints/avoid_mutable_bloc_fields.dart';
 import 'package:starter_lints/src/lints/avoid_naming_antipatterns.dart';
 import 'package:starter_lints/src/lints/avoid_widget_functions.dart';
+import 'package:starter_lints/src/lints/blank_line_before_emit.dart';
 import 'package:starter_lints/src/lints/blank_line_before_return.dart';
 import 'package:starter_lints/src/lints/bloc_inline_event_handler.dart';
 import 'package:starter_lints/src/lints/bloc_listener_builder_usage.dart';
@@ -41,6 +42,7 @@ class _StarterLints extends PluginBase {
     const AlwaysSpreadInCollections(),
     const BlocNoBlocDependency(),
     const BlankLineBeforeReturn(),
+    const BlankLineBeforeEmit(),
     const SortConstructorParams(),
     const NoFlutterInDataDomain(),
     const BracesInFlowControl(),

@@ -7,7 +7,6 @@ import 'package:starter_lints/src/layer_paths.dart';
 import 'package:starter_lints/src/starter_lint_rule.dart';
 
 /// A file's name must match the snake_case name of one of its public classes, enums or mixins.
-///
 /// Extra event/state or helper classes are fine; extension-only, function-only, part files and files outside `lib/`
 /// are ignored.
 class MatchFileNameToClass extends StarterLintRule {

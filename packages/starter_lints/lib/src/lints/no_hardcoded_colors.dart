@@ -2,14 +2,12 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/error/error.dart' show DiagnosticSeverity;
 import 'package:analyzer/error/listener.dart';
 import 'package:custom_lint_builder/custom_lint_builder.dart';
+import 'package:starter_lints/src/layer_paths.dart';
 import 'package:starter_lints/src/starter_lint_rule.dart';
 
-/// Lint rule forbidding hardcoded `Color(...)` and `Colors.X` references
-/// outside theme/constants directories.
-///
-/// All colors should flow through `ThemeProvider` so the app respects
-/// light/dark themes and the design-system tokens. Theme files
-/// themselves and color constants in `**/constants/**` are exempt.
+/// Forbids `Color(...)`, `Colors.X`, `CupertinoColors.X` (also behind an import prefix) and palette `AppColors.X`
+/// (except `AppColors.transparent`) outside `theme/`, `constants/`, `tokens/` and `converters/` folders.
+/// Colors flow through `ThemeProvider` role tokens so the app follows light/dark themes and the design system.
 class NoHardcodedColors extends StarterLintRule {
   const NoHardcodedColors() : super(code: _code);
 
@@ -18,17 +16,12 @@ class NoHardcodedColors extends StarterLintRule {
     problemMessage:
         'Hardcoded color values are not allowed outside theme/constants.',
     correctionMessage:
-        'Use ThemeProvider.of(context).theme or a token from the design '
-        'system instead.',
+        'Use a ThemeProvider.of(context).theme role token instead; of the '
+        'AppColors palette only AppColors.transparent is allowed.',
     errorSeverity: DiagnosticSeverity.WARNING,
   );
 
-  static const _allowedPathSegments = <String>[
-    '/theme/',
-    '/constants/',
-    '/tokens/',
-    '/converters/',
-  ];
+  static const _allowedFolders = {'theme', 'constants', 'tokens', 'converters'};
 
   @override
   void runRule(
@@ -36,11 +29,9 @@ class NoHardcodedColors extends StarterLintRule {
     DiagnosticReporter reporter,
     CustomLintContext context,
   ) {
-    final path = resolver.path.replaceAll(r'\', '/');
+    final folders = sourceFolders(resolver.path.replaceAll(r'\', '/'));
 
-    final isAllowed = _allowedPathSegments.any(path.contains);
-
-    if (isAllowed) {
+    if (folders != null && folders.any(_allowedFolders.contains)) {
       return;
     }
 
@@ -54,12 +45,27 @@ class NoHardcodedColors extends StarterLintRule {
 
     context.registry.addPrefixedIdentifier((node) {
       final prefix = node.prefix.name;
+      final member = node.identifier.name;
 
-      if (prefix == 'Colors') {
+      if (_colorClasses.contains(prefix) ||
+          (prefix == _palette && member != _allowedPaletteColor)) {
         reporter.atNode(node, _code);
+      }
+
+      // `material.Colors.red` is a property access on the prefixed `material.Colors`.
+      final parent = node.parent;
+
+      if (_colorClasses.contains(member) &&
+          parent is PropertyAccess &&
+          parent.target == node) {
+        reporter.atNode(parent, _code);
       }
     });
   }
+
+  static const _colorClasses = {'Colors', 'CupertinoColors'};
+  static const _palette = 'AppColors';
+  static const _allowedPaletteColor = 'transparent';
 
   bool _isColorType(String typeName) {
     return typeName == 'Color' ||

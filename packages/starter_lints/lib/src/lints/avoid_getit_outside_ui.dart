@@ -5,10 +5,8 @@ import 'package:custom_lint_builder/custom_lint_builder.dart';
 import 'package:starter_lints/src/layer_paths.dart';
 import 'package:starter_lints/src/starter_lint_rule.dart';
 
-/// Forbids the service locator (`getIt`, `GetIt.I`, `GetIt.instance`) in `data/`, `domain/`, `model/` and in BLoCs.
-///
-/// Those classes take dependencies through the constructor. `configs/` and `di/` folders register the graph and
-/// are exempt.
+/// Forbids the service locator (`getIt`, `GetIt.I`, `GetIt.instance`) in `data/`, `domain/`, `model/` and in BLoCs:
+/// those take dependencies through the constructor. `configs/` and `di/` register the graph and are exempt.
 class AvoidGetitOutsideUi extends StarterLintRule {
   const AvoidGetitOutsideUi() : super(code: _code);
 

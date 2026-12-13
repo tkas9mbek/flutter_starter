@@ -4,10 +4,7 @@ import 'package:analyzer/error/listener.dart';
 import 'package:custom_lint_builder/custom_lint_builder.dart';
 import 'package:starter_lints/src/starter_lint_rule.dart';
 
-/// Warns against long ternary expressions.
-///
-/// - Single condition: > 10 lines → use if/else with early return.
-/// - Nested (2+ conditions): >= 5 lines → use if/else with early return.
+/// Warns on long ternaries (over 10 lines, or 5+ when nested); use if/else with an early return instead.
 class MultiLineTernary extends StarterLintRule {
   const MultiLineTernary() : super(code: _code);
 

@@ -15,6 +15,25 @@ List<String>? libFolders(String path) {
   return path.substring(lib + '/lib/'.length).split('/')..removeLast();
 }
 
+/// Folders of [path] below its last `lib/`, or else below its last `test/`; null outside both.
+/// Rules scope by these folders, never by the whole path, so a checkout under a directory named `data` or `theme`
+/// does not change what they see.
+List<String>? sourceFolders(String path) {
+  final folders = libFolders(path);
+
+  if (folders != null) {
+    return folders;
+  }
+
+  final test = path.lastIndexOf('/test/');
+
+  if (test < 0) {
+    return null;
+  }
+
+  return path.substring(test + '/test/'.length).split('/')..removeLast();
+}
+
 /// A mock or fake twin: under a `mock` folder in `lib/` or in a `mock_*`/`fake_*` file.
 bool isTwinFile(String path) {
   final name = path.split('/').last;
@@ -31,10 +50,9 @@ bool isGeneratedOrTest(String path) =>
     path.endsWith('.config.dart') ||
     path.endsWith('_test.dart');
 
-/// Whether [source] has `// ignore_for_file:` naming [rule] or `type=lint`.
-///
-/// custom_lint 0.8 reads `// ignore_for_file: rule — reason` as the code `rule — reason`, so it never matches.
-/// Codes are read up to the first one followed by other text; the rest is the reason and may hold commas.
+/// Whether [source] has `// ignore_for_file:` naming [rule] or `type=lint`. custom_lint 0.8 reads
+/// `// ignore_for_file: rule — reason` as the code `rule — reason`, so it never matches; codes are read up
+/// to the first one followed by other text, and the rest is the reason (it may hold commas).
 bool isIgnoredForFile(String source, String rule) {
   for (final match in _ignoreForFile.allMatches(source)) {
     final codes = _ignoredCodes(match.group(1)!);

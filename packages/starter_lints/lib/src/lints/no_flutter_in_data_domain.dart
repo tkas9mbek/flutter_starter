@@ -1,14 +1,12 @@
+import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/error/error.dart' show DiagnosticSeverity;
 import 'package:analyzer/error/listener.dart';
 import 'package:custom_lint_builder/custom_lint_builder.dart';
+import 'package:starter_lints/src/layer_paths.dart';
 import 'package:starter_lints/src/starter_lint_rule.dart';
 
-/// Lint rule forbidding Flutter imports inside data and domain layers.
-///
-/// Architectural rule: only the presentation layer may depend on Flutter.
-/// Data and domain layers must remain pure Dart so they can be reused
-/// outside Flutter (server, CLI, isolates) and unit-tested without a
-/// widget tester.
+/// Forbids importing or exporting Flutter (and Flutter-only packages) in a `data/` or `domain/` folder below `lib/`.
+/// Only the presentation layer may depend on Flutter, so data and domain stay pure Dart and testable without widgets.
 class NoFlutterInDataDomain extends StarterLintRule {
   const NoFlutterInDataDomain() : super(code: _code);
 
@@ -21,8 +19,12 @@ class NoFlutterInDataDomain extends StarterLintRule {
     errorSeverity: DiagnosticSeverity.ERROR,
   );
 
+  static const _layerFolders = {'data', 'domain'};
+
   static const _forbiddenImportPrefixes = <String>[
     'package:flutter/',
+    'package:flutter_bloc/',
+    'package:starter_uikit/',
     'dart:ui',
   ];
 
@@ -32,30 +34,22 @@ class NoFlutterInDataDomain extends StarterLintRule {
     DiagnosticReporter reporter,
     CustomLintContext context,
   ) {
-    final path = resolver.path;
+    final folders = libFolders(resolver.path.replaceAll(r'\', '/'));
 
-    if (!_isDataOrDomainPath(path)) {
+    if (folders == null || !folders.any(_layerFolders.contains)) {
       return;
     }
 
-    context.registry.addImportDirective((node) {
+    void check(NamespaceDirective node) {
       final uri = node.uri.stringValue;
 
-      if (uri == null) {
-        return;
-      }
-
-      final isForbidden = _forbiddenImportPrefixes.any(uri.startsWith);
-
-      if (isForbidden) {
+      if (uri != null && _forbiddenImportPrefixes.any(uri.startsWith)) {
         reporter.atNode(node, _code);
       }
-    });
-  }
+    }
 
-  bool _isDataOrDomainPath(String path) {
-    final normalized = path.replaceAll(r'\', '/');
-
-    return normalized.contains('/data/') || normalized.contains('/domain/');
+    context.registry
+      ..addImportDirective(check)
+      ..addExportDirective(check);
   }
 }

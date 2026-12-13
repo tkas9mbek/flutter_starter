@@ -20,6 +20,9 @@ class MaxWidgetNesting extends StarterLintRule {
 
   static const _maxDepth = 8;
 
+  // `buildWithChild` is the build of a nested `SingleChildWidget` wrapper.
+  static const _measuredMethods = {'build', 'buildWithChild'};
+
   @override
   void runRule(
     CustomLintResolver resolver,
@@ -27,7 +30,7 @@ class MaxWidgetNesting extends StarterLintRule {
     CustomLintContext context,
   ) {
     context.registry.addMethodDeclaration((node) {
-      if (node.name.lexeme != 'build') {
+      if (!_measuredMethods.contains(node.name.lexeme)) {
         return;
       }
 
@@ -53,7 +56,7 @@ class _NestingVisitor extends RecursiveAstVisitor<void> {
   int _currentDepth = 0;
   int maxDepth = 0;
 
-  /// Non-widget types that inflate nesting count with false depth.
+  // Non-widget types that inflate nesting count with false depth.
   static const _skipTypes = {
     'EdgeInsets',
     'EdgeInsetsDirectional',

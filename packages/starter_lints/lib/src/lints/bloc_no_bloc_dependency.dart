@@ -1,13 +1,12 @@
 import 'package:analyzer/dart/ast/ast.dart';
+import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart' show DiagnosticSeverity;
 import 'package:analyzer/error/listener.dart';
 import 'package:custom_lint_builder/custom_lint_builder.dart';
 import 'package:starter_lints/src/starter_lint_rule.dart';
 
-/// Lint rule that warns against BLoC depending on another BLoC.
-///
-/// BLoCs should be independent. Use UI layer (MultiBlocListener) to
-/// coordinate between BLoCs instead of injecting one BLoC into another.
+/// Warns when a BLoC or Cubit (any `BlocBase` subtype) takes another one as a field or constructor parameter.
+/// BLoCs stay independent; coordinate them in the UI layer (MultiBlocListener) instead.
 class BlocNoBlocDependency extends StarterLintRule {
   const BlocNoBlocDependency() : super(code: _code);
 
@@ -27,15 +26,9 @@ class BlocNoBlocDependency extends StarterLintRule {
     CustomLintContext context,
   ) {
     context.registry.addClassDeclaration((node) {
-      final extendsClause = node.extendsClause;
+      final element = node.declaredFragment?.element;
 
-      if (extendsClause == null) {
-        return;
-      }
-
-      final superclassName = extendsClause.superclass.name.lexeme;
-
-      if (superclassName != 'Bloc' && superclassName != 'Cubit') {
+      if (element == null || !_isBloc(element.thisType)) {
         return;
       }
 
@@ -52,15 +45,11 @@ class BlocNoBlocDependency extends StarterLintRule {
   }
 
   void _checkField(FieldDeclaration field, DiagnosticReporter reporter) {
-    final type = field.fields.type;
+    final types = field.fields.variables.map(
+      (variable) => variable.declaredFragment?.element.type,
+    );
 
-    if (type == null) {
-      return;
-    }
-
-    final typeName = type.toSource();
-
-    if (_isBlocType(typeName)) {
+    if (types.any(_isBloc)) {
       reporter.atNode(field, _code);
     }
   }
@@ -70,21 +59,23 @@ class BlocNoBlocDependency extends StarterLintRule {
     DiagnosticReporter reporter,
   ) {
     for (final param in constructor.parameters.parameters) {
-      String? typeName;
+      // Named and optional parameters arrive wrapped in a DefaultFormalParameter.
+      final inner = param is DefaultFormalParameter ? param.parameter : param;
 
-      if (param is SimpleFormalParameter) {
-        typeName = param.type?.toSource();
-      } else if (param is FieldFormalParameter) {
-        typeName = param.type?.toSource();
-      }
-
-      if (typeName != null && _isBlocType(typeName)) {
+      if (_isBloc(inner.declaredFragment?.element.type)) {
         reporter.atNode(param, _code);
       }
     }
   }
 
-  bool _isBlocType(String typeName) {
-    return typeName.endsWith('Bloc') || typeName.endsWith('Cubit');
-  }
+  // Any subtype of `BlocBase` from package:bloc (Bloc, Cubit, a project base class), nullable or not.
+  bool _isBloc(DartType? type) =>
+      type is InterfaceType &&
+      [type, ...type.allSupertypes].any(
+        (candidate) =>
+            candidate.element.name == 'BlocBase' &&
+            candidate.element.library.uri.toString().startsWith(
+              'package:bloc/',
+            ),
+      );
 }

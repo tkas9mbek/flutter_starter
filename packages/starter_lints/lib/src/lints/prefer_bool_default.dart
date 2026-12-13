@@ -4,12 +4,8 @@ import 'package:analyzer/error/listener.dart';
 import 'package:custom_lint_builder/custom_lint_builder.dart';
 import 'package:starter_lints/src/starter_lint_rule.dart';
 
-/// Lint rule that suggests a default value instead of nullable booleans.
-///
-/// `bool?` parameters force every caller and every consumer to handle
-/// three states (true / false / null). Pick a sensible default and use
-/// a non-nullable `bool` instead. If `null` carries semantic meaning,
-/// model it as an enum.
+/// Suggests a default instead of a `bool?` parameter, which forces every caller to handle true, false and null.
+/// If `null` carries meaning, model it as an enum.
 class PreferBoolDefault extends StarterLintRule {
   const PreferBoolDefault() : super(code: _code);
 

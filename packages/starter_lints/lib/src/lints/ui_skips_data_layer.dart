@@ -6,7 +6,6 @@ import 'package:starter_lints/src/layer_paths.dart';
 import 'package:starter_lints/src/starter_lint_rule.dart';
 
 /// Flags an import or export of a `data/` file (its `mock/` twins included, any package) from a file under `ui/`.
-///
 /// A relative import that climbs into `data/` counts; a file merely named `data.dart` does not. The shared
 /// exceptions in `package:starter_toolkit/data/exceptions/` are exempt.
 class UiSkipsDataLayer extends StarterLintRule {

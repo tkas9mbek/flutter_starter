@@ -1,6 +1,7 @@
 import 'package:analyzer/error/error.dart' show DiagnosticSeverity;
 import 'package:analyzer/error/listener.dart';
 import 'package:custom_lint_builder/custom_lint_builder.dart';
+import 'package:starter_lints/src/layer_paths.dart';
 import 'package:starter_lints/src/starter_lint_rule.dart';
 
 /// Detects naming anti-patterns: "Impl" suffix, "Module" in names,
@@ -42,7 +43,7 @@ class AvoidNamingAntipatterns extends StarterLintRule {
         reporter.atNode(node, _implCode);
       }
 
-      if (name.startsWith('Module') || name.contains('Module')) {
+      if (name.contains('Module')) {
         if (name.endsWith('Repository') ||
             name.endsWith('DataSource') ||
             name.endsWith('Bloc') ||
@@ -52,9 +53,9 @@ class AvoidNamingAntipatterns extends StarterLintRule {
       }
 
       if (name.endsWith('Model') && !name.endsWith('UiModel')) {
-        final path = resolver.source.uri.path;
+        final folders = sourceFolders(resolver.source.uri.path) ?? const [];
 
-        if (path.contains('/model/') || path.contains('/models/')) {
+        if (folders.contains('model') || folders.contains('models')) {
           reporter.atNode(node, _modelCode);
         }
       }

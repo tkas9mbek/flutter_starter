@@ -6,10 +6,8 @@ import 'package:analyzer/error/listener.dart';
 import 'package:custom_lint_builder/custom_lint_builder.dart';
 import 'package:starter_lints/src/starter_lint_rule.dart';
 
-/// Lint rule that enforces arrow syntax usage:
-/// - Always use arrow `=>` for callbacks and single expressions
-/// - EXCEPT: `build()` method must use block body `{}`
-/// - Nested callbacks (setState, then, etc.) can use either style
+/// Enforces arrow `=>` for callbacks and single expressions, except `build()`, which must use a block body.
+/// Nested callbacks (setState, then, etc.) may use either style.
 class PreferArrowExceptBuild extends StarterLintRule {
   const PreferArrowExceptBuild() : super(code: _defaultCode);
 

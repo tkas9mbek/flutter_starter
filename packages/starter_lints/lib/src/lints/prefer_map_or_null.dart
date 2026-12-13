@@ -4,12 +4,8 @@ import 'package:analyzer/error/listener.dart';
 import 'package:custom_lint_builder/custom_lint_builder.dart';
 import 'package:starter_lints/src/starter_lint_rule.dart';
 
-/// Lint rule that flags `maybeMap`/`maybeWhen` calls whose `orElse`
-/// is empty.
-///
-/// When the only purpose of `orElse` is "do nothing", `mapOrNull` /
-/// `whenOrNull` express that intent more clearly and remove the dead
-/// `() {}` closure.
+/// Flags `maybeMap`/`maybeWhen` calls whose `orElse` is empty: `mapOrNull`/`whenOrNull` say "do nothing" without
+/// the dead `() {}` closure.
 class PreferMapOrNull extends StarterLintRule {
   const PreferMapOrNull() : super(code: _code);
 

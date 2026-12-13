@@ -4,11 +4,7 @@ import 'package:analyzer/error/listener.dart';
 import 'package:custom_lint_builder/custom_lint_builder.dart';
 import 'package:starter_lints/src/starter_lint_rule.dart';
 
-/// Lint rule that enforces constructor parameter ordering:
-/// 1. Required parameters
-/// 2. Parameters with defaults
-/// 3. Optional parameters (nullable without default)
-/// 4. Super parameters (super.key)
+/// Orders constructor parameters: required, then with defaults, then optional (nullable, no default), then super.
 class SortConstructorParams extends StarterLintRule {
   const SortConstructorParams() : super(code: _code);
 
@@ -63,8 +59,7 @@ class SortConstructorParams extends StarterLintRule {
   }
 
   _ParamCategory _getCategory(FormalParameter param) {
-    // Required super params (required super.child) count as required: the core
-    // always_put_required_named_parameters_first lint forces them to the front.
+    // `required super.child` counts as required: always_put_required_named_parameters_first forces it to the front.
     if (param is SuperFormalParameter) {
       return param.isRequired
           ? _ParamCategory.required

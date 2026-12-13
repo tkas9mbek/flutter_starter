@@ -10,21 +10,22 @@ Custom lint rules for flutter_starter project.
 
 | Lint | Severity | Description |
 |------|----------|-------------|
-| `avoid_widget_functions` | WARNING | Prohibit `_build*` functions returning Widget |
+| `avoid_widget_functions` | WARNING | Prohibit helper functions and methods returning widgets |
 | `prefer_arrow_except_build` | WARNING/INFO | Arrow for callbacks, block for `build()` only |
 | `always_spread_in_collections` | INFO | Require `if (cond) ...[Widget()]` |
 | `bloc_no_bloc_dependency` | WARNING | BLoCs cannot inject other BLoCs |
 | `blank_line_before_return` | INFO | Require blank line before return |
+| `blank_line_before_emit` | INFO | Require blank line before `emit(...)` |
 | `sort_constructor_params` | INFO | Order: required → defaults → optional → super |
-| `no_flutter_in_data_domain` | ERROR | No `package:flutter/*` or `dart:ui` imports under `data/` or `domain/` |
+| `no_flutter_in_data_domain` | ERROR | No Flutter, `flutter_bloc`, `starter_uikit` or `dart:ui` imports or exports under `data/` or `domain/` |
 | `braces_in_flow_control` | WARNING | `for`/`while`/`do` always braced; multi-line `if` braced |
-| `no_hardcoded_colors` | WARNING | No `Color(...)` / `Colors.X` outside theme/constants/tokens/converters |
+| `no_hardcoded_colors` | WARNING | No `Color(...)` / `Colors.X` / `AppColors.X` outside theme/constants/tokens/converters |
 | `avoid_build_context_field` | WARNING | Don't store `BuildContext` as a field |
 | `avoid_mutable_bloc_fields` | WARNING | BLoC/Cubit instance fields must be final (subscriptions/timers exempt) |
 | `prefer_map_or_null` | INFO | `mapOrNull`/`whenOrNull` over `maybeMap`/`maybeWhen` with empty `orElse` (legacy Freezed 2 code only) |
 | `prefer_bool_default` | INFO | Avoid `bool?` parameters — use a default value |
 | `avoid_naming_antipatterns` | WARNING/INFO | No `Impl` suffix or `Module` in `*Repository`/`*DataSource`/`*Bloc`/`*Service` names (WARNING); no `Model` suffix on classes under `model/` (INFO) |
-| `bloc_listener_builder_usage` | INFO | `BlocListener` uses `mapOrNull`/`whenOrNull`; `BlocBuilder` uses `maybeMap`/`maybeWhen` (legacy Freezed 2 code only) |
+| `bloc_listener_builder_usage` | INFO | No Freezed 2 pattern methods in a `BlocListener`/`BlocBuilder`/`BlocConsumer` (legacy code only) |
 | `class_size_warning` | INFO | Class exceeds 100 lines — consider splitting for SRP (generated, `example/`, `external/` and `l10n/` files skipped) |
 | `max_widget_nesting` | INFO | `build()` widget nesting exceeds 8 levels — extract subtrees |
 | `multi_line_ternary` | INFO | Ternary over 10 lines (or 5+ lines when nested) — use if/else with early return |
@@ -93,11 +94,18 @@ Add a folder there when you add or change a rule.
 
 ### avoid_widget_functions
 
-Detects functions that return Widget and start with `_build`.
+Detects helpers that return a widget, a nullable widget or a `List`/`Iterable` of widgets. An arrow body with no
+declared return type counts too.
+
+- Any `_build*` method or function is reported.
+- Under `lib/`, so is any private method and any private or local function, whatever its name.
+- A builder callback (a function whose first parameter is a `BuildContext`) is exempt unless it is named `_build*`.
+- `@override` methods and files under an `external/` folder are skipped.
 
 ```dart
 // Bad
 Widget _buildHeader() => Container();
+List<Widget> _rows() => [const Divider()];
 
 // Good
 class HeaderWidget extends StatelessWidget { ... }
@@ -173,6 +181,23 @@ final result = calculate();
 return result;
 ```
 
+### blank_line_before_emit
+
+Requires a blank line before an `emit(...)` statement (also `await emit(...)`) that follows another statement in the
+same block. A comment right above the call belongs to it, so the blank line goes above the comment. `return emit(...)`
+is covered by `blank_line_before_return`.
+
+```dart
+// Bad
+final data = PaginatedData.fromApi(firstPage);
+emit(state.copyWith(data: data));
+
+// Good
+final data = PaginatedData.fromApi(firstPage);
+
+emit(state.copyWith(data: data));
+```
+
 ### sort_constructor_params
 
 Enforces constructor parameter ordering for consistency.
@@ -198,7 +223,7 @@ const MyWidget({
 
 ### no_flutter_in_data_domain
 
-Forbids `package:flutter/*` and `dart:ui` imports inside files whose path contains `/data/` or `/domain/`. Only the presentation layer may depend on Flutter — keeping the lower layers Flutter-free makes them reusable and easy to unit-test.
+Forbids importing or exporting `package:flutter/`, `package:flutter_bloc/`, `package:starter_uikit/` or `dart:ui` in a file under a `data/` or `domain/` folder below `lib/`. Folders above the last `lib/` do not count, so a checkout inside a directory named `data` changes nothing. Only the presentation layer may depend on Flutter — keeping the lower layers Flutter-free makes them reusable and easy to unit-test.
 
 ```dart
 // File: lib/features/user/data/api_user_data_source.dart
@@ -234,19 +259,18 @@ if (ready) {
 
 ### no_hardcoded_colors
 
-No raw `Color(0xFF...)` or `Colors.X` references outside `**/theme/**`, `**/constants/**`, `**/tokens/**`, or `**/converters/**`. UI must consume colors via `ThemeProvider` so the design system stays the source of truth.
+No raw `Color(0xFF...)`, `Colors.X`, `CupertinoColors.X` or palette `AppColors.X` references outside `**/theme/**`, `**/constants/**`, `**/tokens/**`, or `**/converters/**` (folders below `lib/` or `test/`). The one palette constant allowed anywhere is `AppColors.transparent`. UI must consume colors via `ThemeProvider` so the design system stays the source of truth.
 
 ```dart
 // Bad — anywhere outside theme/constants/tokens
 Container(color: Color(0xFF0066CC))
 Container(color: Colors.blue)
+Container(color: AppColors.navy700)
 
 // Good
 final theme = ThemeProvider.of(context).theme;
 Container(color: theme.primary)
 ```
-
-Also exempt: `**/converters/**`. `AppColors.*` palette constants are not flagged.
 
 ### avoid_build_context_field
 
@@ -366,7 +390,7 @@ Reports a ternary spanning more than 10 lines, or 5 or more lines when it contai
 
 ### bloc_listener_builder_usage
 
-Legacy Freezed 2 only: `BlocListener` should use `whenOrNull`/`mapOrNull`, `BlocBuilder` should use `maybeWhen`/`maybeMap`. Freezed 3 removed those methods, so this rule no longer fires on new code.
+Legacy Freezed 2 only: reports `when`, `maybeWhen`, `whenOrNull`, `maybeMap` or `mapOrNull` anywhere in the `listener` or `builder` of a `BlocListener`, `BlocBuilder` or `BlocConsumer`. A listener uses `if-case` / `is`, a builder an exhaustive `switch` over the sealed state. Freezed 3 removed those methods, so this rule no longer fires on new code.
 
 ### no_manual_copy_with
 

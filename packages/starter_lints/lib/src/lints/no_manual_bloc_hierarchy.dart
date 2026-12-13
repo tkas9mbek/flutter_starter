@@ -6,7 +6,6 @@ import 'package:starter_lints/src/layer_paths.dart';
 import 'package:starter_lints/src/starter_lint_rule.dart';
 
 /// Flags hand-written BLoC event/state hierarchies (sealed/abstract bases, subclasses, implementers).
-///
 /// Only bloc files are checked: under a `bloc(s)`/`cubit` or `*_bloc`/`*_cubit` dir, or a `_bloc`/`_cubit` file.
 class NoManualBlocHierarchy extends StarterLintRule {
   const NoManualBlocHierarchy() : super(code: _code);
@@ -21,7 +20,7 @@ class NoManualBlocHierarchy extends StarterLintRule {
   );
 
   // Directory-based: `*_state.dart` alone also matches widgets (`EmptyState`) and analytics models.
-  static final _blocDir = RegExp(r'/(\w+_)?(bloc|blocs|cubit)/');
+  static final _blocDir = RegExp(r'^(\w+_)?(bloc|blocs|cubit)$');
 
   @override
   void runRule(
@@ -31,7 +30,7 @@ class NoManualBlocHierarchy extends StarterLintRule {
   ) {
     final path = resolver.source.uri.path;
     final isBlocFile =
-        _blocDir.hasMatch(path) ||
+        (sourceFolders(path)?.any(_blocDir.hasMatch) ?? false) ||
         path.endsWith('_bloc.dart') ||
         path.endsWith('_cubit.dart');
 

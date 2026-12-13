@@ -6,7 +6,6 @@ import 'package:starter_lints/src/layer_paths.dart';
 import 'package:starter_lints/src/starter_lint_rule.dart';
 
 /// Flags a request call on a `package:dio` `Dio` (by resolved type) outside the HTTP plumbing.
-///
 /// Exempt: `starter_toolkit/lib/data/{client,interceptor}/`, the app's `lib/core/data/` and mock twins.
 class NoRawHttpCalls extends StarterLintRule {
   const NoRawHttpCalls() : super(code: _code);
@@ -24,7 +23,7 @@ class NoRawHttpCalls extends StarterLintRule {
     '/starter_toolkit/lib/data/interceptor/',
   ];
 
-  /// Every `Dio` member that sends a request (dio 5.x `DioMixin`), the `*Uri` twins included.
+  // Every `Dio` member that sends a request (dio 5.x `DioMixin`), the `*Uri` twins included.
   static const _requestMethods = {
     'get',
     'getUri',
