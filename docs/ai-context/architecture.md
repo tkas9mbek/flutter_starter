@@ -38,8 +38,8 @@ Generated files are never hand-edited — rerun the generator.
 |------|---------|--------------------|--------|
 | build_runner | `fvm flutter pub run build_runner build --delete-conflicting-outputs` | Router configs, Freezed classes (incl. BLoC events/states), JSON models | `*.gr.dart`, `*.freezed.dart`, `*.g.dart` |
 | Exception mapper | `dart run utils/generators/generate_exception_mapper.dart` | `AppException` classes / `@ExceptionUiConfig` | Exception mapper + decorator |
-| intl_utils | `fvm flutter --no-color pub global run intl_utils:generate` | ARB files (`intl_en.arb`, `intl_ru.arb`) | `l10n/generated/` (`Localizer`, `ToolkitLocalizer`, `UikitLocalizer`) |
-| spider | `spider build` in `packages/starter_uikit` | Assets in `packages/starter_uikit/assets/` | `packages/starter_uikit/lib/resources/` (`UiSvgIcons`, `Images`, fonts) |
+| intl_utils | `fvm flutter --no-color pub global run intl_utils:generate` | ARB files (`intl_en.arb`, `intl_ru.arb`); run in each package whose ARB changed | `l10n/generated/` (`Localizer`, `ToolkitLocalizer`, `UikitLocalizer`) |
+| spider | `spider build` in `packages/starter_uikit` (app assets: at the root) | Assets in `packages/starter_uikit/assets/` (root: `assets/`) | `packages/starter_uikit/lib/resources/` (`UiSvgIcons`, `Images`, fonts); root: `lib/resources/` |
 
 ## Feature folder
 

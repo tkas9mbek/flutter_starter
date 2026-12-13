@@ -90,12 +90,13 @@ RequestLogger.instance.onSettings = env.showBanner ? DevMenuSheet.show : null;
 | What | Hidden |
 |---|---|
 | Headers | `authorization`, `proxy-authorization`, `cookie`, `set-cookie` |
-| Fields | `code`, `smsCode`, `otpCode`, `pinCode`, `confirmationCode`, `verificationCode` |
-| Any name ending in | `token`, `password`, `secret`, `apiKey`, `otp`, `pin` |
+| Fields | `code`, `smsCode`, `otpCode`, `pinCode`, `confirmationCode`, `verificationCode`, `key` |
+| Any name ending in | `token`, `password`, `secret`, `apiKey`, `otp`, `pin`, `privateKey`, `accessKey`, `signature`, `cvv`, `cvc`, `cardNumber`, `sessionId` |
+| Any name containing | `password`, `secret` |
 | Inside any text | `Bearer` and `Basic` credentials, JWTs |
 
 Names match without regard to case, `-`, `_` or spaces. Fields are found at any depth, also in JSON text,
-form-encoded text and query parameters.
+form-encoded text and query parameters. User info in a URL is hidden too.
 
 To hide more, build your own logger and use its interceptor and screens:
 
@@ -104,6 +105,7 @@ final logger = RequestLogger(
   redaction: LogRedaction.standard().withHidden(
     headers: ['x-device-id'],
     fields: ['iin'],
+    // also: suffixes, fragments
   ),
 );
 
@@ -120,7 +122,7 @@ RequestLoggerButton(label: 'log', navigatorKey: navigatorKey, logger: logger);
 - `gate` (`RequestLogGate`): asked before every request. `always()`, `never()` or your own; a gate that throws
   counts as closed.
 - `store` (`RequestLogStore`): default `InMemoryRequestLogStore` with capacity 100.
-- `normalizer` (`RequestLogBodyNormalizer`): text is cut at 512 KB and nesting at 32 levels. `FormData` is
+- `normalizer` (`RequestLogBodyNormalizer`): text is cut at 512K characters and nesting at 32 levels. `FormData` is
   shown as fields and file descriptions; binary and stream bodies are described, not stored.
 - `strings` (`RequestLoggerStrings`): the screen texts, English by default.
 - `clipboard` (`RequestLogClipboard`): where copied text goes.
@@ -136,10 +138,16 @@ RequestLoggerButton(label: 'log', navigatorKey: navigatorKey, logger: logger);
 | `LogRedaction` | `interceptor/log_redaction.dart` | What to hide |
 | `RequestLogGate` | `gate/request_log_gate.dart` | Whether a request is logged |
 | `RequestLogStore`, `InMemoryRequestLogStore` | `store/` | Where entries live |
-| `RequestLogEntry`, `RequestLogStatus` | `data/` | One captured call and its outcome |
+| `RequestLogEntry`, `RequestLogRequest`, `RequestLogResponse`, `RequestLogError` | `data/` | One captured call and its parts |
+| `RequestLogStatus` | `data/request_log_status.dart` | `sending`, `success`, `clientError`, `serverError`, `failed`, `noInternet`, `cancelled` |
+| `RequestLogFilter` | `data/request_log_filter.dart` | `all`, `success`, `failed` (cancelled included), `pending` |
+| `RequestLogBodyNormalizer` | `capture/request_log_body_normalizer.dart` | Makes a body safe to store and cuts it |
+| `RequestLoggerStrings` | `strings/request_logger_strings.dart` | Screen texts and screen-reader labels |
+| `RequestLogClipboard`, `SystemRequestLogClipboard` | `copy/` | Where copied text goes |
+| `RequestLogCurlBuilder` | `copy/request_log_curl_builder.dart` | An entry as a cURL command |
 | `RequestLogListScreen`, `RequestLogDetailsScreen` | `screen/` | The two screens |
 | `RequestLoggerButton` | `widget/request_logger_button.dart` | Pill that toggles the list |
-| `RequestLoggerOverlay` | `overlay/request_logger_overlay.dart` | The floating pill |
+| `RequestLoggerOverlay`, `RequestLoggerDraggablePill` | `overlay/` | The floating pill |
 
 ## Development
 

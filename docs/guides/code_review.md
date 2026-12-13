@@ -54,11 +54,11 @@
 | BLOC-9 | Mild Violation 🟡 | Short redirect target (`_Loading`) | Full name: `LoadingLoginState` (public for states, `_SubmittedLoginEvent` private for events) |
 | BLOC-10 | Mild Violation 🟡 | Variable named `s` for state | Use `successState`, `failureState`, etc. |
 | BLOC-11 | Mild Violation 🟡 | Final `emit(...)` without `return` | `return emit(state)` to make control flow explicit |
-| BLOC-12 | Formatting 🟢 | No blank line before `emit(...)` | Add blank line per project convention |
+| BLOC-12 | Formatting 🟢 | No blank line before `emit(...)` `[lint: blank_line_before_emit]` | Add blank line per project convention |
 | BLOC-13 | Formatting 🟢 | State helper using a verbose pattern match for a `bool` check | `bool get isLoading => this is LoadingMyState;` |
 | BLOC-14 | Mild Violation 🟡 | Handler that starts work (submit, resend, delete) uses the default transformer | `on<...>(_onSubmitted, transformer: droppable())` so a second tap is ignored |
 
-¹ The `prefer_map_or_null` / `bloc_listener_builder_usage` lints only fire on legacy Freezed 2 pattern-matching methods (`when`/`map` families), which were removed in Freezed 3. New code pattern-matches with Dart `switch` / `if-case` directly.
+¹ The `prefer_map_or_null` / `bloc_listener_builder_usage` lints only fire on legacy Freezed 2 pattern-matching methods (`when`/`map` families), which this project does not call. New code pattern-matches with Dart `switch` / `if-case` directly.
 
 ---
 
@@ -125,8 +125,8 @@
 |---|---|---|---|
 | PAG-1 | Severe Violation 🔴 | Paged DataSource/Repository does not return `PaginatedListItems<T>` with `{required int page}`, or the mock returns another shape | 1-based `page`; mock slices `(page - 1) * pageSize` |
 | PAG-2 | Severe Violation 🔴 | Separate `loadingMore` variant/bool or `int _page` field | `PaginatedData<T> data` + `loadMoreState` in the data-carrying variant |
-| PAG-3 | Mild Violation 🟡 | Event names or transformer off the standard | `requested()`, `loadMoreRequested()`, `refreshed()`; `droppable()` on load-more |
-| PAG-4 | Severe Violation 🔴 | Load-more handler fires without `canLoadMore`, or skips the `emit.isDone` guard | Early-return, emit `loadMoreState: loading`, fetch `data.nextPage` |
+| PAG-3 | Mild Violation 🟡 | Event names or load-more concurrency off the standard | `requested()`, `loadMoreRequested()`, `refreshed()`; load-more uses `droppable()`, or a `loadMoreState` guard when the list can be replaced mid-request |
+| PAG-4 | Severe Violation 🔴 | Load-more handler fires without `canLoadMore`, or applies the answer without checking `emit.isDone` and that the list was not replaced | Early-return, emit `loadMoreState: loading`, fetch `data.nextPage`, re-check after the `await` |
 | PAG-5 | Severe Violation 🔴 | Next page mutates `items` or hand-builds `PaginatedData` | `data.merge(PaginatedData.fromApi(page))` |
 | PAG-6 | Severe Violation 🔴 | Load-more failure emits top-level `failure(e)` | `copyWith(loadMoreState: failure)`, keep `data` |
 | PAG-7 | Severe Violation 🔴 | Manual `ListView.builder` + scroll listener | `PaginatedListView` / `SliverPaginatedListView` |

@@ -36,7 +36,7 @@ Rules tagged `[lint]` are auto-enforced — skip in manual review.
 | BLOC-3 | 🔴 | Failure factory carries `AppException` |
 | BLOC-4 | 🔴 `[lint]` | Events + states are `@freezed sealed class` (`no_manual_bloc_hierarchy` flags hand-written subclass trees) |
 | BLOC-5 | 🔴 | BLoC stores domain models / `AppException`, not UI models |
-| BLOC-6 | 🟡 `[lint]` | `BlocListener` uses `if-case` / `is` checks (lint fires only on legacy Freezed 2 `maybeMap`/`mapOrNull` code) |
+| BLOC-6 | 🟡 `[lint]` | `BlocListener` uses `if-case` / `is` checks, not the generated `when`/`maybeMap`/`mapOrNull` extensions |
 | BLOC-7 | 🟡 | `BlocBuilder` uses an exhaustive `switch` over the sealed state (always returns Widget) |
 | BLOC-8 | 🟡 | Events are past-tense (`Submitted`, `Refreshed`) |
 | BLOC-9 | 🟡 | Full Freezed redirect targets (`LoadingMyState`, not `_Loading`; states public, events private) |
@@ -101,7 +101,7 @@ Rules tagged `[lint]` are auto-enforced — skip in manual review.
 |---|---|---|
 | PAG-1 | 🔴 | DataSource/Repository/`Mock*` twin return `PaginatedListItems<T>` with `{required int page}` (1-based) |
 | PAG-2 | 🔴 | State holds `PaginatedData<T> data` + `loadMoreState` in the data-carrying variant — no `loadingMore` variant/bool, no `int _page` |
-| PAG-3 | 🟡 | Events `requested()` / `loadMoreRequested()` / `refreshed()`; load-more uses `droppable()` |
+| PAG-3 | 🟡 | Events `requested()` / `loadMoreRequested()` / `refreshed()`; load-more uses `droppable()`, or a `loadMoreState` guard when the list can be replaced mid-request (as `NotesFeedBloc` does) |
 | PAG-4 | 🔴 | Load-more early-returns unless results state && `canLoadMore`; emits `loadMoreState: loading` on the same variant; guards `emit.isDone` |
 | PAG-5 | 🔴 | Append via `data.merge(PaginatedData.fromApi(page))` — never mutate `items` |
 | PAG-6 | 🔴 | Load-more failure → `copyWith(loadMoreState: failure)` keeping `data`, never top-level `failure(e)` |
@@ -153,7 +153,7 @@ Rules tagged `[lint]` are auto-enforced — skip in manual review.
 
 ## Workflow
 
-1. Pull, run `fvm flutter analyze` and `fvm flutter test --concurrency 4` — fail = block.
+1. Pull, run `fvm flutter analyze`, `fvm dart run custom_lint --no-fatal-infos --no-fatal-warnings` (`analyze` skips `starter_lints`) and `fvm flutter test --concurrency 4` — fail = block.
 2. Read diff against this checklist; tag findings as `<RULE-ID>: <severity> <comment>`.
 3. Cluster: blockers first, then mild, then suggestions.
 4. Approve only when 🔴 are resolved and 🟡 are fixed or TODO'd with rule ID.

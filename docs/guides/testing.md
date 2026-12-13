@@ -75,10 +75,7 @@ Keep the raw JSON and the built models in one place, so every test (DS, bloc, in
 ```dart
 // test/features/account/model/profile_mock_models.dart
 class ProfileMockModels {
-  static dynamic _json(String f) =>
-      jsonDecode(File('test/features/account/assets/$f').readAsStringSync());
-
-  static final Map<String, dynamic> _rawUser = _json('user.json') as Map<String, dynamic>;
+  static final Map<String, dynamic> _rawUser = fixtureMap('account', 'user.json'); // test/support/fixtures.dart
 
   static Map<String, dynamic> get rawUser => Map<String, dynamic>.from(_rawUser);
   static final User user = User.fromJson(_rawUser);          // built once, via the real fromJson
@@ -121,31 +118,35 @@ The exact methods: `invocation.namedArguments[#fromJson]` (the `#fromJson` symbo
 For write endpoints the DS sends `body: model.toJson()`. Capture it with `captureAny(named: 'body')` and assert **concrete serialized values** (not just equality to `model.toJson()`, which is circular) — that proves `toJson` produced the right wire shape, e.g. a `DateTime` rendered as ISO:
 
 ```dart
-test('PUTs the User serialized via the real toJson, then deserializes the reply', () async {
+test('POSTs the request serialized via the real toJson, then deserializes the reply', () async {
   when(
-    () => mockApiClient.requestJson<User>(
-      method: HttpMethod.put,
-      path: '/profile',
+    () => mockApiClient.requestJson<Task>(
+      method: HttpMethod.post,
+      path: '/tasks',
       body: any(named: 'body'),
       fromJson: any(named: 'fromJson'),
     ),
-  ).thenAnswer(deserialize(ProfileMockModels.rawUpdatedUser));
+  ).thenAnswer((invocation) async {
+    final fromJson =
+        invocation.namedArguments[#fromJson] as Task Function(Map<String, dynamic>);
 
-  final result = await dataSource.updateUserProfile(ProfileMockModels.user);
+    return fromJson(TaskMockModels.rawTask3);
+  });
 
-  expect(result, ProfileMockModels.updatedUser);
+  final result = await dataSource.createTask(taskRequest);    // a TaskCreateRequest
+
+  expect(result, TaskMockModels.task3);
 
   final body = verify(
-    () => mockApiClient.requestJson<User>(
-      method: HttpMethod.put,
-      path: '/profile',
-      body: captureAny(named: 'body'),                       // ← capture what toJson produced
+    () => mockApiClient.requestJson<Task>(
+      method: HttpMethod.post,
+      path: '/tasks',
+      body: captureAny(named: 'body'),                        // ← capture what toJson produced
       fromJson: any(named: 'fromJson'),
     ),
   ).captured.single as Map<String, dynamic>;
 
-  expect(body['birthday'], '1990-01-01T00:00:00.000');       // real toJson: DateTime → ISO
-  expect(body, ProfileMockModels.user.toJson());             // DS forwards the serialized model
+  expect(body['date'], '2025-01-20T00:00:00.000');            // real toJson: DateTime → ISO
 });
 ```
 
@@ -182,12 +183,13 @@ open until you complete it. See `test/features/account/data/api_profile_data_sou
 
 #### The only standalone #1 test left
 
-Write a separate model test **only** when a non-obvious mapping is reached by *no* DS test — an enum fallback or `@JsonKey(defaultValue:)`:
+Write a separate model test **only** when a non-obvious mapping is reached by *no* DS test — a union or enum fallback,
+or `@JsonKey(defaultValue:)`:
 
 ```dart
-test('TaskPriority falls back to normal on an unknown wire string', () {
-  expect(Task.fromJson(fixtureMap('task', 'task_unknown_priority.json')).priority,
-      TaskPriority.normal);
+// test/features/note/model/note_test.dart
+test('an unknown kind becomes UnknownNote', () {
+  expect(Note.fromJson(NoteMockModels.rawUnknown), isA<UnknownNote>());
 });
 ```
 
@@ -316,16 +318,18 @@ void main() {
 One helper, then a **table loop** over `(widget, state)` pairs — pump each, assert it builds. This is the **only** layer that catches a `build()` crash, a **deleted l10n key**, a missing provider, or a broken nullable branch. The live example is `test/uikit/uikit_widgets_smoke_test.dart`.
 
 ```dart
-// test/support/pump.dart
-Widget wrapApp(Widget child) => MaterialApp(
-  locale: const Locale('ru'),
-  localizationsDelegates: const [
-    Localizer.delegate, UikitLocalizer.delegate, ToolkitLocalizer.delegate,
-    GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate, // so `ru` is supported by all delegates
-  ],
-  supportedLocales: Localizer.delegate.supportedLocales,
-  home: ThemeProvider(child: child),
+// test/support/pump.dart (abridged: it also takes `language` and `textScale`)
+Widget wrapApp(Widget child) => ThemeProvider(        // above MaterialApp, so pushed sheets find it
+  child: MaterialApp(
+    locale: const Locale('ru'),
+    localizationsDelegates: const [
+      Localizer.delegate, UikitLocalizer.delegate, ToolkitLocalizer.delegate,
+      GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate,
+      GlobalCupertinoLocalizations.delegate, // so `ru` is supported by all delegates
+    ],
+    supportedLocales: Localizer.delegate.supportedLocales,
+    home: child,
+  ),
 );
 Widget wrapWidget(Widget child) => wrapApp(Scaffold(body: child)); // leaf widgets
 ```
@@ -411,12 +415,12 @@ fvm flutter test --coverage --concurrency 4   # with coverage
 fvm flutter test test/features/task           # one feature
 ```
 
-**Use a coverage *filter*, not a coverage *target*.** Run **`utils/coverage.sh`**. It runs the suite, counts files no
-test imports, drops the globs in [`utils/coverage_exclude.txt`](../../utils/coverage_exclude.txt) (generated code,
+**Use a coverage *filter*, not a coverage *target*.** Run **`utils/testing/coverage.sh`**. It runs the suite, counts files no
+test imports, drops the globs in [`utils/testing/coverage_exclude.txt`](../../utils/testing/coverage_exclude.txt) (generated code,
 mock twins, DI, `main.dart`, the uikit gallery), prints a per-layer breakdown and writes `coverage/html/index.html`.
 Each glob there says why. Never exclude a file because it is hard to test.
 
-To see where the time of that run went: `fvm dart run utils/slowest_tests.dart build/test_report.json`.
+To see where the time of that run went: `fvm dart run utils/testing/slowest_tests.dart build/test_report.json`.
 
 Coverage is a *map of gaps*, not a target — read the **filtered** report to find untested *logic* branches; don't chase a number. No target coverage figures are tracked; expect the logic layers to sit well above the all-in filtered number, which the untested UI-screen surface drags down — that's expected, since full bloc-driven screens aren't pumped (§5.5).
 
@@ -426,7 +430,7 @@ Coverage is a *map of gaps*, not a target — read the **filtered** report to fi
 |-------|----|
 | Round-trip every model through JSON | Exercise `fromJson`/`toJson` **on the way** through the API-DS test (§5.1); standalone only for enum/`@JsonKey` defaults (#1) |
 | Stub `fromJson: any(named:)` and return a hand-built model | Invoke the **captured** `fromJson` (`invocation.namedArguments[#fromJson]`) on a raw fixture; build the expected model from the same fixture |
-| Assert `body == model.toJson()` and call it a toJson test | `captureAny(named: 'body')` then assert **concrete serialized values** (e.g. `body['birthday'] == '…ISO…'`) |
+| Assert `body == model.toJson()` and call it a toJson test | `captureAny(named: 'body')` then assert **concrete serialized values** (e.g. `body['date'] == '…ISO…'`) |
 | Unit-test the twin or its `MockNetworkBehavior` fault injection | Cover its happy + error path (throwing stub or sentinel input) via the feature-flow test (#4) |
 | Pay `wait: 8s` to sit through retry backoff in a bloc test | Assert failure with an **immediately-throwing** repo; retry timing is the executor's (#3) |
 | Unit-test a thin repository (`verify(ds.getX).called(1)`) | Cover it via the mandatory feature-flow test (#4) |

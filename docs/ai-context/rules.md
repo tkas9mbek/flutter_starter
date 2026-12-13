@@ -11,7 +11,7 @@ Hard rules for code generation. Sources: [../rules/code_standards.md](../rules/c
 
 - None unless the *why* is non-obvious (constraint, invariant, workaround); never restate what the code says.
 - `//` comments: one line, at most 120 chars. `///`: 1–3 lines.
-- `///` only for public APIs in `starter_toolkit` / `starter_uikit`.
+- `///` only for public APIs in `starter_*` packages.
 
 ## Naming
 

@@ -65,10 +65,10 @@ it as `todo`. Fix: [UI Model Pattern](#ui-model-pattern).
 
 ### Smell 2: the same algorithm with small differences
 
-**Real, both sides.** `TasksListBloc._load(emit)` holds the load-emit-catch sequence, called by
-`_onRequested` and `_onRefreshed`. `CalendarBloc` still repeats the same
-`try { … } on AppException catch` body in `_onDateSelected` and `_onRefreshed`, differing only in
-which date it reads — a `REUSE-2` finding: extract and parameterize.
+**Real, already extracted.** `TasksListBloc._load(emit)` holds the load-emit-catch sequence, called by
+`_onRequested` and `_onRefreshed`. `CalendarBloc._loadTasks(day, emit)` does the same for its two handlers,
+with the date as the parameter. A second copy of such a `try { … } on AppException catch` body is a
+`REUSE-2` finding: extract and parameterize.
 
 ### Smell 3: boolean flags and long parameter lists
 
@@ -276,8 +276,7 @@ sealed class NoteEditorUiModel {
 
 `AppModule.registerDependencies` is the same shape: it runs `unregisterCallbacks` then `register()`, and a feature
 module overrides only those (`lib/core/di/app_module.dart`). Inside one class, the idiom is a private method
-parameterized by what differs: `TasksListBloc._load` (Smell 2); `CalendarBloc` would use
-`_load(DateTime date, Emitter<CalendarState> emit)`.
+parameterized by what differs: `TasksListBloc._load` and `CalendarBloc._loadTasks(day, emit)` (Smell 2).
 
 Mark the template method `@nonVirtual` (`package:meta`, re-exported by `package:flutter/foundation.dart`; a
 pure-Dart `domain/` file imports `package:meta/meta.dart` and the package needs `meta` in its pubspec). Dart

@@ -315,13 +315,16 @@ Extend `ExceptionUiMapperDecorator` for custom messages. The decorator's delegat
 
 ```dart
 class PaymentExceptionMapper extends ExceptionUiMapperDecorator {
-  PaymentExceptionMapper(super.context, super.wrapped);
+  PaymentExceptionMapper(super.context, super.wrapped)
+    : _localizer = UikitLocalizer.of(context);
+
+  final UikitLocalizer _localizer;
 
   @override
   ExceptionUiModel mapPaymentFailed(String? paymentMethod, String? errorCode) {
     if (errorCode == 'insufficient_funds') {
       return ExceptionUiModel.simple(
-        description: UikitLocalizer.of(context).insufficientFunds,
+        description: _localizer.insufficientFunds,
         canRetry: false,
       );
     }

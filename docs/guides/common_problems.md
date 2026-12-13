@@ -23,13 +23,15 @@ Add a recipe here when you solve the same problem a second time.
 Future<void> logout() async {
   _controller.add(AuthStatus.unauthenticated);
 
-  final token = await _localDataSource.getToken();
+  try {
+    final token = await _localDataSource.getToken();
 
-  if (token != null) {
-    unawaited(_revokeOnServer(token)); // best effort, never blocks
+    if (token != null) {
+      unawaited(_revokeOnServer(token)); // best effort, never blocks
+    }
+  } finally {
+    await _localDataSource.clearStorage(); // even if reading the token failed
   }
-
-  await _localDataSource.clearStorage();
 }
 ```
 
@@ -92,11 +94,11 @@ Rules:
 - Reuse the existing `.refreshed()` event. Do not add a second reload path.
 - A bloc that should not jump on a change, such as search with no results shown, checks its state before adding the event.
 
-**Where.** `TaskRepository.changes`; listeners in `TasksListBloc`, `CalendarBloc`, `TasksSearchBloc`; tests in `test/features/task/integration/integration_test.dart` (`change propagation`).
+**Where.** `TaskRepository.changes`; listeners in `TasksListBloc`, `CalendarBloc`, `TasksSearchBloc`; tests in `test/features/task/integration/integration_test.dart` (`change propagation`). `NoteRepository.changes` does the same for the Notebook.
 
 ### B. Pop with a result
 
-When there is no stream, the screen that changes something pops with `true`. The screen that opened it reloads when it gets `true`.
+When there is no stream, the screen that changes something pops with `true`. The screen that opened it reloads when it gets `true`. No screen in the template does this today; the names below are illustrative.
 
 ```dart
 // Edit screen — on success
@@ -178,7 +180,7 @@ should not live in a widget.
 
 **Fix.** Do not fix sizes; let text grow, and change the layout when it gets big.
 
-- **Fixed heights are minimums.** Give a button `minimumSize`, not a `SizedBox(height:)`. `AppBaseButton` does this.
+- **Fixed heights are minimums.** Give a button `minimumSize`, not a `SizedBox(height:)`. `AppBaseButton` does this. Single-line text fields are at least 52 px (`FilledTextFieldDecoration`) and grow with the text.
 - **Stack side-by-side rows.** When `context.hasLargeText` is true, put the value or badge under the title instead of next to it (`AppListTile`, the calendar card).
 - **Clamp small chrome.** Tab labels, the calendar day chips and the time column stay readable at 1.3x and cannot grow with the page: wrap them in `MediaQuery.withClampedTextScaling(maxScaleFactor: 1.3)`.
 - **Let headers wrap.** Use `Wrap` instead of `Row` for a label plus a count.

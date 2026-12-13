@@ -29,8 +29,8 @@ BLoC state holds the **`AppException`**, never the UI model; UI converts at rend
      bool get canRetry => true;
    }
    ```
-2. Add the key(s) to `packages/starter_uikit/lib/l10n/intl_en.arb`.
-3. Run `dart run utils/generators/generate_exception_mapper.dart` and `fvm flutter --no-color pub global run intl_utils:generate`.
+2. Add the key(s) to `intl_en.arb` and `intl_ru.arb` in `packages/starter_uikit/lib/l10n/`.
+3. Run `dart run utils/generators/generate_exception_mapper.dart`, then `fvm flutter --no-color pub global run intl_utils:generate` inside `packages/starter_uikit`.
 4. The generator updates `ExceptionUiMapper` and `ExceptionUiMapperDecorator` — never edit them by hand.
 
 ## Throwing from data sources

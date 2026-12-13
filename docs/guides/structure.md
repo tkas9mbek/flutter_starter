@@ -9,7 +9,8 @@ flutter_starter/
 ├── lib/
 │   ├── core/              # Core application components
 │   ├── features/          # Feature modules
-│   └── l10n/             # ARB files and the generated Localizer
+│   ├── l10n/             # ARB files and the generated Localizer
+│   └── resources/        # Generated app asset references
 ├── packages/
 │   ├── starter_toolkit/  # Shared utilities and data infrastructure
 │   ├── starter_uikit/    # UI components (Flutter)
@@ -19,7 +20,7 @@ flutter_starter/
 ├── assets/               # Images, icons
 ├── test/                 # Tests
 ├── docs/                 # Project context, rules, and guides
-└── utils/                # Deploy scripts, coverage.sh, lint and test reports, code generators
+└── utils/                # deploy/, generators/, lint_report/, testing/ (coverage, slow tests)
 ```
 
 ### Generated Files
@@ -30,6 +31,7 @@ Never hand-edit generated files — rerun the owning generator:
 - `lib/l10n/generated/`, `packages/*/lib/l10n/generated/` — intl_utils (after ARB changes)
 - Exception mapper + decorator — `dart run utils/generators/generate_exception_mapper.dart`
 - `packages/starter_uikit/lib/resources/` (`UiSvgIcons`, `Images`, fonts) — `spider build` in `packages/starter_uikit` (after adding/renaming assets; config in `spider.json`)
+- `lib/resources/` (app assets) — `spider build` at the repo root (config in the root `spider.json`)
 
 ---
 
@@ -143,7 +145,7 @@ ui/
 
 A feature with a single flow still gets one subfeature folder, named after the flow (e.g. `auth/ui/login/`).
 When a second subfeature needs a widget or BLoC, move it to `ui/common/`, as `task/ui/common/` does with the task
-tile, the delete dialog and the delete bloc. `common/` and a BLoC-only folder such as `auth/ui/session/` need no
+tile, the delete dialog and the delete bloc, and `note/ui/common/model/` does with the note kind UI models. `common/` and a BLoC-only folder such as `auth/ui/session/` need no
 screen.
 
 **Common subdivisions**: `list/`, `details/`, `operation/`, `settings/`
@@ -181,7 +183,7 @@ packages/starter_uikit/lib/
 ├── models/           # UI models (ExceptionUiModel, …)
 ├── resources/        # Spider-generated asset refs (UiSvgIcons, Images, fonts)
 ├── theme/            # AppColors (palette), AppTheme (role tokens), AppRadii, AppTextStyles, ThemeProvider
-├── utils/            # ExceptionUiMapper (+ decorator), form/image helpers
+├── utils/            # ExceptionUiMapper (+ decorator), form/image/text-scale helpers
 └── widgets/          # app_bar/, bottom/, button/, dialogs/, external/, form/, media/, misc/ (AppCard, GroupedRowsCard, AppListTile, StatusPill, …), screen/, size/, status/, text/
 ```
 

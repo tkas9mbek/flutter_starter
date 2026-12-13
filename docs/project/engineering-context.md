@@ -50,9 +50,11 @@ Rules that matter most:
 
 <!-- Root routes and shell tabs. Starter baseline:
      - `/` login (initial), `/register`, `/otp`, `/patterns`.
+     - On launch `GlobalRouteWrapper.resolveLaunchLink` picks the first screen (login or `/authenticated`)
+       from the session; the native splash stays up until then.
      - `/authenticated` with RootRoute tabs: calendar (initial), tasks, notebook, profile.
      - Child flows above the shell: `task/create`, `task/:taskId`, `search`, `note/details`,
-       `note/create`, `patterns`. -->
+       `note/create`. -->
 
 When adding a route, update `app_router.dart`, run build_runner, and keep generated files in sync.
 

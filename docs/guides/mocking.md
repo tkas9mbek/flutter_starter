@@ -68,7 +68,9 @@ Only the third kind needs code in the twin.
    ..registerLazySingleton<AuthUnauthorizedDataSource>(
      mockOrProd(
        mock: () => MockAuthUnauthorizedDataSource(getIt<MockNetworkBehavior>()),
-       prod: () => ApiAuthUnauthorizedDataSource(getIt<ApiClient>()),
+       prod: () => ApiAuthUnauthorizedDataSource(
+         getIt<ApiClient>(instanceName: InstanceNames.unauthorized),
+       ),
      ),
    )
    ```

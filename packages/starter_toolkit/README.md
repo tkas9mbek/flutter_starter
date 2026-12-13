@@ -16,8 +16,8 @@ Shared data-layer code and utilities for Flutter applications: HTTP client, exce
 - **Form Validation**: Reusable validators for common input types
 - **Form Formatters**: Input formatters for masks and special characters
 - **String Functions**: Capitalize, formatting, and string manipulation utilities
-- **Converters**: Type converters for JSON serialization (money, primitives)
-- **Misc**: `Debouncer`, `SemanticVersion`
+- **Converters**: `MoneyConverters`, `PrimitiveTypeConverters`
+- **Misc**: `Debouncer`, `SemanticVersion`, `getSafeBottomHeight`
 
 ### BLoC Utilities
 - **BlocLoadState**: Enum for tracking loading states
@@ -32,8 +32,8 @@ Shared data-layer code and utilities for Flutter applications: HTTP client, exce
 - **Crash Reporting**: `CrashReporter` interface with a Firebase Crashlytics implementation
 
 ### Models
-- **TitleItem**: Common title/value pair model
-- **PaginatedListItems**: Generic paginated list wrapper
+- **TitleItem**: `title` with an optional `id`
+- **PaginatedListItems**: A page from the API (`pageLimit`, `countItems`, `countPages`, `elements`)
 
 ## Installation
 
@@ -42,8 +42,10 @@ Add to your `pubspec.yaml`:
 ```yaml
 dependencies:
   starter_toolkit:
-    path: ../packages/starter_toolkit
+    path: packages/starter_toolkit
 ```
+
+In this repository it is a workspace member, so the app lists it as a bare `starter_toolkit:` dependency. There is no barrel export; import each file directly.
 
 ## Usage
 
@@ -77,10 +79,19 @@ final exception = AppException.fromDioResponse(
 - `DevelopmentException` - Programming error, never shown in detail
 - `UrlLaunchFailedException` - A URL could not be opened
 
+Besides these, `AuthRefreshInterceptor` and `AppErrorInterceptor` plug into Dio; `AppErrorInterceptor(customDioErrorHandler: ...)` lets you observe each `DioException` first.
+
 `toString()` prints the type name with its payload (e.g. `Server(statusCode: 502, message: Bad gateway)`, `Unknown(<error>)`), so logs show the cause. `AppErrorInterceptor` likewise copies the original Dio error text into `DioException.message` when it replaces `error` with an `AppException`.
 
 ```dart
-dio.interceptors.add(const AppErrorInterceptor());
+dio.interceptors.addAll([
+  AuthRefreshInterceptor(
+    dio: dio,
+    tryRefreshToken: session.refresh, // one refresh shared by concurrent 401s
+    logout: session.logout,
+  ),
+  const AppErrorInterceptor(),
+]);
 ```
 
 ### Repository Executors
@@ -135,12 +146,14 @@ to named params when a second behavior appears. See the full walkthrough
 
 **Available executors:**
 - `RawRepositoryExecutor` - Base executor, no additional behavior
-- `ErrorHandlingExecutor` - Converts Dio errors to `AppException`; release builds report an unexpected error to `crashReporter` and throw `UnknownException` (debug builds rethrow it as is); always innermost
+- `ErrorHandlingExecutor` - Converts Dio errors to `AppException`; release builds report an unexpected error to `crashReporter` and throw `UnknownException` (debug builds rethrow it as is; `rethrowUnexpected:` overrides the default); always innermost
 - `RetryExecutor` - Automatic retry with linear backoff (`maxAttempts` total calls)
 
 **Available collaborators:**
 - `RepositoryCache` / `InMemoryRepositoryCache` - Keyed TTL cache; injected as a
-  sibling dependency (not a decorator), registered as an app-wide singleton
+  sibling dependency (not a decorator), registered as an app-wide singleton.
+  `getOrFetch(fetch, key: ..., ttl: ...)` shares one in-flight fetch per key,
+  `invalidate([key])` drops one entry or all; default TTL is 5 minutes
 
 **Retry configuration:**
 - Default: 3 attempts in total (`maxAttempts`) with a 2-second base delay
@@ -194,7 +207,7 @@ class UserApiDataSource {
 
 Other response types: `requestPlainText` (`String`) and `requestStream` (`Stream<List<int>>`). Every method also accepts `body`, `queryParameters` and `headers`; `DioApiClient` is the Dio-backed implementation.
 
-**Upload progress:** `requestJson` and `requestJsonList` take `onSendProgress: (sent, total)`. Only POST, PUT and PATCH send a body, so other methods never call it.
+**Upload progress:** `requestJson` takes `onSendProgress: (sent, total)`. Only POST, PUT and PATCH send a body, so other methods never call it.
 
 **Cleartext:** `CleartextInterceptor` rejects `http://` requests. Pass `allowedHosts: {'localhost'}` for a local backend. Setup: [docs/guides/networking.md](../../docs/guides/networking.md).
 
@@ -264,10 +277,11 @@ if (date.isSameDay(otherDate)) { ... }
 
 // Get date boundaries
 final startOfDay = date.startOfDay;      // DateTime(2025, 11, 21, 0, 0, 0)
-final endOfDay = date.endOfDay;          // DateTime(2025, 11, 21, 23, 59, 59)
+final endOfDay = date.endOfDay;          // DateTime(2025, 11, 21, 23, 59, 59, 999, 999)
 final startOfMonth = date.startOfMonth;  // DateTime(2025, 11, 1)
-final startOfWeek = date.startOfWeek;    // Monday of current week
+final startOfWeek = date.startOfWeek;    // Monday of that week, same time of day
 final onlyDay = date.onlyDay;            // DateTime(2025, 11, 21)
+final onlyTime = date.onlyTime;          // the time of day alone
 ```
 
 ### Date Formatting Functions
@@ -285,6 +299,8 @@ final timeRange = getFormattedTimeRange(
   DateTime(2025, 11, 21, 17, 30),
 );
 ```
+
+The same file has `today`, `monday`, `sunday`, `appEpoch`, `futureMaxDate`, weekday and month names (`getFullDayOfWeek`, `getShortenedDayOfWeek`, `getCurrentMonth`, `getFormattedMonth`), `getTextualDayMonthYear` and `getFormattedDateRange`.
 
 More range formatters live in `package:starter_toolkit/utils/functions/format_time_range.dart` (`formatDateRange`, `formatTimeRange`, `formatTimeRangeAndDay`).
 
@@ -326,13 +342,15 @@ TextField(
 )
 ```
 
+Also `phoneLongMask` and `phoneMask(mask)` for a custom mask.
+
 ### BLoC Load State
 
 ```dart
 import 'package:starter_toolkit/utils/bloc/bloc_load_state.dart';
 
 @freezed
-class MyState with _$MyState {
+abstract class MyState with _$MyState {
   const factory MyState({
     required BlocLoadState loadState,
     List<Item>? items,
@@ -408,6 +426,47 @@ await UrlLauncherHelper.launchSms('+1234567890');
 
 Also: `launchWhatsapp`, `launchTelegram`, `launchMessenger`, `launchStore`.
 
+### Permission Dialogs
+
+`PermissionDialogHelper` (`utils/helpers/permission_dialog_helper.dart`) requests camera, photos or location access and returns whether it was granted. You pass the dialog as a `PermissionDialogBuilder`; it is shown before the system prompt on every platform except iOS.
+
+```dart
+final granted = await PermissionDialogHelper.requestCameraPermissionWithDialog(
+  context: context,
+  dialogBuilder: showCameraRationale, // Future<bool> Function(BuildContext)
+);
+```
+
+`requestPhotosPermissionWithDialog` (limited access counts as granted) and `requestLocationPermissionWithDialog` work the same way.
+
+### Debouncer and Semantic Version
+
+```dart
+import 'package:starter_toolkit/utils/debouncer.dart';
+import 'package:starter_toolkit/utils/version/semantic_version.dart';
+
+final debouncer = Debouncer(); // delay: 300 ms
+debouncer(() => search(query));
+debouncer.dispose();
+
+// Build and pre-release suffixes (+12, -beta) are ignored
+SemanticVersion.parse('2.1.0').isBelow(SemanticVersion.parse('2.3.0')); // true
+```
+
+### Converters
+
+```dart
+import 'package:starter_toolkit/utils/converters/money_converters.dart';
+import 'package:starter_toolkit/utils/converters/primitive_type_converters.dart';
+
+MoneyConverters.amountToString(1500, showSign: true); // "+1,500 ₽" (override with `symbol`)
+MoneyConverters.formatDouble(2.5);                    // "2.5"
+
+@JsonKey(fromJson: PrimitiveTypeConverters.boolFromJson)
+```
+
+`PrimitiveTypeConverters` also reads strings, colors and `int`/`double` values sent as text, and writes `yyyy-MM-dd` dates (`dateToDashedString`, `nullableDateToDashedString`).
+
 ### String Formatting
 
 ```dart
@@ -481,7 +540,7 @@ final class NoInternetException extends AppException {
 
 **Adding new exceptions:**
 1. Add a `final class` subtype of the sealed `AppException` with `@ExceptionUiConfig` (override `name` and `canRetry`)
-2. Add its ARB keys and run `fvm flutter --no-color pub global run intl_utils:generate`
+2. Add its ARB keys to `starter_uikit` (the mapper reads `UikitLocalizer`) and run `fvm flutter --no-color pub global run intl_utils:generate` in that package
 3. Run (from the repo root): `dart run utils/generators/generate_exception_mapper.dart` — it updates `ExceptionUiMapper` in `starter_uikit`
 
 ### Repository Executor Pattern
@@ -568,9 +627,6 @@ fvm flutter test --coverage
 - `equatable` - Value equality
 - `collection` - Extended collections
 
-**BLoC:**
-- `flutter_bloc` - State management
-
 **Forms:**
 - `flutter_form_builder` - Form widgets
 - `mask_text_input_formatter` - Input masks
@@ -585,6 +641,8 @@ fvm flutter test --coverage
 **Localization:**
 - `intl` - Internationalization
 - `intl_utils` - ARB file management
+
+`flutter_bloc` and `auto_route` are also declared in `pubspec.yaml`, but nothing under `lib/` imports them.
 
 ## Related Packages
 

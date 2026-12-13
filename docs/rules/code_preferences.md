@@ -203,7 +203,7 @@ AppStatusScreen(
   primaryButtonLabel: localizer.done,
   onPrimaryPressed: () => context.router.pop(),
   secondaryButtonLabel: localizer.backToList,        // optional, with onSecondaryPressed
-  onSecondaryPressed: () => context.router.replaceAll([const TaskListRoute()]),
+  onSecondaryPressed: () => context.router.replaceAll([const TasksListRoute()]),
 );
 ```
 

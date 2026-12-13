@@ -89,4 +89,4 @@ _ButtonVisualState get _state => switch ((loading, enabled)) {
 - [ ] Taps go through `AppTapArea` / `InkWell` / a Material button; icon-only taps carry a localized `semanticLabel`
 - [ ] Gallery section added in `lib/example/`
 - [ ] Behavior test added in `test/widgets/<category>/`
-- [ ] `cd packages/starter_uikit && fvm flutter test`, then `fvm flutter analyze` from the repo root (includes `starter_lints`)
+- [ ] `cd packages/starter_uikit && fvm flutter test`, then `fvm flutter analyze` and `fvm dart run custom_lint` from the repo root

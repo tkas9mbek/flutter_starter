@@ -28,7 +28,7 @@ Concise rules. Full guide: [../guides/testing.md](../guides/testing.md).
 | T5 | `registerFallbackValue` for every custom type in `any(named:)` (in `setUpAll`) — incl. `HttpMethod` and the `T Function(Map<String,dynamic>)` fromJson type. |
 | T6 | `blocTest` `wait:` is for **debounce only** — never to sit through retry backoff; assert failure with a repo/DS that throws immediately. |
 | T7 | Widget smoke = `(widget, state)` table → `pumpWidget(wrapApp(w))` → `pumpAndSettle()` → `expect(takeException(), isNull)`. Bespoke finder only where content matters. No pixels. |
-| T8 | Coverage is a **filter, not a target**: `utils/coverage.sh` drops the globs in `utils/coverage_exclude.txt` (generated code, mock twins and scenarios, DI, `main.dart`, uikit gallery, asset tables). Every new glob says why; never exclude a file because it is hard to test. |
+| T8 | Coverage is a **filter, not a target**: `utils/testing/coverage.sh` drops the globs in `utils/testing/coverage_exclude.txt` (generated code, mock twins and scenarios, DI, `main.dart`, uikit gallery, asset tables). Every new glob says why; never exclude a file because it is hard to test. |
 | T9 | A `droppable()` handler that starts work has a **double-dispatch test**: add the event twice while the first call is held (`dispatchTwiceWhileHeld` + a completer or `MockJsonApi.hold`), assert one call and one success. |
 
 **Per-feature policy:** 1 feature-flow test (happy + error) · 1 bloc test (success/empty/failure) · widget smoke coverage for reused widgets/param-screens (one app-wide table today) · present in the DI graph test. Model test only for non-trivial mapping. Test count can fall while coverage rises.
@@ -38,15 +38,17 @@ Concise rules. Full guide: [../guides/testing.md](../guides/testing.md).
 ```
 test/features/{feature}/{assets,model,data,bloc,integration,widget}/   # assets/ = feature-local fixtures
 test/architecture/                        # shrink-only layer / boundary specs, note kind spec
-test/core/di_graph_test.dart              # DI smoke (app-wide)
+test/core/                                # app-wide code; di_graph_test.dart = DI smoke
+test/l10n/arb_key_parity_test.dart        # en/ru keys and placeholders match in every package
+test/utils/                               # tests of the utils/ tools
 test/uikit/uikit_widgets_smoke_test.dart  # data-driven widget smoke table (app-wide)
 packages/starter_uikit/test/widgets/<category>/<widget>_test.dart  # behavior tests, `tester.pumpApp(...)` from packages/starter_uikit/test/support/pump_app.dart
 packages/{starter_toolkit,starter_lints,starter_test_support,request_logger}/test/   # package-local unit tests
-test/support/{pump,fixtures}.dart         # wrapApp()/wrapWidget()/pumpTall()/visibleTexts(); fixtureMap/List(feature, file), sharedFixtureMap/List(file)
-test/support/assets/                      # shared cross-feature fixtures — create when 2+ features use one
+test/support/{environment,pump,fixtures}.dart   # wrapApp()/wrapWidget()/pumpTall()/visibleTexts(); fixtureMap/List(feature, file), sharedFixtureMap/List(file)
+test/support/assets/                      # shared cross-feature fixtures (sharedFixtureMap/List)
 ```
 
-A `widget/` dir only for bespoke-finder tests (today `account`, `note`, `task`). Load fixtures via `fixtureMap('task', 'task1.json')` / `sharedFixtureMap('x.json')`, never a hand-rolled `File(...).readAsStringSync()`.
+A `widget/` dir only for bespoke-finder tests (today `account`, `auth`, `note`, `task`). Load fixtures via `fixtureMap('task', 'task1.json')` / `sharedFixtureMap('x.json')`, never a hand-rolled `File(...).readAsStringSync()`.
 
 ## Widget smoke loop
 
@@ -104,24 +106,27 @@ expect(bloc.state, isA<FailureTasksListState>());   // or SuccessTasksListState 
 
 ## API DS — real `fromJson`/`toJson` on the way (#1, `T4b`)
 
+Real example: `test/features/task/data/api_task_data_source_test.dart`; the `MockJsonApi` form: `test/features/account/data/api_profile_data_source_test.dart`.
+
 ```dart
 // Run the REAL fromJson the DS passed, on a raw fixture.
-Future<User> Function(Invocation) deserialize(Map<String, dynamic> raw) => (invocation) async {
-  final fromJson = invocation.namedArguments[#fromJson] as User Function(Map<String, dynamic>);
-  return fromJson(raw);
-};
+when(() => client.requestJson<Task>(
+      method: HttpMethod.post, path: '/tasks',
+      body: any(named: 'body'), fromJson: any(named: 'fromJson')))
+    .thenAnswer((invocation) async {
+  final fromJson = invocation.namedArguments[#fromJson] as Task Function(Map<String, dynamic>);
 
-// fromJson on the way (GET)
-when(() => client.requestJson<User>(method: HttpMethod.get, path: '/profile', fromJson: any(named: 'fromJson')))
-    .thenAnswer(deserialize(ProfileMockModels.rawUser));
-expect(await ds.getUserProfile(), ProfileMockModels.user);
+  return fromJson(TaskMockModels.rawTask3);
+});
 
-// toJson on the way (PUT) — capture the body, assert concrete serialized values
-final body = verify(() => client.requestJson<User>(
-      method: HttpMethod.put, path: '/profile',
+expect(await ds.createTask(request), TaskMockModels.task3);
+
+// toJson on the way — capture the body, assert concrete serialized values
+final body = verify(() => client.requestJson<Task>(
+      method: HttpMethod.post, path: '/tasks',
       body: captureAny(named: 'body'), fromJson: any(named: 'fromJson')))
     .captured.single as Map<String, dynamic>;
-expect(body['birthday'], '1990-01-01T00:00:00.000');   // real toJson ran
+expect(body['date'], '2025-01-20T00:00:00.000');   // real toJson ran
 ```
 
 Void endpoints (`logout`): `when(() => client.requestVoid(method: HttpMethod.post, path: '/auth/logout', headers: any(named: 'headers'))).thenAnswer((_) async {})` + `verify(...).called(1)` — wiring only; capture `headers` when the call must carry the token.
@@ -136,8 +141,8 @@ expect(getIt<TasksListBloc>(), isA<TasksListBloc>());   // one line per feature 
 ```
 
 ```bash
-utils/coverage.sh                                              # filtered logic coverage + HTML report
-fvm dart run utils/slowest_tests.dart build/test_report.json   # slowest tests of that run
+utils/testing/coverage.sh                                              # filtered logic coverage + HTML report
+fvm dart run utils/testing/slowest_tests.dart build/test_report.json   # slowest tests of that run
 ```
 
 ## Don't

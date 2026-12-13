@@ -73,8 +73,8 @@ class ProfileRepository {
   final RepositoryExecutor _executor;
   final ProfileDataSource _dataSource;
 
-  Future<Profile> getProfile() =>
-      _executor.execute(_dataSource.getProfile);
+  Future<User> getUserProfile() =>
+      _executor.execute(_dataSource.getUserProfile);
 }
 ```
 
@@ -286,7 +286,7 @@ Compose it in the module closure — the closure has `getIt` in scope, so the
 repository never holds a `Logger` just to build a decorator:
 
 ```dart
-..registerFactory(() {
+..registerLazySingleton(() {
   final base = const RawRepositoryExecutor()
       .withErrorHandling()
       .withLogging(getIt<Logger>());
@@ -383,7 +383,7 @@ RepositoryExecutor withCircuitBreaker(CircuitBreaker breaker) {
 
 ```dart
 ..registerLazySingleton<CircuitBreaker>(CircuitBreaker.new)
-..registerFactory(() {
+..registerLazySingleton(() {
   final base = const RawRepositoryExecutor()
       .withErrorHandling()
       .withCircuitBreaker(getIt<CircuitBreaker>());

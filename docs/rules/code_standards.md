@@ -59,7 +59,7 @@ Every feature has `configs/{feature}_module.dart extends AppModule`, registered 
 
 ### Use repository executors for cross-cutting concerns
 
-Compose executors in the repository's DI module closure from a single local `base = const RawRepositoryExecutor().withErrorHandling()` and inject them via constructor params, instead of writing manual `try/catch`/retry loops. `withErrorHandling()` must be the innermost (first in the chain — it converts raw throws to `AppException` for the outer decorators to see). Baseline is `.withErrorHandling()` alone; append `.withRetry(maxAttempts: 3, retryDelay: ...)` only for idempotent reads (today `ProfileRepository`, `PushTokenRepository`, `RemoteConfigRepository` do). Caching is the `RepositoryCache` collaborator (`InMemoryRepositoryCache`), not a decorator — it ships in `starter_toolkit` but has no consumer yet. See [repository_executor.md](../guides/repository_executor.md).
+Compose executors in the repository's DI module closure from a single local `base = const RawRepositoryExecutor().withErrorHandling()` and inject them via constructor params, instead of writing manual `try/catch`/retry loops. `withErrorHandling()` must be the innermost (first in the chain — it converts raw throws to `AppException` for the outer decorators to see). Baseline is `.withErrorHandling()` alone; append `.withRetry(maxAttempts: 3, retryDelay: ...)` only for idempotent reads (today `ProfileRepository`, `PushTokenRepository`, `RemoteConfigRepository`, `NoteRepository` do). Caching is the `RepositoryCache` collaborator (`InMemoryRepositoryCache` in `starter_toolkit`; consumer: `NoteRepository` link previews), not a decorator. See [repository_executor.md](../guides/repository_executor.md).
 
 ---
 
@@ -349,7 +349,7 @@ The builder returns a non-null `Widget`; an exhaustive `switch` over the sealed 
 
 ### `BlocListener` uses `if-case` / `is` checks `[lint: prefer_map_or_null]`
 
-Side-effect handlers pattern-match with `if (state case FailureMyState(:final exception))` or `state is SuccessMyState`. `prefer_map_or_null` and `bloc_listener_builder_usage` target legacy Freezed 2 `maybeMap`/`maybeWhen`/`whenOrNull` code — those methods no longer exist in Freezed 3, so neither fires on current code.
+Side-effect handlers pattern-match with `if (state case FailureMyState(:final exception))` or `state is SuccessMyState`. Freezed still generates `when`/`map` extensions; don't call them here: `bloc_listener_builder_usage` flags them inside `listener:` / `builder:`, and `prefer_map_or_null` flags a `maybeMap`/`maybeWhen` whose `orElse` does nothing.
 
 ---
 
@@ -379,12 +379,12 @@ Bare `catch (e)` is allowed only with an `// ignore: avoid_catches_without_on_cl
 ### Adding a new exception
 
 1. Add a `final class` subtype of `AppException` in `packages/starter_toolkit/lib/data/exceptions/app_exception.dart`, annotated with `@ExceptionUiConfig(...)` (`descriptionKey` required, `titleKey`/`snackbarKey` optional).
-2. Add the localization key to `packages/starter_uikit/lib/l10n/intl_en.arb`.
+2. Add the localization key to `intl_en.arb` and `intl_ru.arb` in `packages/starter_uikit/lib/l10n/`.
 3. Run codegen:
 
 ```bash
 dart run utils/generators/generate_exception_mapper.dart
-fvm flutter --no-color pub global run intl_utils:generate
+(cd packages/starter_uikit && fvm flutter --no-color pub global run intl_utils:generate)
 ```
 
 `exception_ui_mapper.dart` and `exception_ui_mapper_decorator.dart` are generator output — never edit by hand.
@@ -484,7 +484,7 @@ All generated files are produced by tools — never edit them by hand.
 |------|---------|--------------------|-----------|
 | build_runner | `fvm flutter pub run build_runner build --delete-conflicting-outputs` | Routes, JSON models, Freezed BLoC events/states | `*.freezed.dart`, `*.g.dart`, `*.gr.dart` |
 | Exception mapper | `dart run utils/generators/generate_exception_mapper.dart` | `AppException` subtypes / `@ExceptionUiConfig` | `exception_ui_mapper.dart`, `exception_ui_mapper_decorator.dart` |
-| intl_utils | `fvm flutter --no-color pub global run intl_utils:generate` | ARB files (`en`, `ru`) | `l10n/generated/` localizers |
+| intl_utils | `fvm flutter --no-color pub global run intl_utils:generate` | ARB files (`en`, `ru`); run in each package whose ARB changed | `l10n/generated/` localizers |
 | Spider | `(cd packages/starter_uikit && spider build)` | SVG/image assets in `starter_uikit` | `lib/resources/ui_svg_icons.dart` from `spider.json` |
 
 Install Spider once with `dart pub global activate spider`.
@@ -508,7 +508,7 @@ Branch / commit / PR formats are owned by [git_workflow.md](./git_workflow.md) (
 
 ## Lint Rules Reference
 
-All 30 [`starter_lints`](../../packages/starter_lints) rules, run by `fvm dart run custom_lint` (and surfaced during `fvm flutter analyze`). Severity is what the rule reports:
+All 30 [`starter_lints`](../../packages/starter_lints) rules, run by `fvm dart run custom_lint` (`fvm flutter analyze` does not report them). Severity is what the rule reports:
 
 | Severity | Lints |
 |---|---|

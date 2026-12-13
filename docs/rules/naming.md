@@ -105,7 +105,7 @@ BLoCs are named with nouns, not verbs (`UserCreationBloc`, not `AddUserBloc`).
 
 **Events** — **past tense**; case classes **private**, named `_{Verb}{Feature}Event`. ✓ `requested`, `submitted`, `deleted`, `refreshed` · ✗ `request`, `submit`, `delete`, `refresh`.
 
-**States** — the canonical set `initial`, `loading`, `success`, `failure` (plus `submitting` for operation blocs) — not `initializing` / `loaded` / `succeeded` / `failed`. Case classes are **public**, `{Status}{Feature}State`, so UI code can pattern-match (Freezed 3 has no `when` / `map`).
+**States** — the canonical set `initial`, `loading`, `success`, `failure` (plus `submitting` for operation blocs) — not `initializing` / `loaded` / `succeeded` / `failed`. Case classes are **public**, `{Status}{Feature}State`, so UI code can pattern-match (no generated `when` / `map` calls).
 
 ```dart
 @freezed

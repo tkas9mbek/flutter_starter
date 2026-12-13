@@ -55,7 +55,7 @@ All secrets are configured under the repo's **Settings → Secrets and variables
 | `IOS_DIST_CERTIFICATE_BASE64` | `ios-testflight` | Export your Apple Distribution certificate + private key from Keychain Access as a `.p12`, then `base64 -i cert.p12 \| pbcopy`. |
 | `IOS_DIST_CERTIFICATE_PASSWORD` | `ios-testflight` | The password you set when exporting the `.p12`. |
 | `IOS_PROVISIONING_PROFILE_BASE64` | `ios-testflight` | Download the App Store provisioning profile from Apple Developer → Profiles, then `base64 -i profile.mobileprovision \| pbcopy`. |
-| `IOS_TEAM_ID` | `ios-testflight` (fastlane `Appfile`) | Apple Developer → Membership → Team ID (10 characters). |
+| `IOS_TEAM_ID` | fastlane `Appfile` (see note below) | Apple Developer → Membership → Team ID (10 characters). |
 | `ANDROID_KEYSTORE_BASE64` | `android-distribution` | `base64 -i release.keystore \| pbcopy` on the keystore from Prerequisites #3. |
 | `ANDROID_KEYSTORE_PASSWORD` | `android-distribution` | The store password you chose when running `keytool -genkey`. |
 | `ANDROID_KEY_ALIAS` | `android-distribution` | The `-alias` value passed to `keytool -genkey`. |
@@ -63,6 +63,10 @@ All secrets are configured under the repo's **Settings → Secrets and variables
 | `FIREBASE_APP_ID` | `android-distribution` (fastlane `Fastfile`) | Firebase Console → Project settings → General → your Android app's "App ID" (format `1:...:android:...`). |
 | `FIREBASE_SERVICE_ACCOUNT_JSON_BASE64` | `android-distribution` | Firebase Console → Project settings → Service accounts → Generate new private key, then `base64 -i service-account.json \| pbcopy`. |
 | `FIREBASE_DISTRIBUTION_GROUPS` | `android-distribution` (optional) | Comma-separated tester group names configured in Firebase App Distribution → Testers & Groups. Omit to distribute with no group restriction (fastlane's default). |
+
+The shipped `release.yml.example` does not pass `IOS_TEAM_ID` to the deploy step, so the `Appfile` falls back to
+`REPLACE_WITH_TEAM_ID`. Add it to that step's `env:` or write the value into the `Appfile`. Also replace the
+`teamID` placeholder in `ios/ExportOptions.plist`, which the IPA build reads.
 
 ## How a TestFlight release happens
 
@@ -73,7 +77,7 @@ All secrets are configured under the repo's **Settings → Secrets and variables
    set up; the distribution certificate and provisioning profile are decoded from their `_BASE64`
    secrets into a temporary keychain created just for this run (see "Choosing a runner" below for
    why this differs from a persistent-runner setup).
-4. `utils/deploy_ios.sh` runs: bumps the build number in the root `pubspec.yaml`, builds the
+4. `utils/deploy/deploy_ios.sh` runs: bumps the build number in the root `pubspec.yaml`, builds the
    release IPA (`fvm flutter build ipa --release --export-options-plist=ios/ExportOptions.plist`),
    best-effort uploads dSYMs to Crashlytics if present, then hands the IPA to
    `bundle exec fastlane beta` (`ios/fastlane/Fastfile`), which authenticates with the App Store
@@ -89,7 +93,7 @@ All secrets are configured under the repo's **Settings → Secrets and variables
 2. Flutter, Java 17 (`actions/setup-java@v4`, `distribution: temurin`), and Ruby
    (`ruby/setup-ruby@v1`, `working-directory: android`) are set up; the keystore and Firebase
    service account JSON are decoded from their `_BASE64` secrets to temp files.
-3. `utils/deploy_android.sh` runs: bumps the same `pubspec.yaml` build number, writes
+3. `utils/deploy/deploy_android.sh` runs: bumps the same `pubspec.yaml` build number, writes
    `android/key.properties` from the decoded keystore + secrets (picked up automatically by
    `android/app/build.gradle`'s release `signingConfig` — see that file's comment; without this
    file present, the release build type falls back to debug-signing, same as the template's
@@ -113,7 +117,7 @@ export APPSTORE_ISSUER_ID=...
 export APPSTORE_API_KEY_BASE64=...   # base64 of the .p8 key
 # A valid signing identity + provisioning profile must already be installed locally
 # (Xcode → Settings → Accounts, or Keychain Access) — this script doesn't install them for you.
-utils/deploy_ios.sh
+utils/deploy/deploy_ios.sh
 ```
 
 ```bash
@@ -124,7 +128,7 @@ export ANDROID_KEY_ALIAS=...
 export ANDROID_KEY_PASSWORD=...
 export FIREBASE_APP_ID=...
 export FIREBASE_SERVICE_ACCOUNT_JSON_PATH=/path/to/service-account.json   # already decoded
-utils/deploy_android.sh
+utils/deploy/deploy_android.sh
 ```
 
 Both scripts print the build number they shipped as the last line of stdout and bump the local
@@ -167,6 +171,6 @@ build numbers persist.
 | `No signing certificate "iOS Distribution" found` | `IOS_DIST_CERTIFICATE_BASE64`/`_PASSWORD` decoded into the wrong keychain, or the cert doesn't match `IOS_TEAM_ID`/the app's bundle ID. | Re-export the `.p12` from Keychain Access on a machine where the cert is trusted; confirm `ios/fastlane/Appfile`'s `team_id` and `ios/ExportOptions.plist`'s `teamID` match the certificate's team. |
 | `Firebase CLI` / `firebase_app_distribution` auth failure | `FIREBASE_SERVICE_ACCOUNT_JSON_BASE64` is stale, malformed, or the service account lacks the "Firebase App Distribution Admin" role. | Regenerate the key from Firebase Console → Service accounts, re-base64 it, and confirm the role in IAM. |
 | `keystore was tampered with, or password was incorrect` | `ANDROID_KEYSTORE_PASSWORD`/`ANDROID_KEY_PASSWORD`/`ANDROID_KEY_ALIAS` don't match the keystore the `_BASE64` secret was generated from. | Re-run `keytool -list -v -keystore release.keystore` locally to confirm alias/password, then re-sync the secrets. |
-| Release APK is still debug-signed | `android/key.properties` wasn't written (script failed before that step) or isn't being picked up. | Confirm `utils/deploy_android.sh` ran to completion; `android/app/build.gradle`'s release `signingConfig` only switches off `signingConfigs.debug` when `android/key.properties` exists at build time. |
+| Release APK is still debug-signed | `android/key.properties` wasn't written (script failed before that step) or isn't being picked up. | Confirm `utils/deploy/deploy_android.sh` ran to completion; `android/app/build.gradle`'s release `signingConfig` only switches off `signingConfigs.debug` when `android/key.properties` exists at build time. |
 | `bundle install` fails in CI | `working-directory: ios`/`android` for `ruby/setup-ruby@v1` doesn't match where the `Gemfile` actually lives, or a new gem needs a system dependency. | Confirm `ios/Gemfile` and `android/Gemfile` both exist and `bundler-cache: true` is set; re-run with cache cleared if a `Gemfile.lock` drifted. |
 | `release.yml` never triggers after CI | `workflow_run` only fires for workflows on the default branch's latest definition, and only for the branches listed under `branches:` (here, `main`). | Confirm `ci.yml` itself completed **on `main`** (not just a PR branch), and that both workflow files are already merged to `main` (a `workflow_run` trigger can't see a workflow that only exists on a feature branch). |

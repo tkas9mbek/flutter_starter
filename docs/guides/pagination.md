@@ -303,15 +303,17 @@ The Notebook feed keeps `query` and `kind` in the outer state, beside the status
 
 1. **Guard first.** Return unless the status is the data-carrying variant **and** `data.canLoadMore`; match with `is!`
    on a local so the promoted local is reused.
-2. **One in flight.** `transformer: droppable()` replaces an `isLoadingMore` flag; a request arriving mid-load is
-   dropped, not queued. The Notebook feed is the exception: it keeps the default transformer and returns when
-   `status.loadMoreState.isLoading`, so a stale request does not block the next page of the list that replaced it.
+2. **One in flight.** Use `transformer: droppable()`, or a `loadMoreState` guard when the list can be replaced
+   mid-request. `droppable()` drops a request that arrives mid-load, also one for the list that just replaced the old
+   one. The guard keeps the default transformer and returns when `status.loadMoreState.isLoading`, so a stale request
+   does not block the new list. The Notebook feed does this (query, filter and refresh replace its list). Neither needs
+   an `isLoadingMore` flag.
 3. **Flag, don't replace.** First emit is `copyWith(loadMoreState: loading)` on the existing variant; items stay on screen.
 4. **Ask for `data.nextPage`.** No counter field on the bloc (`BLOC-1`).
 5. **Merge immutably.** `data.merge(PaginatedData.fromApi(nextPage))` — never `items.add(...)`, never hand-build `PaginatedData`.
 6. **Failure keeps the data.** `on AppException` → `loadMoreState: failure` and `loadMoreException: e` on the same
    variant; the top-level `failure(exception)` would throw away everything already scrolled.
-7. **Guard after every `await`** in a `restartable()`/`droppable()` handler: `if (emit.isDone) return;`
+7. **Guard after every `await`**: `if (emit.isDone) return;`, plus the replaced-list check below
    ([bloc.md](../ai-context/bloc.md), "Debounced / restartable handlers").
 8. **Refresh = page 1 again** from state (`state.query` in search), producing a brand-new `PaginatedData` — never a merge.
 
@@ -361,7 +363,7 @@ spinner never settles — do the same for any new row rendering the loading slot
 |---|---|
 | `PaginatedItemsList<T>` (`offset`, `limit`, `totalCount`) | `PaginatedData<T>`: page-based (`offset/limit` → `page/perPage`, `totalCount` → `itemsCount`, `nextOffset` → `nextPage`) |
 | `PaginationStatus` union with `failure(error)` | `BlocLoadState` plus `AppException? loadMoreException` |
-| `requestedMore()`, `isLoadingMore` guard | `loadMoreRequested()`, `transformer: droppable()` |
+| `requestedMore()`, `isLoadingMore` guard | `loadMoreRequested()`, `transformer: droppable()` or a `loadMoreState` guard (§6) |
 
 ## See also
 

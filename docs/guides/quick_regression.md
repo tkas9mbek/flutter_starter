@@ -14,6 +14,7 @@ twenty fails on purpose, so retry once before you report a failure.
 | AUTH-3 | Log out, tap `Sign in with code`, type `0000` | The code is refused with an error under the boxes |
 | AUTH-4 | Type any other 4 digits | You are signed in |
 | AUTH-5 | On the profile tab, tap `Log Out` | The login screen opens |
+| AUTH-6 | Sign in, close the app and start it again | The splash stays until the tabs appear; the login screen never shows |
 
 ## Tasks
 
@@ -44,3 +45,5 @@ twenty fails on purpose, so retry once before you report a failure.
 | APP-2 | On the login screen, tap an empty area 7 times quickly | The dev menu opens |
 | APP-3 | In the dev menu, open `Request log` | The log opens; mock calls are not listed, they never reach Dio |
 | APP-4 | On the profile tab, tap `Patterns`, then a `Why` button on any screen | The pattern list opens; the button opens a sheet for that screen |
+| APP-5 | Tap the `mock` pill at the top, then tap it again | The log opens, then closes |
+| APP-6 | Open the log from the pill and tap the settings action in its top bar | The dev menu opens |

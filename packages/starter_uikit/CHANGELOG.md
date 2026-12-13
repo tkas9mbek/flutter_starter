@@ -2,24 +2,34 @@
 
 All notable changes to starter_uikit will be documented in this file.
 
-## [3.3.0] - 2026-12-13
+## [3.3.0] - 2026-12-14
+
+Accessibility, large-text and form field fixes on top of 3.2.0. One public method was removed.
 
 ### Added
+- `SectionLabel` and `AppAddButton`
 - `PaginatedListView` and `SliverPaginatedListView` take an `exception` and render a retry row for a failed load-more
-- `SectionLabel` and `AppAddButton`; `ControllerTextField.prefixIcon` (always visible, centred, 8 px before the input); `OtpCodeField.onChanged`
-- Theme tokens `avatarFills` and `barrier`; a "Layout" gallery screen and the missing disabled and loading states
+- `ControllerTextField.prefixIcon` (always visible, centred, 8 px before the input), `OtpCodeField.onChanged` and `AppRadioGroup.hideErrorText`
+- Theme tokens `AppTheme.avatarFills` and `AppTheme.barrier`, the `AppTheme.systemOverlayStyle` getter and `AppColors.navyScrim`
+- A "Layout Widgets" gallery screen and the missing disabled and loading states
 
 ### Changed
-- `MultiBlocRefreshIndicator` delegates to `refreshBlocs()` and no longer hangs on a bloc closed mid-refresh
+- **Breaking:** removed the public method `PaginatedListView.buildItem`; pass `itemBuilder` instead
 - Single-line text, picker and dropdown fields are 52 px tall instead of 65–66; more lines and large text still grow them
 - Bottom sheets dim the page instead of covering it
-- Removed `PaginatedListView.buildItem`
+- App bar titles stay on one line with an ellipsis, and their text scale is capped (1.3, or 1.15 with a subtitle)
+- Long button labels wrap
+- `ExceptionUiMapper.mapServer` takes `canRetry` from `ServerException` instead of always offering a retry
+- `MultiBlocRefreshIndicator` delegates to `refreshBlocs()` from `starter_toolkit`
+- `NetworkImageAvatar` takes its background from `AppTheme.avatarFills`
 
 ### Fixed
 - A title app bar rebuilt while another screen covered it gained a back chevron and kept it after that screen closed
 - Icon-only taps are reachable by screen readers and keyboards; the bottom nav announces the selected tab
-- Loading and disabled buttons, the disabled time field, OTP backspace and paste, app bar titles at large text sizes, `FailureWidget.large` in scroll views and `AppRadioGroup` errors
-- Picker and dropdown fields no longer throw when removed while their sheet is open; a picker error reaches the caller and the EXIF fix keeps format and quality
+- `MultiBlocRefreshIndicator` no longer hangs when a bloc is closed mid-refresh
+- Loading and disabled button states, the disabled time field, OTP backspace and paste, `FailureWidget.large` in scroll views and `AppRadioGroup` errors
+- Picker and dropdown fields no longer throw when removed while their sheet is open
+- `ImagePickerHelper`: a picker error reaches the caller, and the EXIF rotation fix keeps the file's format and quality
 
 ## [3.2.0] - 2026-10-21
 

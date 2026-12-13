@@ -8,7 +8,7 @@ File layout, state shapes, handler rules and UI integration — the single sourc
 2. Standard state names `initial` / `loading` / `success` / `failure` (`submitting` for operations); past-tense event names `requested` / `submitted` / `refreshed`.
 3. State case classes are public (`SuccessFeatureState`) so UI can pattern-match; event case classes stay private (`_RequestedFeatureEvent`).
 4. Larger BLoCs split into two files joined via `part` / `part of` (below); a small BLoC may keep events and states in the bloc file (`tasks_list_bloc.dart`).
-5. Freezed 3 generates no `when` / `map` — use `switch` / `if-case` / `is` on the sealed classes.
+5. Don't call the generated `when` / `map` extensions — use `switch` / `if-case` / `is` on the sealed classes.
 
 ---
 
@@ -21,7 +21,7 @@ File layout, state shapes, handler rules and UI integration — the single sourc
 | `copyWith` for compound states | Auto-generated |
 | Exhaustive / partial pattern matching | `sealed` unions + `switch` expressions / `if-case` / `is` on the public case classes |
 
-Freezed 3 removed the generated `.when()` / `.map()` / `.maybeMap()` / `.mapOrNull()` families; union case classes are public (`SuccessLoginState`, not `_SuccessLoginState`) so UI code pattern-matches with plain Dart.
+Freezed still generates the `.when()` / `.map()` / `.maybeMap()` / `.mapOrNull()` extensions, but this project does not use them: union case classes are public (`SuccessLoginState`, not `_SuccessLoginState`) so UI code pattern-matches with plain Dart.
 
 **Forbidden alternatives:** hand-rolled sealed classes (Freezed is the standard), Equatable for BLoC states (fine elsewhere), manual `copyWith`.
 
@@ -139,7 +139,7 @@ abstract class CalendarState with _$CalendarState {  // single constructor → a
   const CalendarState._();
 
   factory CalendarState.initial() => CalendarState(
-    selectedDate: DateTime.now(),
+    selectedDate: DateTime.now().onlyDay,
     status: const CalendarStatus.initial(),
   );
 
@@ -294,7 +294,7 @@ BlocListener<ItemOperationBloc, ItemOperationState>(
 
 Same two shapes combined: `listener:` with `if-case`, `builder:` with an exhaustive `switch` (`InitialItemState() || LoadingItemState() => …` to group cases). Use it only when listener and builder share the same state branches.
 
-**Don't:** a `BlocBuilder` with a non-exhaustive match (an exhaustive `switch` proves every state returns a `Widget`); legacy Freezed 2 methods; side effects (snackbars, navigation, focus) inside `BlocBuilder`.
+**Don't:** a `BlocBuilder` with a non-exhaustive match (an exhaustive `switch` proves every state returns a `Widget`); the generated `when` / `map` methods; side effects (snackbars, navigation, focus) inside `BlocBuilder`.
 
 ### Coordinating multiple BLoCs
 
@@ -352,7 +352,7 @@ Freezed generates `copyWith` and `==` / `hashCode` (value equality for correct `
 |---|---|
 | Mutable instance variable on the BLoC class | Move to state |
 | `BlocBuilder` returning a nullable Widget | Exhaustive `switch` over the sealed state |
-| Legacy Freezed 2 matching (`when`, `maybeMap`, `mapOrNull`, `whenOrNull`) | `switch` / `if-case` |
+| Generated-method matching (`when`, `maybeMap`, `mapOrNull`, `whenOrNull`) | `switch` / `if-case` |
 | Repeated inline `state is LoadingFeatureState` checks | State helper getter |
 | `s` as a variable name in pattern matches | `successState`, `failureState` |
 | Catching bare `Exception` in handlers | `on AppException catch (e)` |

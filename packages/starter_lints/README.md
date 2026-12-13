@@ -21,8 +21,8 @@ Custom lint rules for flutter_starter project.
 | `braces_in_flow_control` | WARNING | `for`/`while`/`do` always braced; multi-line `if` braced |
 | `no_hardcoded_colors` | WARNING | No `Color(...)` / `Colors.X` / `AppColors.X` outside theme/constants/tokens/converters |
 | `avoid_build_context_field` | WARNING | Don't store `BuildContext` as a field |
-| `avoid_mutable_bloc_fields` | WARNING | BLoC/Cubit instance fields must be final (subscriptions/timers exempt) |
-| `prefer_map_or_null` | INFO | `mapOrNull`/`whenOrNull` over `maybeMap`/`maybeWhen` with empty `orElse` (legacy Freezed 2 code only) |
+| `avoid_mutable_bloc_fields` | WARNING | BLoC/Cubit instance fields must be final and not collections (subscriptions, controllers, timers, cancel tokens exempt) |
+| `prefer_map_or_null` | INFO | `mapOrNull`/`whenOrNull` over `maybeMap`/`maybeWhen` with empty `orElse` (Freezed pattern methods only) |
 | `prefer_bool_default` | INFO | Avoid `bool?` parameters — use a default value |
 | `avoid_naming_antipatterns` | WARNING/INFO | No `Impl` suffix or `Module` in `*Repository`/`*DataSource`/`*Bloc`/`*Service` names (WARNING); no `Model` suffix on classes under `model/` (INFO) |
 | `bloc_listener_builder_usage` | INFO | No Freezed 2 pattern methods in a `BlocListener`/`BlocBuilder`/`BlocConsumer` (legacy code only) |
@@ -41,15 +41,16 @@ Custom lint rules for flutter_starter project.
 | `no_raw_http_calls` | ERROR | No request call on a `package:dio` `Dio` outside `starter_toolkit/lib/data/{client,interceptor}/`, `lib/core/data/` and mock twins — use `ApiClient` |
 | `repository_data_source_roles` | ERROR | `*Repository` is concrete; `*DataSource` is abstract in `domain/` and concrete in `data/` (mock twins skipped) |
 
-> **Note on legacy Freezed rules:** `prefer_map_or_null` and `bloc_listener_builder_usage` target the generated Freezed 2 pattern-matching methods (`when`/`map`/`maybeMap`/`mapOrNull` families). Freezed 3 removed those methods, so these rules only fire on legacy code. New code should use Dart `switch` expressions and `if-case` pattern matching on the sealed state classes.
+> **Note on legacy Freezed rules:** `prefer_map_or_null` and `bloc_listener_builder_usage` target the generated Freezed 2 pattern-matching methods (`when`/`map`/`maybeMap`/`mapOrNull` families). This project does not call them, so these rules only fire on code that does. New code should use Dart `switch` expressions and `if-case` pattern matching on the sealed state classes.
 
 ## Usage
 
 The lints are already configured in the project:
 
-1. **Dependency** in root `pubspec.yaml`:
+1. **Dependencies** in root `pubspec.yaml`:
 ```yaml
 dev_dependencies:
+  custom_lint: ^0.8.1
   starter_lints:
     path: ./packages/starter_lints
 ```
@@ -88,7 +89,11 @@ Fix the code first. If the code is right as it is, ignore the rule for the whole
 cd packages/starter_lints/lint_fixtures && fvm dart pub get && fvm dart run custom_lint
 ```
 
-Add a folder there when you add or change a rule.
+Add a folder there when you add or change a rule. The path helpers in `lib/src/layer_paths.dart` have unit tests:
+
+```bash
+cd packages/starter_lints && fvm dart test
+```
 
 ## Lint Details
 
@@ -136,7 +141,7 @@ Widget build(BuildContext context) {
 
 ### always_spread_in_collections
 
-Enforces spread operator after if/for in collections.
+Enforces the spread operator after `if`/`else` in list, set and map literals, and after `for` in lists.
 
 ```dart
 // Bad
@@ -154,7 +159,7 @@ children: [
 
 ### bloc_no_bloc_dependency
 
-Prevents BLoCs from depending on other BLoCs.
+Prevents BLoCs from depending on other BLoCs: a class extending `BlocBase` may not have a field or constructor parameter whose type is one too.
 
 ```dart
 // Bad
@@ -202,7 +207,7 @@ emit(state.copyWith(data: data));
 
 Enforces constructor parameter ordering for consistency.
 
-**Order:** required → defaults → optional → super
+**Order:** required → defaults → optional → super (named parameters only)
 
 ```dart
 // Bad
@@ -236,7 +241,7 @@ import 'package:meta/meta.dart';
 
 ### braces_in_flow_control
 
-`for`, `while`, and `do` always require braces. `if` / `else` requires braces when the body lives on a different line than the keyword; a single-line `if (cond) doIt();` is fine.
+`for`, `while`, and `do` always require braces. An `if` needs them when its body is on a different line than the condition; a single-line `if (cond) doIt();` is fine. An `else` body always needs braces (`else if` chains are fine).
 
 ```dart
 // Bad
@@ -291,7 +296,7 @@ class MyService {
 
 ### avoid_mutable_bloc_fields
 
-BLoC/Cubit subclasses must keep instance fields `final`. Mutable data must live in the Freezed state. Subscriptions, timers, cancel-tokens, and completers are exempt because they are infrastructure, not state.
+BLoC/Cubit subclasses (anything extending `BlocBase`) must keep instance fields `final`, and a `final` `List`, `Map` or `Set` field is reported too: mutable data lives in the Freezed state. `StreamSubscription`, `StreamController`, `Timer` and `CancelToken`, alone or inside a collection, are exempt because they are infrastructure, not state. `static` and `const` fields are skipped.
 
 ```dart
 // Bad
@@ -319,7 +324,7 @@ class UserBloc extends Bloc<UserEvent, UserState> {
 
 When `maybeMap` / `maybeWhen` carries an empty `orElse: () {}`, the call is doing nothing for the unhandled cases — `mapOrNull` / `whenOrNull` says that more directly.
 
-**Note:** this rule applies to legacy Freezed 2 code only. Freezed 3 removed the generated `maybeMap`/`maybeWhen`/`mapOrNull`/`whenOrNull` methods — new code should use Dart `if-case` / `switch` pattern matching on the sealed state classes.
+**Note:** this rule applies to code that calls the generated `maybeMap`/`maybeWhen` methods. New code should use Dart `if-case` / `switch` pattern matching on the sealed state classes.
 
 ```dart
 // Bad
@@ -378,11 +383,11 @@ Widget build(BuildContext context) {
 
 ### class_size_warning
 
-Reports a class longer than 100 lines as a guideline, not a hard rule (suppress with `// ignore_for_file: class_size_warning — <why>` when a class is cohesive). Skipped: `*.g.dart`, `*.freezed.dart`, `*.config.dart`, and paths containing `/example/`, `/external/` or `/l10n/`.
+Reports a class longer than 100 lines as a guideline, not a hard rule (suppress with `// ignore_for_file: class_size_warning — <why>` when a class is cohesive). Skipped: `*.g.dart`, `*.freezed.dart`, `*.config.dart`, and files under an `example/`, `external/` or `l10n/` folder below `lib/` or `test/`.
 
 ### max_widget_nesting
 
-Reports a `build()` override whose widget tree is nested deeper than 8 levels — extract subtrees into widget classes.
+Reports a `build()` or `buildWithChild()` method whose widget tree is nested deeper than 8 levels — extract subtrees into widget classes.
 
 ### multi_line_ternary
 
@@ -390,7 +395,7 @@ Reports a ternary spanning more than 10 lines, or 5 or more lines when it contai
 
 ### bloc_listener_builder_usage
 
-Legacy Freezed 2 only: reports `when`, `maybeWhen`, `whenOrNull`, `maybeMap` or `mapOrNull` anywhere in the `listener` or `builder` of a `BlocListener`, `BlocBuilder` or `BlocConsumer`. A listener uses `if-case` / `is`, a builder an exhaustive `switch` over the sealed state. Freezed 3 removed those methods, so this rule no longer fires on new code.
+Legacy Freezed 2 only: reports `when`, `maybeWhen`, `whenOrNull`, `maybeMap` or `mapOrNull` anywhere in the `listener` or `builder` of a `BlocListener`, `BlocBuilder` or `BlocConsumer`. A listener uses `if-case` / `is`, a builder an exhaustive `switch` over the sealed state. This project does not call those methods, so the rule does not fire on its code.
 
 ### no_manual_copy_with
 
@@ -401,6 +406,8 @@ A `*State` class under `ui/**/bloc/` with a hand-written `copyWith` and no `@fre
 Abstract types carry the plain name: `ITaskDataSource` → `TaskDataSource`, `AbstractLogger` → `Logger`. `I` must be followed by an upper and a lower letter, so acronyms such as `IOSSettings` pass.
 
 ### bloc_inline_event_handler
+
+A closure that only subscribes with `emit.forEach` or `emit.onEach` is allowed too.
 
 ```dart
 // Bad
@@ -413,7 +420,7 @@ on<_RefreshedEvent>((event, emit) => _onRefreshed(event, emit));
 
 ### no_manual_bloc_hierarchy
 
-In a `bloc/`, `blocs/`, `cubit/` or `*_bloc/` folder, or a `*_bloc.dart`/`*_cubit.dart` file, a `*Event`/`*State` class that is sealed/abstract, extends or implements another class without `@freezed` is reported. Flutter `State<T>` and `*Widget` subclasses are skipped.
+In a `bloc/`, `blocs/`, `cubit/`, `*_bloc/` or `*_cubit/` folder, or a `*_bloc.dart`/`*_cubit.dart` file, a `*Event`/`*State` class that is sealed/abstract, extends or implements another class without `@freezed` is reported. Flutter `State<T>` and `*Widget` subclasses are skipped.
 
 ### match_file_name_to_class
 
@@ -433,7 +440,7 @@ A file under `ui/` goes through a BLoC and a domain repository. Importing or exp
 
 ### avoid_getit_outside_ui
 
-`getIt`, `GetIt.I` and `GetIt.instance` are allowed only in widgets, screens, routes and the `configs/`/`di/` modules. In `data/`, `domain/`, `model/` and inside a class extending `*Bloc`/`*Cubit`, take the dependency through the constructor.
+`getIt`, `GetIt.I` and `GetIt.instance` are reported in `data/`, `domain/` and `model/` folders and inside a class extending `*Bloc`/`*Cubit`: take the dependency through the constructor there. `configs/` and `di/` modules are exempt.
 
 ### no_raw_http_calls
 
