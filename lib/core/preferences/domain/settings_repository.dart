@@ -1,6 +1,6 @@
-import 'package:starter/features/settings/domain/settings_data_source.dart';
-import 'package:starter/features/settings/model/language_option.dart';
-import 'package:starter/features/settings/model/theme_mode_option.dart';
+import 'package:starter/core/preferences/domain/settings_data_source.dart';
+import 'package:starter/core/preferences/model/language_option.dart';
+import 'package:starter/core/preferences/model/theme_mode_option.dart';
 
 class SettingsRepository {
   SettingsRepository(this._settingsDataSource);

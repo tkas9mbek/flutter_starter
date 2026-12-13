@@ -1,9 +1,9 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:starter/features/settings/domain/settings_repository.dart';
-import 'package:starter/features/settings/model/language_option.dart';
-import 'package:starter/features/settings/ui/language/bloc/language_cubit.dart';
+import 'package:starter/core/preferences/domain/settings_repository.dart';
+import 'package:starter/core/preferences/model/language_option.dart';
+import 'package:starter/core/preferences/ui/language/bloc/language_cubit.dart';
 
 class MockSettingsRepository extends Mock implements SettingsRepository {}
 

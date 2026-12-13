@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:starter/core/preferences/model/theme_mode_option.dart';
+import 'package:starter/core/preferences/ui/theme/bloc/theme_cubit.dart';
 import 'package:starter/features/application/environment/ui/dev_menu/widget/dev_menu_option_tile.dart';
 import 'package:starter/features/application/environment/ui/dev_menu/widget/dev_menu_section.dart';
-import 'package:starter/features/settings/model/theme_mode_option.dart';
-import 'package:starter/features/settings/ui/theme/bloc/theme_cubit.dart';
 
 class DevMenuThemeSection extends StatelessWidget {
   const DevMenuThemeSection({super.key});

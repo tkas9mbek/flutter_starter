@@ -1,13 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:starter/core/global/storage_keys.dart';
-import 'package:starter/features/settings/data/local_settings_data_source.dart';
-import 'package:starter/features/settings/domain/settings_data_source.dart';
-import 'package:starter/features/settings/domain/settings_repository.dart';
-import 'package:starter/features/settings/model/language_option.dart';
-import 'package:starter/features/settings/model/theme_mode_option.dart';
-import 'package:starter/features/settings/ui/language/bloc/language_cubit.dart';
-import 'package:starter/features/settings/ui/theme/bloc/theme_cubit.dart';
+import 'package:starter/core/preferences/data/local_settings_data_source.dart';
+import 'package:starter/core/preferences/domain/settings_data_source.dart';
+import 'package:starter/core/preferences/domain/settings_repository.dart';
+import 'package:starter/core/preferences/model/language_option.dart';
+import 'package:starter/core/preferences/model/theme_mode_option.dart';
+import 'package:starter/core/preferences/ui/language/bloc/language_cubit.dart';
+import 'package:starter/core/preferences/ui/theme/bloc/theme_cubit.dart';
 import 'package:starter_toolkit/data/exceptions/app_exception.dart';
 
 class _ThrowingSettingsDataSource implements SettingsDataSource {

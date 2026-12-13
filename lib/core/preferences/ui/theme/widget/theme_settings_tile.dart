@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:starter/features/settings/model/theme_mode_option.dart';
-import 'package:starter/features/settings/ui/theme/bloc/theme_cubit.dart';
+import 'package:starter/core/preferences/model/theme_mode_option.dart';
+import 'package:starter/core/preferences/ui/theme/bloc/theme_cubit.dart';
 import 'package:starter/l10n/generated/l10n.dart';
 import 'package:starter_uikit/resources/resources.dart';
 import 'package:starter_uikit/widgets/dialogs/bottom_sheet_screen.dart';

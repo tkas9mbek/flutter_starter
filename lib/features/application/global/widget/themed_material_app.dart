@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:nested/nested.dart';
+import 'package:starter/core/preferences/model/language_option.dart';
+import 'package:starter/core/preferences/model/theme_mode_option.dart';
 import 'package:starter/core/router/app_router.dart';
 import 'package:starter/features/application/environment/ui/dev_menu/widget/dev_text_scale_wrapper.dart';
 import 'package:starter/features/application/global/widget/application_wrapper.dart';
 import 'package:starter/features/application/global/widget/global_route_wrapper.dart';
-import 'package:starter/features/settings/model/language_option.dart';
-import 'package:starter/features/settings/model/theme_mode_option.dart';
 import 'package:starter/l10n/generated/l10n.dart';
 import 'package:starter_toolkit/l10n/generated/l10n.dart';
 import 'package:starter_uikit/l10n/generated/l10n.dart';

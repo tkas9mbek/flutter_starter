@@ -1,15 +1,15 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:starter/core/preferences/data/local_settings_data_source.dart';
+import 'package:starter/core/preferences/domain/settings_repository.dart';
+import 'package:starter/core/preferences/ui/language/bloc/language_cubit.dart';
+import 'package:starter/core/preferences/ui/theme/bloc/theme_cubit.dart';
 import 'package:starter/features/application/environment/domain/environment_data_source.dart';
 import 'package:starter/features/application/environment/domain/environment_repository.dart';
 import 'package:starter/features/application/environment/model/app_environment.dart';
 import 'package:starter/features/application/environment/ui/dev_menu/bloc/dev_text_scale_cubit.dart';
 import 'package:starter/features/application/environment/ui/switcher/bloc/environment_cubit.dart';
-import 'package:starter/features/settings/data/local_settings_data_source.dart';
-import 'package:starter/features/settings/domain/settings_repository.dart';
-import 'package:starter/features/settings/ui/language/bloc/language_cubit.dart';
-import 'package:starter/features/settings/ui/theme/bloc/theme_cubit.dart';
 
 class _FixedEnvironmentDataSource implements EnvironmentDataSource {
   const _FixedEnvironmentDataSource(this._environment);

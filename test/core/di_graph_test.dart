@@ -18,6 +18,7 @@ import 'package:starter/core/notifications/domain/push_notification_repository.d
 import 'package:starter/core/notifications/domain/push_token_data_source.dart';
 import 'package:starter/core/notifications/domain/push_token_repository.dart';
 import 'package:starter/core/notifications/push_navigation_resolver.dart';
+import 'package:starter/core/preferences/domain/settings_repository.dart';
 import 'package:starter/core/remote_config/data/mock/mock_remote_config_data_source.dart';
 import 'package:starter/core/remote_config/domain/remote_config_data_source.dart';
 import 'package:starter/core/remote_config/domain/remote_config_registry.dart';
@@ -45,7 +46,6 @@ import 'package:starter/features/note/ui/editor/bloc/note_editor_bloc.dart';
 import 'package:starter/features/note/ui/feed/bloc/notes_feed_bloc.dart';
 import 'package:starter/features/profile/domain/profile_repository.dart';
 import 'package:starter/features/profile/ui/overview/bloc/user_bloc.dart';
-import 'package:starter/features/settings/domain/settings_repository.dart';
 import 'package:starter/features/task/domain/task_repository.dart';
 import 'package:starter/features/task/ui/calendar/bloc/calendar_bloc.dart';
 import 'package:starter/features/task/ui/common/bloc/task_delete_bloc.dart';

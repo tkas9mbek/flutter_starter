@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:starter/features/settings/model/theme_mode_option.dart';
+import 'package:starter/core/preferences/model/theme_mode_option.dart';
 
 void main() {
   const themeModes = <ThemeModeOption, ThemeMode>{

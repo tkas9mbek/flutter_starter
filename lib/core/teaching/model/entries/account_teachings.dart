@@ -13,9 +13,9 @@ const accountTeachings = <Teaching>[
     topic: TeachingTopic.composition,
     ruleIds: ['A1', 'A2', 'ARCH-3'],
     sources: [
-      'lib/features/settings/domain/settings_data_source.dart',
-      'lib/features/settings/data/local_settings_data_source.dart',
-      'lib/features/settings/domain/settings_repository.dart',
+      'lib/core/preferences/domain/settings_data_source.dart',
+      'lib/core/preferences/data/local_settings_data_source.dart',
+      'lib/core/preferences/domain/settings_repository.dart',
       'packages/starter_lints/lib/src/lints/repository_data_source_roles.dart',
     ],
     screens: {TeachingScreen.settings},

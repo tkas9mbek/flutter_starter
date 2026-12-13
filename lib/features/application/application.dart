@@ -4,6 +4,11 @@ import 'package:nested/nested.dart';
 import 'package:starter/core/connectivity/domain/connectivity_repository.dart';
 import 'package:starter/core/connectivity/ui/banner/bloc/connectivity_cubit.dart';
 import 'package:starter/core/global/global_variables.dart';
+import 'package:starter/core/preferences/domain/settings_repository.dart';
+import 'package:starter/core/preferences/model/language_option.dart';
+import 'package:starter/core/preferences/model/theme_mode_option.dart';
+import 'package:starter/core/preferences/ui/language/bloc/language_cubit.dart';
+import 'package:starter/core/preferences/ui/theme/bloc/theme_cubit.dart';
 import 'package:starter/core/router/app_router.dart';
 import 'package:starter/features/application/environment/domain/environment_repository.dart';
 import 'package:starter/features/application/environment/model/app_environment.dart';
@@ -12,11 +17,6 @@ import 'package:starter/features/application/environment/ui/switcher/bloc/enviro
 import 'package:starter/features/application/global/bloc/auth_bloc.dart';
 import 'package:starter/features/application/global/widget/themed_material_app.dart';
 import 'package:starter/features/auth/domain/auth_repository.dart';
-import 'package:starter/features/settings/domain/settings_repository.dart';
-import 'package:starter/features/settings/model/language_option.dart';
-import 'package:starter/features/settings/model/theme_mode_option.dart';
-import 'package:starter/features/settings/ui/language/bloc/language_cubit.dart';
-import 'package:starter/features/settings/ui/theme/bloc/theme_cubit.dart';
 
 final _router = AppRouter();
 
