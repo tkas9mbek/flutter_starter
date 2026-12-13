@@ -1,10 +1,14 @@
+// ignore_for_file: class_size_warning — a twin mirrors every NoteDataSource method
+
 import 'package:starter/features/note/data/mock/mock_note_scenarios.dart';
 import 'package:starter/features/note/domain/note_data_source.dart';
 import 'package:starter/features/note/model/checklist_item.dart';
 import 'package:starter/features/note/model/link_preview.dart';
 import 'package:starter/features/note/model/note.dart';
+import 'package:starter/features/note/model/note_attachment.dart';
 import 'package:starter/features/note/model/note_create_request.dart';
 import 'package:starter/features/note/model/note_kind.dart';
+import 'package:starter/features/note/model/picked_attachment.dart';
 import 'package:starter_toolkit/data/mock/mock_network_behavior.dart';
 import 'package:starter_toolkit/data/model/paginated_list_items.dart';
 
@@ -16,6 +20,9 @@ class MockNoteDataSource implements NoteDataSource {
   // Newest first, like the backend's feed.
   final List<Note> _notes;
   int _createdCount = 0;
+
+  // Uploaded but maybe not yet attached to a note, by id.
+  final _uploads = <String, NoteAttachment>{};
 
   @override
   Future<PaginatedListItems<Note>> getNotes({
@@ -38,11 +45,13 @@ class MockNoteDataSource implements NoteDataSource {
   Future<Note> createNote(NoteCreateRequest request) async {
     await _network.simulate();
 
+    final attachments = _attachmentsOf(request, _uploads);
     _createdCount++;
     final note = _noteFrom(
       request,
       id: 'note-$_createdCount',
       createdAt: DateTime.now(),
+      attachments: attachments,
     );
     _notes.insert(0, note);
 
@@ -96,11 +105,51 @@ class MockNoteDataSource implements NoteDataSource {
     return preview;
   }
 
+  @override
+  Future<NoteAttachment> uploadAttachment(
+    PickedAttachment file, {
+    void Function(double progress)? onProgress,
+  }) async {
+    await _network.simulate();
+
+    for (final progress in MockNoteScenarios.uploadProgressSteps) {
+      await _network.delay();
+      onProgress?.call(progress);
+    }
+    if (file.name == MockNoteScenarios.rejectedByServerFileName) {
+      throw MockNoteScenarios.attachmentTooLarge();
+    }
+
+    final attachment = MockNoteScenarios.uploaded(
+      file,
+      id: 'attachment-${_uploads.length + 1}',
+    );
+
+    return _uploads[attachment.id] = attachment;
+  }
+
   int _indexOf(String id) {
     final index = _notes.indexWhere((note) => note.id == id);
 
     return index == -1 ? throw MockNoteScenarios.noteNotFound() : index;
   }
+}
+
+// The stored attachments a memory request names; an unknown id fails like
+// the backend would.
+List<NoteAttachment> _attachmentsOf(
+  NoteCreateRequest request,
+  Map<String, NoteAttachment> uploads,
+) {
+  if (request case MemoryNoteCreateRequest(:final attachmentIds)) {
+    return attachmentIds
+        .map(
+          (id) => uploads[id] ?? (throw MockNoteScenarios.attachmentNotFound()),
+        )
+        .toList();
+  }
+
+  return const [];
 }
 
 bool Function(Note note) _matching(String query, NoteKind? kind) {
@@ -144,6 +193,7 @@ Note _noteFrom(
   NoteCreateRequest request, {
   required String id,
   required DateTime createdAt,
+  required List<NoteAttachment> attachments,
 }) => switch (request) {
   TaskNoteCreateRequest(:final title, :final text, :final dueDate) => Note.task(
     id: id,
@@ -175,6 +225,7 @@ Note _noteFrom(
       text: text,
       createdAt: createdAt,
       happenedOn: happenedOn,
+      attachments: attachments,
     ),
   ChecklistNoteCreateRequest(:final title, :final text, :final items) =>
     Note.checklist(

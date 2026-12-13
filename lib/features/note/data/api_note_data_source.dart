@@ -1,8 +1,12 @@
+import 'package:dio/dio.dart';
 import 'package:starter/features/note/domain/note_data_source.dart';
 import 'package:starter/features/note/model/link_preview.dart';
 import 'package:starter/features/note/model/note.dart';
+import 'package:starter/features/note/model/note_attachment.dart';
+import 'package:starter/features/note/model/note_attachment_strategy.dart';
 import 'package:starter/features/note/model/note_create_request.dart';
 import 'package:starter/features/note/model/note_kind.dart';
+import 'package:starter/features/note/model/picked_attachment.dart';
 import 'package:starter_toolkit/data/client/api_client.dart';
 import 'package:starter_toolkit/data/client/http_method.dart';
 import 'package:starter_toolkit/data/model/paginated_list_items.dart';
@@ -73,4 +77,31 @@ class ApiNoteDataSource implements NoteDataSource {
         queryParameters: {'url': url},
         fromJson: LinkPreview.fromJson,
       );
+
+  @override
+  Future<NoteAttachment> uploadAttachment(
+    PickedAttachment file, {
+    void Function(double progress)? onProgress,
+  }) async {
+    final strategy = NoteAttachmentStrategy.from(file.kind);
+    final body = FormData.fromMap({
+      ...strategy.uploadFields(file),
+      'file': await MultipartFile.fromFile(
+        file.path,
+        filename: file.name,
+        contentType: DioMediaType.parse(strategy.contentTypeOf(file.name)),
+      ),
+    });
+
+    return _client.requestJson<NoteAttachment>(
+      method: HttpMethod.post,
+      path: '/notes/attachments',
+      body: body,
+      fromJson: NoteAttachment.fromJson,
+      onSendProgress: switch (onProgress) {
+        final report? => (sent, total) => report(total > 0 ? sent / total : 0),
+        null => null,
+      },
+    );
+  }
 }

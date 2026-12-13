@@ -1101,6 +1101,96 @@ class Localizer {
       args: [],
     );
   }
+
+  /// `Attachments`
+  String get noteAttachments {
+    return Intl.message(
+      'Attachments',
+      name: 'noteAttachments',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Add a file`
+  String get noteAttachmentAdd {
+    return Intl.message(
+      'Add a file',
+      name: 'noteAttachmentAdd',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Photo`
+  String get noteAttachmentKindPhoto {
+    return Intl.message(
+      'Photo',
+      name: 'noteAttachmentKindPhoto',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Video`
+  String get noteAttachmentKindVideo {
+    return Intl.message(
+      'Video',
+      name: 'noteAttachmentKindVideo',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `File`
+  String get noteAttachmentKindFile {
+    return Intl.message(
+      'File',
+      name: 'noteAttachmentKindFile',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{size} MB`
+  String noteAttachmentSize(String size) {
+    return Intl.message(
+      '$size MB',
+      name: 'noteAttachmentSize',
+      desc: '',
+      args: [size],
+    );
+  }
+
+  /// `Uploading, {percent}%`
+  String noteAttachmentUploading(int percent) {
+    return Intl.message(
+      'Uploading, $percent%',
+      name: 'noteAttachmentUploading',
+      desc: '',
+      args: [percent],
+    );
+  }
+
+  /// `Tap to try again`
+  String get noteAttachmentRetry {
+    return Intl.message(
+      'Tap to try again',
+      name: 'noteAttachmentRetry',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Remove {name}`
+  String noteAttachmentRemove(String name) {
+    return Intl.message(
+      'Remove $name',
+      name: 'noteAttachmentRemove',
+      desc: '',
+      args: [name],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<Localizer> {

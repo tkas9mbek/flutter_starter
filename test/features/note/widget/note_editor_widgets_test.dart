@@ -4,8 +4,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:starter/features/note/model/note_attachment_kind.dart';
 import 'package:starter/features/note/model/note_kind.dart';
 import 'package:starter/features/note/ui/editor/bloc/link_preview_bloc.dart';
+import 'package:starter/features/note/ui/editor/bloc/note_attachments_bloc.dart';
 import 'package:starter/features/note/ui/editor/model/note_editor_field.dart';
 import 'package:starter/features/note/ui/editor/model/note_editor_form.dart';
 import 'package:starter/features/note/ui/editor/model/note_editor_ui_model.dart';
@@ -25,8 +27,13 @@ import '../model/note_mock_models.dart';
 class _MockLinkPreviewBloc extends MockBloc<LinkPreviewEvent, LinkPreviewState>
     implements LinkPreviewBloc {}
 
+class _MockNoteAttachmentsBloc
+    extends MockBloc<NoteAttachmentsEvent, NoteAttachmentsState>
+    implements NoteAttachmentsBloc {}
+
 void main() {
   late _MockLinkPreviewBloc previewBloc;
+  late _MockNoteAttachmentsBloc attachmentsBloc;
 
   setUp(() {
     previewBloc = _MockLinkPreviewBloc();
@@ -34,6 +41,14 @@ void main() {
       previewBloc,
       const Stream<LinkPreviewState>.empty(),
       initialState: const LinkPreviewState.idle(),
+    );
+    attachmentsBloc = _MockNoteAttachmentsBloc();
+    whenListen(
+      attachmentsBloc,
+      const Stream<NoteAttachmentsState>.empty(),
+      initialState: const NoteAttachmentsState(
+        kinds: {NoteAttachmentKind.photo},
+      ),
     );
   });
 
@@ -51,8 +66,11 @@ void main() {
         GlobalCupertinoLocalizations.delegate,
       ],
       supportedLocales: Localizer.delegate.supportedLocales,
-      home: BlocProvider<LinkPreviewBloc>.value(
-        value: previewBloc,
+      home: MultiBlocProvider(
+        providers: [
+          BlocProvider<LinkPreviewBloc>.value(value: previewBloc),
+          BlocProvider<NoteAttachmentsBloc>.value(value: attachmentsBloc),
+        ],
         child: Scaffold(
           body: SingleChildScrollView(child: AppForm(child: child)),
         ),
@@ -173,7 +191,7 @@ void main() {
     },
   );
 
-  testWidgets('NoteCreateButton: offers every kind but memory', (tester) async {
+  testWidgets('NoteCreateButton: offers every kind', (tester) async {
     final localizer = await Localizer.load(const Locale('en'));
 
     await tester.pumpWidget(app(const NoteCreateButton()));
@@ -183,7 +201,7 @@ void main() {
 
     expect(find.text(localizer.noteKindTask), findsOneWidget);
     expect(find.text(localizer.noteKindLink), findsOneWidget);
-    expect(find.text(localizer.noteKindMemory), findsNothing);
+    expect(find.text(localizer.noteKindMemory), findsOneWidget);
   });
 
   testWidgets(

@@ -9,6 +9,7 @@ import 'package:starter/core/teaching/ui/sheet/widget/teaching_button.dart';
 import 'package:starter/features/note/model/note_issue.dart';
 import 'package:starter/features/note/model/note_kind.dart';
 import 'package:starter/features/note/ui/editor/bloc/link_preview_bloc.dart';
+import 'package:starter/features/note/ui/editor/bloc/note_attachments_bloc.dart';
 import 'package:starter/features/note/ui/editor/bloc/note_editor_bloc.dart';
 import 'package:starter/features/note/ui/editor/model/note_editor_form.dart';
 import 'package:starter/features/note/ui/editor/model/note_editor_ui_model.dart';
@@ -32,6 +33,7 @@ class NoteEditorScreen extends StatelessWidget {
       providers: [
         BlocProvider(create: (context) => getIt<NoteEditorBloc>()),
         BlocProvider(create: (context) => getIt<LinkPreviewBloc>()),
+        BlocProvider(create: (context) => getIt<NoteAttachmentsBloc>()),
       ],
       child: _NoteEditorView(kind: kind),
     );
@@ -65,7 +67,10 @@ class _NoteEditorViewState extends State<_NoteEditorView> {
       return;
     }
 
-    final request = editor.toRequest(NoteEditorForm.fromForm(form.value));
+    final request = editor.toRequest(
+      NoteEditorForm.fromForm(form.value),
+      attachmentIds: context.read<NoteAttachmentsBloc>().state.attachmentIds,
+    );
     context.read<NoteEditorBloc>().add(NoteEditorEvent.submitted(request));
   }
 

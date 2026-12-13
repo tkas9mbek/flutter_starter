@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:starter/features/note/ui/editor/bloc/note_attachments_bloc.dart';
 import 'package:starter/features/note/ui/editor/model/note_editor_field.dart';
 import 'package:starter/features/note/ui/editor/widget/note_editor_fields.dart';
 import 'package:starter/l10n/generated/l10n.dart';
@@ -38,11 +40,16 @@ class NoteEditorBody extends StatelessWidget {
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: AppElevatedButton.big(
-            context: context,
-            text: Localizer.of(context).create,
-            loading: loading,
-            onPressed: onSubmitted,
+          // Saving waits for running uploads: their ids are not known yet.
+          child: BlocSelector<NoteAttachmentsBloc, NoteAttachmentsState, bool>(
+            selector: (attachments) => attachments.isBusy,
+            builder: (context, uploading) => AppElevatedButton.big(
+              context: context,
+              text: Localizer.of(context).create,
+              loading: loading,
+              enabled: !uploading,
+              onPressed: onSubmitted,
+            ),
           ),
         ),
         const SafeVerticalBox(bottom: true, height: 16),

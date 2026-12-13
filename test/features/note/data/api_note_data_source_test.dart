@@ -1,8 +1,13 @@
+import 'dart:io';
+
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:starter/features/note/data/api_note_data_source.dart';
 import 'package:starter/features/note/model/note.dart';
+import 'package:starter/features/note/model/note_attachment_kind.dart';
 import 'package:starter/features/note/model/note_create_request.dart';
 import 'package:starter/features/note/model/note_kind.dart';
+import 'package:starter/features/note/model/picked_attachment.dart';
 import 'package:starter_test_support/mock_json_api.dart';
 import 'package:starter_test_support/recorded_request.dart';
 import 'package:starter_toolkit/data/client/http_method.dart';
@@ -214,4 +219,40 @@ void main() {
       ),
     ]);
   });
+
+  test(
+    'uploadAttachment posts the file as multipart and decodes the attachment',
+    () async {
+      final directory = Directory.systemTemp.createTempSync('note_upload');
+      addTearDown(() => directory.deleteSync(recursive: true));
+      final file = File('${directory.path}/beach.jpg')
+        ..writeAsBytesSync(List.filled(16, 0));
+      api.reply(
+        '/notes/attachments',
+        NoteMockModels.rawAttachment,
+        method: HttpMethod.post,
+      );
+
+      final result = await dataSource.uploadAttachment(
+        PickedAttachment(
+          path: file.path,
+          name: 'beach.jpg',
+          kind: NoteAttachmentKind.photo,
+          sizeBytes: 16,
+        ),
+      );
+
+      expect(result, NoteMockModels.attachment);
+      final request = api.requests.single;
+      expect(request.method, HttpMethod.post);
+      expect(request.path, '/notes/attachments');
+      final body = request.body! as FormData;
+      expect(Map.fromEntries(body.fields), {'kind': 'photo'});
+      final upload = body.files.single;
+      expect(upload.key, 'file');
+      expect(upload.value.filename, 'beach.jpg');
+      expect(upload.value.contentType.toString(), 'image/jpeg');
+      expect(upload.value.length, 16);
+    },
+  );
 }

@@ -1,5 +1,6 @@
 import 'package:starter/features/note/model/link_preview.dart';
 import 'package:starter/features/note/model/note.dart';
+import 'package:starter/features/note/model/note_attachment.dart';
 
 import '../../../support/fixtures.dart';
 
@@ -31,6 +32,13 @@ abstract final class NoteMockModels {
       fixtureMap('note', 'link_preview.json');
 
   static LinkPreview get linkPreview => LinkPreview.fromJson(rawLinkPreview);
+
+  // A 2 MB photo, as the upload endpoint returns it.
+  static Map<String, dynamic> get rawAttachment =>
+      fixtureMap('note', 'attachment.json');
+
+  static NoteAttachment get attachment =>
+      NoteAttachment.fromJson(rawAttachment);
 
   // Open, due 2025-01-20.
   static TaskNote get task => Note.fromJson(rawTask) as TaskNote;

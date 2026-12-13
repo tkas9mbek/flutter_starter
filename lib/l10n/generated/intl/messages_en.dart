@@ -23,23 +23,29 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m0(count) =>
       "${Intl.plural(count, one: '${count} file', other: '${count} files')}";
 
-  static String m1(done, total) => "${done} of ${total}";
+  static String m1(name) => "Remove ${name}";
 
-  static String m2(date) => "Due ${date}";
+  static String m2(size) => "${size} MB";
 
-  static String m3(max) =>
+  static String m3(percent) => "Uploading, ${percent}%";
+
+  static String m4(done, total) => "${done} of ${total}";
+
+  static String m5(date) => "Due ${date}";
+
+  static String m6(max) =>
       "${Intl.plural(max, one: 'No more than ${max} file', other: 'No more than ${max} files')}";
 
-  static String m4(max) =>
+  static String m7(max) =>
       "${Intl.plural(max, one: 'No more than ${max} item', other: 'No more than ${max} items')}";
 
-  static String m5(seconds) => "Resend code in ${seconds} sec";
+  static String m8(seconds) => "Resend code in ${seconds} sec";
 
-  static String m6(destination) => "We sent the code to: ${destination}";
+  static String m9(destination) => "We sent the code to: ${destination}";
 
-  static String m7(title) => "${title} deleted";
+  static String m10(title) => "${title} deleted";
 
-  static String m8(count) =>
+  static String m11(count) =>
       "${Intl.plural(count, one: '${count} year old', other: '${count} years old')}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
@@ -123,16 +129,27 @@ class MessageLookup extends MessageLookupByLibrary {
     "noteActionReopen": MessageLookupByLibrary.simpleMessage(
       "Mark as not done",
     ),
+    "noteAttachmentAdd": MessageLookupByLibrary.simpleMessage("Add a file"),
     "noteAttachmentCount": m0,
+    "noteAttachmentKindFile": MessageLookupByLibrary.simpleMessage("File"),
+    "noteAttachmentKindPhoto": MessageLookupByLibrary.simpleMessage("Photo"),
+    "noteAttachmentKindVideo": MessageLookupByLibrary.simpleMessage("Video"),
+    "noteAttachmentRemove": m1,
+    "noteAttachmentRetry": MessageLookupByLibrary.simpleMessage(
+      "Tap to try again",
+    ),
+    "noteAttachmentSize": m2,
+    "noteAttachmentUploading": m3,
+    "noteAttachments": MessageLookupByLibrary.simpleMessage("Attachments"),
     "noteChecklistItems": MessageLookupByLibrary.simpleMessage("Items"),
     "noteChecklistItemsHint": MessageLookupByLibrary.simpleMessage(
       "One item per line",
     ),
-    "noteChecklistProgress": m1,
+    "noteChecklistProgress": m4,
     "noteDeleted": MessageLookupByLibrary.simpleMessage("Note deleted"),
     "noteDetails": MessageLookupByLibrary.simpleMessage("Note"),
     "noteDone": MessageLookupByLibrary.simpleMessage("Done"),
-    "noteDue": m2,
+    "noteDue": m5,
     "noteDueDate": MessageLookupByLibrary.simpleMessage("Due date"),
     "noteFilterAll": MessageLookupByLibrary.simpleMessage("All"),
     "noteHappenedOn": MessageLookupByLibrary.simpleMessage("When it happened"),
@@ -148,8 +165,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "noteIssueMemoryEmpty": MessageLookupByLibrary.simpleMessage(
       "Write something or add a file",
     ),
-    "noteIssueTooManyAttachments": m3,
-    "noteIssueTooManyItems": m4,
+    "noteIssueTooManyAttachments": m6,
+    "noteIssueTooManyItems": m7,
     "noteIssueUrlInvalid": MessageLookupByLibrary.simpleMessage(
       "Enter a web address that starts with http:// or https://",
     ),
@@ -182,8 +199,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "Code is invalid or expired. Try again.",
     ),
     "otpResend": MessageLookupByLibrary.simpleMessage("Resend code"),
-    "otpResendIn": m5,
-    "otpSubtitle": m6,
+    "otpResendIn": m8,
+    "otpSubtitle": m9,
     "otpTitle": MessageLookupByLibrary.simpleMessage("Enter verification code"),
     "password": MessageLookupByLibrary.simpleMessage("Password"),
     "phoneNumber": MessageLookupByLibrary.simpleMessage("Phone Number"),
@@ -216,7 +233,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "taskCreatedSuccessfully": MessageLookupByLibrary.simpleMessage(
       "Task created successfully",
     ),
-    "taskDeleted": m7,
+    "taskDeleted": m10,
     "taskDeletedSuccessfully": MessageLookupByLibrary.simpleMessage(
       "Task deleted successfully",
     ),
@@ -246,6 +263,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "today": MessageLookupByLibrary.simpleMessage("Today"),
     "tomorrow": MessageLookupByLibrary.simpleMessage("Tomorrow"),
     "version": MessageLookupByLibrary.simpleMessage("Version"),
-    "yearsOld": m8,
+    "yearsOld": m11,
   };
 }

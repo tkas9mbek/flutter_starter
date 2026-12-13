@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:starter/features/note/data/mock/mock_attachment_picker_data_source.dart';
 import 'package:starter/features/note/domain/note_data_source.dart';
 import 'package:starter/features/note/domain/note_repository.dart';
 import 'package:starter/features/note/model/note.dart';
@@ -34,6 +35,7 @@ void main() {
       writeExecutor: base,
       cache: InMemoryRepositoryCache(),
       dataSource: dataSource,
+      attachmentPicker: MockAttachmentPickerDataSource(),
     );
   });
 

@@ -32,11 +32,15 @@ import 'package:starter/features/auth/ui/login/bloc/login_bloc.dart';
 import 'package:starter/features/auth/ui/otp/bloc/otp_bloc.dart';
 import 'package:starter/features/auth/ui/register/bloc/registration_bloc.dart';
 import 'package:starter/features/note/data/api_note_data_source.dart';
+import 'package:starter/features/note/data/device_attachment_picker_data_source.dart';
+import 'package:starter/features/note/data/mock/mock_attachment_picker_data_source.dart';
 import 'package:starter/features/note/data/mock/mock_note_data_source.dart';
+import 'package:starter/features/note/domain/attachment_picker_data_source.dart';
 import 'package:starter/features/note/domain/note_data_source.dart';
 import 'package:starter/features/note/domain/note_repository.dart';
 import 'package:starter/features/note/ui/details/bloc/note_details_bloc.dart';
 import 'package:starter/features/note/ui/editor/bloc/link_preview_bloc.dart';
+import 'package:starter/features/note/ui/editor/bloc/note_attachments_bloc.dart';
 import 'package:starter/features/note/ui/editor/bloc/note_editor_bloc.dart';
 import 'package:starter/features/note/ui/feed/bloc/notes_feed_bloc.dart';
 import 'package:starter/features/profile/domain/profile_repository.dart';
@@ -102,6 +106,10 @@ void main() {
 
   test('note data source is the mock twin; the cache resolves', () {
     expect(getIt<NoteDataSource>(), isA<MockNoteDataSource>());
+    expect(
+      getIt<AttachmentPickerDataSource>(),
+      isA<MockAttachmentPickerDataSource>(),
+    );
     expect(getIt<RepositoryCache>(), isA<RepositoryCache>());
   });
 
@@ -132,6 +140,10 @@ void main() {
     expect(getIt<PushTokenDataSource>(), isA<ApiPushTokenDataSource>());
     expect(getIt<ConnectivityDataSource>(), isA<PlusConnectivityDataSource>());
     expect(getIt<NoteDataSource>(), isA<ApiNoteDataSource>());
+    expect(
+      getIt<AttachmentPickerDataSource>(),
+      isA<DeviceAttachmentPickerDataSource>(),
+    );
     expect(getIt<NoteRepository>(), isA<NoteRepository>());
     expect(hasRequestLogger(getIt<Dio>()), isFalse);
     expect(
@@ -158,6 +170,7 @@ void main() {
     expect(getIt<NoteDetailsBloc>(), isA<NoteDetailsBloc>());
     expect(getIt<NoteEditorBloc>(), isA<NoteEditorBloc>());
     expect(getIt<LinkPreviewBloc>(), isA<LinkPreviewBloc>());
+    expect(getIt<NoteAttachmentsBloc>(), isA<NoteAttachmentsBloc>());
     expect(getIt<LoginBloc>(), isA<LoginBloc>());
     expect(getIt<RegistrationBloc>(), isA<RegistrationBloc>());
     expect(getIt<OtpBloc>(), isA<OtpBloc>());

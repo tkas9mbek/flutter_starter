@@ -14,13 +14,7 @@ import 'package:starter_uikit/widgets/media/svg_icon.dart';
 class NoteCreateButton extends StatelessWidget {
   const NoteCreateButton({super.key});
 
-  // Memory is left out until the editor can attach files to it.
-  static const creatableKinds = [
-    NoteKind.task,
-    NoteKind.event,
-    NoteKind.checklist,
-    NoteKind.link,
-  ];
+  static const creatableKinds = NoteKind.values;
 
   Future<void> pickKind(BuildContext context) async {
     final localizer = Localizer.of(context);

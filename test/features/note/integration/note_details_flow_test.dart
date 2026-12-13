@@ -1,11 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:starter/features/note/data/mock/mock_attachment_picker_data_source.dart';
 import 'package:starter/features/note/data/mock/mock_note_data_source.dart';
 import 'package:starter/features/note/domain/note_data_source.dart';
 import 'package:starter/features/note/domain/note_repository.dart';
 import 'package:starter/features/note/model/link_preview.dart';
 import 'package:starter/features/note/model/note.dart';
+import 'package:starter/features/note/model/note_attachment.dart';
 import 'package:starter/features/note/model/note_create_request.dart';
 import 'package:starter/features/note/model/note_kind.dart';
+import 'package:starter/features/note/model/picked_attachment.dart';
 import 'package:starter/features/note/ui/details/bloc/note_details_bloc.dart';
 import 'package:starter/features/note/ui/feed/bloc/notes_feed_bloc.dart';
 import 'package:starter_toolkit/data/exceptions/app_exception.dart';
@@ -46,6 +49,12 @@ class _ThrowingNoteDataSource implements NoteDataSource {
   @override
   Future<LinkPreview> getLinkPreview(String url) async =>
       throw const NoInternetException();
+
+  @override
+  Future<NoteAttachment> uploadAttachment(
+    PickedAttachment file, {
+    void Function(double progress)? onProgress,
+  }) async => throw const NoInternetException();
 }
 
 void main() {
@@ -57,6 +66,7 @@ void main() {
       cache: InMemoryRepositoryCache(),
       dataSource:
           dataSource ?? MockNoteDataSource(const MockNetworkBehavior.instant()),
+      attachmentPicker: MockAttachmentPickerDataSource(),
     );
     addTearDown(repository.dispose);
 

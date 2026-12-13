@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:starter/features/note/data/mock/mock_attachment_picker_data_source.dart';
 import 'package:starter/features/note/domain/note_data_source.dart';
 import 'package:starter/features/note/domain/note_repository.dart';
 import 'package:starter/features/note/model/link_preview.dart';
@@ -206,6 +207,7 @@ void main() {
         writeExecutor: base,
         cache: InMemoryRepositoryCache(),
         dataSource: dataSource,
+        attachmentPicker: MockAttachmentPickerDataSource(),
       );
       addTearDown(cachedRepository.dispose);
       final bloc = NoteDetailsBloc(cachedRepository)
@@ -261,6 +263,7 @@ void main() {
           writeExecutor: base,
           cache: InMemoryRepositoryCache(),
           dataSource: dataSource,
+          attachmentPicker: MockAttachmentPickerDataSource(),
         ),
       );
     }

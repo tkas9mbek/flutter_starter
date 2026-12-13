@@ -3,6 +3,7 @@ import 'package:starter/features/note/model/link_preview.dart';
 import 'package:starter/features/note/model/note.dart';
 import 'package:starter/features/note/model/note_attachment.dart';
 import 'package:starter/features/note/model/note_attachment_kind.dart';
+import 'package:starter/features/note/model/picked_attachment.dart';
 import 'package:starter_toolkit/data/exceptions/app_exception.dart';
 
 abstract final class MockNoteScenarios {
@@ -13,6 +14,27 @@ abstract final class MockNoteScenarios {
 
   // A link whose preview cannot be fetched.
   static const unreachableUrl = 'https://unreachable.example.com';
+
+  // A picked file the backend refuses after it is uploaded.
+  static const rejectedByServerFileName = 'server_rejects_me.jpg';
+
+  // Shares of a file reported while it uploads, one wait before each.
+  static const uploadProgressSteps = [0.25, 0.5, 0.75, 1.0];
+
+  // The mock picker serves these in turn per kind: each kind's first file
+  // uploads, the second photo is refused by the server and the second video
+  // is over the size limit.
+  static const pickableFiles = _pickableFiles;
+
+  // What the backend stores for an uploaded [file].
+  static NoteAttachment uploaded(PickedAttachment file, {required String id}) =>
+      NoteAttachment(
+        id: id,
+        name: file.name,
+        kind: file.kind,
+        sizeBytes: file.sizeBytes,
+        url: 'https://cdn.example.com/${file.name}',
+      );
 
   // Five notes of each kind, newest first. Includes an overdue task, a
   // half-done checklist and a memory with a video.
@@ -52,11 +74,54 @@ abstract final class MockNoteScenarios {
     message: 'Link could not be reached',
   );
 
+  static AppException attachmentTooLarge() => const ServerException(
+    statusCode: 413,
+    message: 'Attachment is too large',
+  );
+
+  static AppException attachmentNotFound() =>
+      const ServerException(statusCode: 404, message: 'Attachment not found');
+
   static AppException pageUnavailable() => const ServerException(
     statusCode: 503,
     message: 'Page is temporarily unavailable',
   );
 }
+
+const _megabyte = 1024 * 1024;
+
+const _pickableFiles = [
+  PickedAttachment(
+    path: '/mock/attachments/beach.jpg',
+    name: 'beach.jpg',
+    kind: NoteAttachmentKind.photo,
+    sizeBytes: 2 * _megabyte,
+  ),
+  PickedAttachment(
+    path: '/mock/attachments/${MockNoteScenarios.rejectedByServerFileName}',
+    name: MockNoteScenarios.rejectedByServerFileName,
+    kind: NoteAttachmentKind.photo,
+    sizeBytes: 3 * _megabyte,
+  ),
+  PickedAttachment(
+    path: '/mock/attachments/kitten.mp4',
+    name: 'kitten.mp4',
+    kind: NoteAttachmentKind.video,
+    sizeBytes: 18 * _megabyte,
+  ),
+  PickedAttachment(
+    path: '/mock/attachments/long_trip.mov',
+    name: 'long_trip.mov',
+    kind: NoteAttachmentKind.video,
+    sizeBytes: 80 * _megabyte,
+  ),
+  PickedAttachment(
+    path: '/mock/attachments/recipe.pdf',
+    name: 'recipe.pdf',
+    kind: NoteAttachmentKind.file,
+    sizeBytes: _megabyte,
+  ),
+];
 
 DateTime _hoursAgo(DateTime now, int hours) =>
     now.subtract(Duration(hours: hours));

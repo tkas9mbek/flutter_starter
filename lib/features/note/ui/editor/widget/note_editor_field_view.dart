@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:starter/features/note/ui/editor/model/note_editor_field.dart';
 import 'package:starter/features/note/ui/editor/model/note_editor_form.dart';
+import 'package:starter/features/note/ui/editor/widget/note_attachments_section.dart';
 import 'package:starter/features/note/ui/editor/widget/note_url_field.dart';
 import 'package:starter/l10n/generated/l10n.dart';
 import 'package:starter_uikit/widgets/form/app_date_picker_field.dart';
@@ -104,8 +105,7 @@ class NoteEditorFieldView extends StatelessWidget {
         validators: _issue(NoteEditorForm.urlField),
         onChanged: _edited,
       ),
-      // The attachment section arrives with memory uploads.
-      NoteEditorField.attachments => const SizedBox.shrink(),
+      NoteEditorField.attachments => const NoteAttachmentsSection(),
       NoteEditorField.text => AppTextField(
         name: NoteEditorForm.textField,
         label: localizer.noteText,

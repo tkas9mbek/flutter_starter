@@ -23,23 +23,29 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m0(count) =>
       "${Intl.plural(count, one: '${count} файл', few: '${count} файла', many: '${count} файлов', other: '${count} файла')}";
 
-  static String m1(done, total) => "${done} из ${total}";
+  static String m1(name) => "Удалить ${name}";
 
-  static String m2(date) => "До ${date}";
+  static String m2(size) => "${size} МБ";
 
-  static String m3(max) =>
+  static String m3(percent) => "Загрузка, ${percent}%";
+
+  static String m4(done, total) => "${done} из ${total}";
+
+  static String m5(date) => "До ${date}";
+
+  static String m6(max) =>
       "${Intl.plural(max, one: 'Не больше ${max} файла', few: 'Не больше ${max} файлов', many: 'Не больше ${max} файлов', other: 'Не больше ${max} файла')}";
 
-  static String m4(max) =>
+  static String m7(max) =>
       "${Intl.plural(max, one: 'Не больше ${max} пункта', few: 'Не больше ${max} пунктов', many: 'Не больше ${max} пунктов', other: 'Не больше ${max} пункта')}";
 
-  static String m5(seconds) => "Отправить код через ${seconds} сек";
+  static String m8(seconds) => "Отправить код через ${seconds} сек";
 
-  static String m6(destination) => "Мы отправили код на: ${destination}";
+  static String m9(destination) => "Мы отправили код на: ${destination}";
 
-  static String m7(title) => "${title} удалена";
+  static String m10(title) => "${title} удалена";
 
-  static String m8(count) =>
+  static String m11(count) =>
       "${Intl.plural(count, one: '${count} год', few: '${count} года', other: '${count} лет')}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
@@ -123,16 +129,27 @@ class MessageLookup extends MessageLookupByLibrary {
     "noteActionReopen": MessageLookupByLibrary.simpleMessage(
       "Вернуть в работу",
     ),
+    "noteAttachmentAdd": MessageLookupByLibrary.simpleMessage("Добавить файл"),
     "noteAttachmentCount": m0,
+    "noteAttachmentKindFile": MessageLookupByLibrary.simpleMessage("Файл"),
+    "noteAttachmentKindPhoto": MessageLookupByLibrary.simpleMessage("Фото"),
+    "noteAttachmentKindVideo": MessageLookupByLibrary.simpleMessage("Видео"),
+    "noteAttachmentRemove": m1,
+    "noteAttachmentRetry": MessageLookupByLibrary.simpleMessage(
+      "Нажмите, чтобы повторить",
+    ),
+    "noteAttachmentSize": m2,
+    "noteAttachmentUploading": m3,
+    "noteAttachments": MessageLookupByLibrary.simpleMessage("Вложения"),
     "noteChecklistItems": MessageLookupByLibrary.simpleMessage("Пункты"),
     "noteChecklistItemsHint": MessageLookupByLibrary.simpleMessage(
       "Один пункт на строку",
     ),
-    "noteChecklistProgress": m1,
+    "noteChecklistProgress": m4,
     "noteDeleted": MessageLookupByLibrary.simpleMessage("Заметка удалена"),
     "noteDetails": MessageLookupByLibrary.simpleMessage("Заметка"),
     "noteDone": MessageLookupByLibrary.simpleMessage("Готово"),
-    "noteDue": m2,
+    "noteDue": m5,
     "noteDueDate": MessageLookupByLibrary.simpleMessage("Срок"),
     "noteFilterAll": MessageLookupByLibrary.simpleMessage("Все"),
     "noteHappenedOn": MessageLookupByLibrary.simpleMessage("Когда это было"),
@@ -148,8 +165,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "noteIssueMemoryEmpty": MessageLookupByLibrary.simpleMessage(
       "Напишите что-нибудь или добавьте файл",
     ),
-    "noteIssueTooManyAttachments": m3,
-    "noteIssueTooManyItems": m4,
+    "noteIssueTooManyAttachments": m6,
+    "noteIssueTooManyItems": m7,
     "noteIssueUrlInvalid": MessageLookupByLibrary.simpleMessage(
       "Введите веб-адрес, который начинается с http:// или https://",
     ),
@@ -182,8 +199,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "Код неверен или истёк. Попробуйте ещё раз.",
     ),
     "otpResend": MessageLookupByLibrary.simpleMessage("Отправить код ещё раз"),
-    "otpResendIn": m5,
-    "otpSubtitle": m6,
+    "otpResendIn": m8,
+    "otpSubtitle": m9,
     "otpTitle": MessageLookupByLibrary.simpleMessage(
       "Введите код подтверждения",
     ),
@@ -220,7 +237,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "taskCreatedSuccessfully": MessageLookupByLibrary.simpleMessage(
       "Задача успешно создана",
     ),
-    "taskDeleted": m7,
+    "taskDeleted": m10,
     "taskDeletedSuccessfully": MessageLookupByLibrary.simpleMessage(
       "Задача успешно удалена",
     ),
@@ -252,6 +269,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "today": MessageLookupByLibrary.simpleMessage("Сегодня"),
     "tomorrow": MessageLookupByLibrary.simpleMessage("Завтра"),
     "version": MessageLookupByLibrary.simpleMessage("Версия"),
-    "yearsOld": m8,
+    "yearsOld": m11,
   };
 }
