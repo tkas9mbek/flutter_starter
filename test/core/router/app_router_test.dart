@@ -17,7 +17,6 @@ void main() => test(
         CalendarRoute.name,
         TasksListRoute.name,
         NotesFeedRoute.name,
-        SettingsRoute.name,
         ProfileRoute.name,
       ]),
     );

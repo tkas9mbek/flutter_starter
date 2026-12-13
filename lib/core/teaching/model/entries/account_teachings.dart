@@ -18,7 +18,7 @@ const accountTeachings = <Teaching>[
       'lib/core/preferences/domain/settings_repository.dart',
       'packages/starter_lints/lib/src/lints/repository_data_source_roles.dart',
     ],
-    screens: {TeachingScreen.settings},
+    screens: {TeachingScreen.profile},
   ),
   Teaching(
     id: 'mock-json-api',

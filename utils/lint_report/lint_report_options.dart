@@ -15,8 +15,7 @@ const _valuedOptions = {
   '--flutter-input',
 };
 
-/// The command-line filters of `lint_report`; [LintReportOptions.parse]
-/// throws a [FormatException] on a bad argument.
+// The command-line filters of `lint_report`; parse throws a FormatException on a bad argument.
 final class LintReportOptions {
   const LintReportOptions({
     this.families = LintFamily.values,
@@ -27,7 +26,7 @@ final class LintReportOptions {
     this.path,
   });
 
-  /// Takes `--name value` and `--name=value`; `--level` may repeat.
+  // Takes `--name value` and `--name=value`; `--level` may repeat.
   factory LintReportOptions.parse(List<String> args) {
     final values = _values(args);
     final only = values['--only']?.last;
@@ -65,21 +64,20 @@ final class LintReportOptions {
     );
   }
 
-  /// The families to run and print; with any `--<family>-input`, only the
-  /// families given an input.
+  // With any `--<family>-input`, only the families given an input.
   final List<LintFamily> families;
 
-  /// The levels to print, in [LintLevel] order whatever the flag order.
+  // In LintLevel order whatever the flag order.
   final List<LintLevel> levels;
   final String? rule;
 
-  /// A substring of the repo-relative file path.
+  // A substring of the repo-relative file path.
   final String? path;
 
-  /// Only the `rule (count)` lines.
+  // Only the `rule (count)` lines.
   final bool summary;
 
-  /// Saved outputs read instead of running the lints.
+  // Saved outputs read instead of running the lints.
   final Map<LintFamily, String> inputs;
 
   bool accepts(LintIssue issue) =>
@@ -88,7 +86,7 @@ final class LintReportOptions {
       issue.path.contains(path ?? '');
 }
 
-/// Each option's values in the order given; [_summaryFlag] takes none.
+// Each option's values in the order given; _summaryFlag takes none.
 Map<String, List<String>> _values(List<String> args) {
   final values = <String, List<String>>{};
   final rest = args.iterator;

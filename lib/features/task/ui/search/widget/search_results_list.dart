@@ -11,7 +11,6 @@ import 'package:starter_uikit/widgets/misc/app_card.dart';
 import 'package:starter_uikit/widgets/screen/paginated_list_view.dart';
 import 'package:starter_uikit/widgets/status/empty_information_body.dart';
 
-/// Paginated search results; requests the next page as the user scrolls.
 class SearchResultsList extends StatelessWidget {
   const SearchResultsList({
     required this.data,

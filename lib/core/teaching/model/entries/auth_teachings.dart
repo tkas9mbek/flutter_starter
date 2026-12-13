@@ -1,4 +1,3 @@
-import 'package:starter/core/router/app_router.dart';
 import 'package:starter/core/teaching/model/teaching.dart';
 import 'package:starter/core/teaching/model/teaching_screen.dart';
 import 'package:starter/core/teaching/model/teaching_topic.dart';
@@ -25,7 +24,6 @@ const authTeachings = <Teaching>[
       TeachingScreen.taskCreate,
       TeachingScreen.taskDetails,
     },
-    route: TaskCreateRoute(),
   ),
   Teaching(
     id: 'auth-status-navigation',

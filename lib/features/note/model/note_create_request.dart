@@ -44,8 +44,7 @@ sealed class NoteCreateRequest with _$NoteCreateRequest {
 
   const NoteCreateRequest._();
 
-  // The one switch that picks a kind's rules; empty when the request is valid.
-  // A toJson-only class serializes getters too, hence the JsonKey.
+  // The one switch picking a kind's rules, empty when valid; JsonKey since toJson-only classes serialize getters.
   @JsonKey(includeToJson: false)
   List<NoteIssue> get issues => switch (this) {
     final TaskNoteCreateRequest request => _check(request, NoteRules.task),

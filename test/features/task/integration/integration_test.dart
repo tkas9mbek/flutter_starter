@@ -311,8 +311,7 @@ void main() {
   });
 
   group('change propagation', () {
-    // One shared repository, like the app's singleton: a change made anywhere
-    // reloads every screen that shows tasks, with no manual refresh.
+    // One shared repository, like the app's singleton: a change made anywhere reloads every task screen by itself.
     test(
       'a deleted task leaves the list, the calendar and the search',
       () async {

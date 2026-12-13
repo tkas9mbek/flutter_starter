@@ -45,4 +45,27 @@ void main() {
     expect(authSeen, ['https://api.test/tasks']);
     expect(adapter.requests, hasLength(1));
   });
+
+  test('a replayed request goes through the extra interceptors', () async {
+    var calls = 0;
+    final replayAdapter = FakeHttpClientAdapter(
+      (_) async => jsonBody({'ok': true}, statusCode: ++calls == 1 ? 401 : 200),
+    );
+    final loggedRequests = <String>[];
+    final logger = InterceptorsWrapper(
+      onRequest: (options, handler) {
+        loggedRequests.add(options.uri.toString());
+        handler.next(options);
+      },
+    );
+    final refreshingDio = DioProvider(
+      tryRefreshToken: () async {},
+    ).getDio(extraInterceptors: [logger])..httpClientAdapter = replayAdapter;
+
+    final response = await refreshingDio.get<Object?>('https://api.test/me');
+
+    expect(response.statusCode, 200);
+    expect(replayAdapter.requests, hasLength(2));
+    expect(loggedRequests, ['https://api.test/me', 'https://api.test/me']);
+  });
 }

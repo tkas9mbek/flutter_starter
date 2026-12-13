@@ -3,13 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:starter/core/global/global_variables.dart';
 import 'package:starter/features/account/ui/profile/bloc/user_bloc.dart';
-import 'package:starter/features/account/ui/profile/widget/user_provider.dart';
-import 'package:starter/features/auth/ui/session/bloc/auth_bloc.dart';
-import 'package:starter/l10n/generated/l10n.dart';
-import 'package:starter_uikit/widgets/button/app_outlined_button.dart';
-import 'package:starter_uikit/widgets/size/safe_vertical_box.dart';
-import 'package:starter_uikit/widgets/status/custom_circular_progress_indicator.dart';
-import 'package:starter_uikit/widgets/status/failure_widget.dart';
 
 @RoutePage(name: 'AuthenticatedRouter')
 class AuthenticatedWrapper extends StatelessWidget {
@@ -17,44 +10,10 @@ class AuthenticatedWrapper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The tabs never wait for the user; only the profile block shows its loading and failure.
     return BlocProvider<UserBloc>(
       create: (context) => getIt<UserBloc>()..add(const UserEvent.requested()),
-      child: BlocBuilder<UserBloc, UserState>(
-        builder: (context, state) => switch (state) {
-          FailureUserState(:final exception) => Scaffold(
-            body: Column(
-              children: [
-                Expanded(
-                  child: FailureWidget.large(
-                    exception: exception,
-                    onRetry: () => context.read<UserBloc>().add(
-                      const UserEvent.requested(),
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: AppOutlinedButton.medium(
-                    context: context,
-                    text: Localizer.of(context).toLogout,
-                    onPressed: () => context.read<AuthBloc>().add(
-                      const AuthEvent.logoutRequested(),
-                    ),
-                  ),
-                ),
-                const SafeVerticalBox(height: 16),
-              ],
-            ),
-          ),
-          SuccessUserState(:final user) => UserProvider(
-            user: user,
-            child: const AutoRouter(),
-          ),
-          InitialUserState() || LoadingUserState() => const Scaffold(
-            body: CustomCircularProgressIndicator.adaptive(),
-          ),
-        },
-      ),
+      child: const AutoRouter(),
     );
   }
 }

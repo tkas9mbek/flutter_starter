@@ -3,8 +3,7 @@ import 'package:starter/features/note/domain/attachment_picker_data_source.dart'
 import 'package:starter/features/note/model/note_attachment_kind.dart';
 import 'package:starter/features/note/model/picked_attachment.dart';
 
-// Serves the canned files of a kind in turn, so repeated picks walk through
-// the success, oversize and server-rejected cases. No I/O, so no simulate().
+// Serves each kind's canned files in turn: success, oversize, server-rejected. No I/O, so no simulate().
 class MockAttachmentPickerDataSource implements AttachmentPickerDataSource {
   final _pickCounts = <NoteAttachmentKind, int>{};
 

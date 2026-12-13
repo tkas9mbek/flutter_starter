@@ -1,4 +1,4 @@
-/// A screen that shows a "Why is this built this way?" button.
+// A screen that shows a "Why is this built this way?" button.
 enum TeachingScreen {
   patterns,
   notesFeed,
@@ -13,5 +13,4 @@ enum TeachingScreen {
   otp,
   registration,
   profile,
-  settings,
 }

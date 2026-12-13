@@ -211,8 +211,8 @@ return $default(_that.id,_that.name,_that.phone,_that.birthday);case _:
 /// @nodoc
 @JsonSerializable()
 
-class _User implements User {
-  const _User({required this.id, required this.name, required this.phone, required this.birthday});
+class _User extends User {
+  const _User({required this.id, required this.name, required this.phone, required this.birthday}): super._();
   factory _User.fromJson(Map<String, dynamic> json) => _$UserFromJson(json);
 
 @override final  String id;

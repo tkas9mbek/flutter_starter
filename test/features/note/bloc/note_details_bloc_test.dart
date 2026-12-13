@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:starter/features/note/data/mock/mock_attachment_picker_data_source.dart';
 import 'package:starter/features/note/domain/note_data_source.dart';
 import 'package:starter/features/note/domain/note_repository.dart';
 import 'package:starter/features/note/model/link_preview.dart';
@@ -12,10 +11,8 @@ import 'package:starter/features/note/model/note_action.dart';
 import 'package:starter/features/note/ui/details/bloc/note_details_bloc.dart';
 import 'package:starter_test_support/dispatch_twice_while_held.dart';
 import 'package:starter_toolkit/data/exceptions/app_exception.dart';
-import 'package:starter_toolkit/data/repository_cache/in_memory_repository_cache.dart';
-import 'package:starter_toolkit/data/repository_executor/raw_repository_executor.dart';
-import 'package:starter_toolkit/data/repository_executor/repository_executor_extensions.dart';
 
+import '../data/build_note_repository.dart';
 import '../model/note_mock_models.dart';
 
 class _MockNoteRepository extends Mock implements NoteRepository {}
@@ -32,7 +29,7 @@ void main() {
   final doneTask = task.copyWith(isDone: true);
   final checklist = NoteMockModels.checklist;
   final link = NoteMockModels.link;
-  const freshPreview = LinkPreview(title: 'Fresh', host: 'example.com');
+  final freshPreview = NoteMockModels.linkPreview.copyWith(title: 'Fresh');
 
   NoteDetailsState working(Note note, [NoteAction? action]) => NoteDetailsState(
     note: note,
@@ -109,20 +106,20 @@ void main() {
     );
   });
 
-  group('on checklistItemToggled() event', () {
-    final updated = checklist.copyWith(
-      items: checklist.items
-          .map((item) => item.id == 'i3' ? item.copyWith(isDone: true) : item)
-          .toList(),
-    );
+  final toggledChecklist = checklist.copyWith(
+    items: checklist.items
+        .map((item) => item.id == 'i3' ? item.copyWith(isDone: true) : item)
+        .toList(),
+  );
 
+  group('on checklistItemToggled() event', () {
     blocTest<NoteDetailsBloc, NoteDetailsState>(
       'emits [working, idle with the new progress]',
       build: () {
         when(
           () =>
               repository.setChecklistItemDone(checklist.id, 'i3', isDone: true),
-        ).thenAnswer((_) async => updated);
+        ).thenAnswer((_) async => toggledChecklist);
 
         return NoteDetailsBloc(repository);
       },
@@ -130,7 +127,10 @@ void main() {
       act: (bloc) => bloc.add(
         NoteDetailsEvent.checklistItemToggled(checklist.id, 'i3', isDone: true),
       ),
-      expect: () => [working(checklist), NoteDetailsState(note: updated)],
+      expect: () => [
+        working(checklist),
+        NoteDetailsState(note: toggledChecklist),
+      ],
       verify: (bloc) =>
           expect((bloc.state.note! as ChecklistNote).progress, 0.75),
     );
@@ -201,15 +201,7 @@ void main() {
       when(
         () => dataSource.getLinkPreview(link.url),
       ).thenAnswer((_) async => freshPreview);
-      final base = const RawRepositoryExecutor().withErrorHandling();
-      final cachedRepository = NoteRepository(
-        readExecutor: base,
-        writeExecutor: base,
-        cache: InMemoryRepositoryCache(),
-        dataSource: dataSource,
-        attachmentPicker: MockAttachmentPickerDataSource(),
-      );
-      addTearDown(cachedRepository.dispose);
+      final cachedRepository = buildNoteRepository(dataSource: dataSource);
       final bloc = NoteDetailsBloc(cachedRepository)
         ..add(NoteDetailsEvent.opened(link));
       addTearDown(bloc.close);
@@ -254,19 +246,8 @@ void main() {
   group('double dispatch', () {
     late _MockNoteDataSource dataSource;
 
-    NoteDetailsBloc buildOverDataSource() {
-      final base = const RawRepositoryExecutor().withErrorHandling();
-
-      return NoteDetailsBloc(
-        NoteRepository(
-          readExecutor: base,
-          writeExecutor: base,
-          cache: InMemoryRepositoryCache(),
-          dataSource: dataSource,
-          attachmentPicker: MockAttachmentPickerDataSource(),
-        ),
-      );
-    }
+    NoteDetailsBloc buildOverDataSource() =>
+        NoteDetailsBloc(buildNoteRepository(dataSource: dataSource));
 
     setUp(() => dataSource = _MockNoteDataSource());
 
@@ -319,6 +300,60 @@ void main() {
       ],
       verify: (_) =>
           verify(() => dataSource.setTaskDone(task.id, isDone: true)).called(1),
+    );
+
+    late Completer<Note> heldToggle;
+
+    blocTest<NoteDetailsBloc, NoteDetailsState>(
+      'drops a second checklist toggle while the first is pending',
+      build: () {
+        heldToggle = Completer<Note>();
+        when(
+          () =>
+              dataSource.setChecklistItemDone(checklist.id, 'i3', isDone: true),
+        ).thenAnswer((_) => heldToggle.future);
+
+        return buildOverDataSource();
+      },
+      seed: () => NoteDetailsState(note: checklist),
+      act: (bloc) => dispatchTwiceWhileHeld(
+        bloc,
+        NoteDetailsEvent.checklistItemToggled(checklist.id, 'i3', isDone: true),
+        () => heldToggle.complete(toggledChecklist),
+      ),
+      expect: () => [
+        working(checklist),
+        NoteDetailsState(note: toggledChecklist),
+      ],
+      verify: (_) => verify(
+        () => dataSource.setChecklistItemDone(checklist.id, 'i3', isDone: true),
+      ).called(1),
+    );
+
+    late Completer<LinkPreview> heldPreview;
+
+    blocTest<NoteDetailsBloc, NoteDetailsState>(
+      'drops a second preview refresh while the first is pending',
+      build: () {
+        heldPreview = Completer<LinkPreview>();
+        when(
+          () => dataSource.getLinkPreview(link.url),
+        ).thenAnswer((_) => heldPreview.future);
+
+        return buildOverDataSource();
+      },
+      seed: () => NoteDetailsState(note: link),
+      act: (bloc) => dispatchTwiceWhileHeld(
+        bloc,
+        NoteDetailsEvent.previewRefreshed(link.id),
+        () => heldPreview.complete(freshPreview),
+      ),
+      expect: () => [
+        working(link, NoteAction.refreshPreview),
+        NoteDetailsState(note: link.copyWith(preview: freshPreview)),
+      ],
+      verify: (_) =>
+          verify(() => dataSource.getLinkPreview(link.url)).called(1),
     );
   });
 

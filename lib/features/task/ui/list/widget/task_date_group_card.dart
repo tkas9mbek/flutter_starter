@@ -6,6 +6,7 @@ import 'package:starter/l10n/generated/l10n.dart';
 import 'package:starter_toolkit/utils/date/date_time_extension.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
 import 'package:starter_uikit/widgets/misc/grouped_rows_card.dart';
+import 'package:starter_uikit/widgets/text/section_label.dart';
 
 class TaskDateGroupCard extends StatelessWidget {
   const TaskDateGroupCard({required this.date, required this.tasks, super.key});
@@ -18,9 +19,8 @@ class TaskDateGroupCard extends StatelessWidget {
     final theme = ThemeProvider.of(context).theme;
     final textStyles = ThemeProvider.of(context).textStyles;
 
+    final localizer = Localizer.of(context);
     final dateLabel = _getDateLabel(context, date);
-    final tasksCount = tasks.length;
-    final tasksWord = _getTasksWord(context, tasksCount);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 24),
@@ -32,14 +32,9 @@ class TaskDateGroupCard extends StatelessWidget {
             child: Wrap(
               spacing: 8,
               children: [
+                SectionLabel(dateLabel, padding: EdgeInsets.zero),
                 Text(
-                  dateLabel,
-                  style: textStyles.mediumBody13.copyWith(
-                    color: theme.textSecondary,
-                  ),
-                ),
-                Text(
-                  '$tasksCount $tasksWord',
+                  localizer.tasksCount(tasks.length),
                   style: textStyles.regularBody13.copyWith(
                     color: theme.textTertiary,
                   ),
@@ -66,18 +61,8 @@ class TaskDateGroupCard extends StatelessWidget {
       return Localizer.of(context).tomorrow;
     }
 
-    return DateFormat('EEEE, MMMM d').format(date);
-  }
-
-  String _getTasksWord(BuildContext context, int count) {
-    if (count == 1) {
-      return Localizer.of(context).task;
-    }
-
-    if (count >= 2 && count <= 4) {
-      return Localizer.of(context).tasks_plural;
-    }
-
-    return Localizer.of(context).tasks_many;
+    return DateFormat.MMMMEEEEd(
+      Localizations.localeOf(context).languageCode,
+    ).format(date);
   }
 }

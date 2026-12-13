@@ -1,8 +1,8 @@
+import 'dart:convert';
+
 import 'package:starter/core/remote_config/model/remote_config_entry.dart';
 
-/// Maps a [RemoteConfigEntry] type to the Firebase Remote Config parameter
-/// that backs it: the parameter [key], its JSON parser, and the offline
-/// [defaultValue] returned when the key is missing or empty.
+// The Remote Config key and JSON parser of an entry type, plus the offline default for a missing or empty key.
 class RemoteConfigDescriptor<T extends RemoteConfigEntry> {
   const RemoteConfigDescriptor({
     required this.key,
@@ -15,12 +15,20 @@ class RemoteConfigDescriptor<T extends RemoteConfigEntry> {
   final T defaultValue;
 
   Type get type => T;
+
+  // Parses a raw parameter or asset; a JSON list (e.g. phone_code) is wrapped as `items` so fromJson takes a map.
+  static Map<String, dynamic> decodeJson(String raw) {
+    final decoded = jsonDecode(raw);
+
+    return decoded is List
+        ? <String, dynamic>{'items': decoded}
+        : decoded as Map<String, dynamic>;
+  }
+
+  T decode(String raw) => fromJson(decodeJson(raw));
 }
 
-/// Service-locator registry of [RemoteConfigDescriptor]s keyed by entry type.
-///
-/// [RemoteConfigDataSource] resolves a descriptor by `T`, so a caller can
-/// read any registered config with `get<T>()` without knowing its key.
+// Descriptors keyed by entry type, so a caller reads any registered config with `get<T>()` without knowing its key.
 class RemoteConfigRegistry {
   RemoteConfigRegistry(List<RemoteConfigDescriptor> descriptors)
     : _descriptors = {

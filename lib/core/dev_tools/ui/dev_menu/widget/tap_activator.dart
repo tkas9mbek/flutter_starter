@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-/// Fires [onActivated] once its [child] is tapped [tapCount] times in quick succession.
+// Fires onActivated once child is tapped tapCount times in quick succession.
 class TapActivator extends StatefulWidget {
   const TapActivator({
     required this.child,
@@ -20,32 +20,34 @@ class TapActivator extends StatefulWidget {
 }
 
 class _TapActivatorState extends State<TapActivator> {
-  int tapCount = 0;
-  Timer? timer;
+  int _tapCount = 0;
+  Timer? _timer;
 
   void onTap() {
-    setState(() => tapCount++);
-    if (tapCount >= widget.tapCount) {
+    setState(() => _tapCount++);
+    if (_tapCount >= widget.tapCount) {
       widget.onActivated();
-      setState(() => tapCount = 0);
+      setState(() => _tapCount = 0);
     }
 
-    timer?.cancel();
-    timer = Timer(const Duration(milliseconds: 500), () {
-      setState(() => tapCount = 0);
+    _timer?.cancel();
+    _timer = Timer(const Duration(milliseconds: 500), () {
+      setState(() => _tapCount = 0);
     });
   }
 
   @override
   void dispose() {
-    timer?.cancel();
+    _timer?.cancel();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    // UI-13 exception: a hidden multi-tap trigger, not a control, so it stays out of semantics.
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
+      excludeFromSemantics: true,
       onTap: onTap,
       child: widget.child,
     );

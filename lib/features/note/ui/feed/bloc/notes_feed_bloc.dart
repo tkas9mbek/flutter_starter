@@ -21,10 +21,7 @@ class NotesFeedBloc extends Bloc<NotesFeedEvent, NotesFeedState>
   NotesFeedBloc(this._repository) : super(const NotesFeedState()) {
     on<_RequestedNotesFeedEvent>(_onRequested);
     on<_RefreshedNotesFeedEvent>(_onRefreshed);
-    on<_LoadMoreRequestedNotesFeedEvent>(
-      _onLoadMoreRequested,
-      transformer: droppable(),
-    );
+    on<_LoadMoreRequestedNotesFeedEvent>(_onLoadMoreRequested);
     on<_QueryChangedNotesFeedEvent>(
       _onQueryChanged,
       transformer: restartable(),
@@ -80,8 +77,11 @@ class NotesFeedBloc extends Bloc<NotesFeedEvent, NotesFeedState>
     _LoadMoreRequestedNotesFeedEvent event,
     Emitter<NotesFeedState> emit,
   ) async {
+    // Not droppable(): a stale page request must not block the next page of a list that replaced it.
     final status = state.status;
-    if (status is! ResultsNotesFeedStatus || !status.data.canLoadMore) {
+    if (status is! ResultsNotesFeedStatus ||
+        !status.data.canLoadMore ||
+        status.loadMoreState.isLoading) {
       return;
     }
 
@@ -89,6 +89,7 @@ class NotesFeedBloc extends Bloc<NotesFeedEvent, NotesFeedState>
       loadMoreState: BlocLoadState.loading,
       loadMoreException: null,
     );
+
     emit(state.copyWith(status: loadingMore));
 
     // False once a new query or filter replaced the list during the request.
@@ -130,12 +131,14 @@ class NotesFeedBloc extends Bloc<NotesFeedEvent, NotesFeedState>
     }
   }
 
-  // A changed query or filter starts over from page 1; an unchanged one is a no-op.
+  // Not a no-op while loading: restartable() cancelled the load this event repeats, so it has to start again.
   Future<void> _reloadWith(
     NotesFeedState filtered,
     Emitter<NotesFeedState> emit,
   ) async {
-    if (filtered.query == state.query && filtered.kind == state.kind) {
+    final isUnchanged =
+        filtered.query == state.query && filtered.kind == state.kind;
+    if (isUnchanged && !state.isLoading) {
       return;
     }
 

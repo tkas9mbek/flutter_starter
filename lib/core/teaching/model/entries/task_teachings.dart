@@ -1,4 +1,3 @@
-import 'package:starter/core/router/app_router.dart';
 import 'package:starter/core/teaching/model/teaching.dart';
 import 'package:starter/core/teaching/model/teaching_screen.dart';
 import 'package:starter/core/teaching/model/teaching_topic.dart';
@@ -18,7 +17,6 @@ const taskTeachings = <Teaching>[
       'lib/features/task/ui/calendar/widget/calendar_status_body.dart',
     ],
     screens: {TeachingScreen.calendar},
-    route: CalendarRoute(),
   ),
   Teaching(
     id: 'task-change-stream',
@@ -40,7 +38,6 @@ const taskTeachings = <Teaching>[
       TeachingScreen.taskCreate,
       TeachingScreen.taskDetails,
     },
-    route: TasksListRoute(),
   ),
   Teaching(
     id: 'task-search-transformers',
@@ -53,7 +50,6 @@ const taskTeachings = <Teaching>[
     ruleIds: ['BLOC-14', 'PAG-3', 'PAG-4'],
     sources: ['lib/features/task/ui/search/bloc/tasks_search_bloc.dart'],
     screens: {TeachingScreen.taskSearch},
-    route: TasksSearchRoute(),
   ),
   Teaching(
     id: 'load-more-exception',
@@ -70,7 +66,6 @@ const taskTeachings = <Teaching>[
       'packages/starter_uikit/lib/widgets/screen/paginated_list_view.dart',
     ],
     screens: {TeachingScreen.taskSearch},
-    route: TasksSearchRoute(),
   ),
   Teaching(
     id: 'form-ui-model',
@@ -91,6 +86,5 @@ const taskTeachings = <Teaching>[
       TeachingScreen.login,
       TeachingScreen.registration,
     },
-    route: TaskCreateRoute(),
   ),
 ];

@@ -10,11 +10,9 @@ abstract class AppModule {
 
   bool get requiresReconfiguration => false;
 
-  /// Tear-offs of [unregisterIfRegistered] for every type this module
-  /// registers, e.g. `unregisterIfRegistered<TaskRepository>`.
+  // One tear-off like `unregisterIfRegistered<TaskRepository>` per type this module registers.
   List<Unregister> get unregisterCallbacks => const [];
 
-  /// Template method: runs [unregisterCallbacks], then [register].
   @nonVirtual
   Future<void> registerDependencies() async {
     for (final unregister in unregisterCallbacks) {

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -6,7 +8,9 @@ import 'package:starter/features/auth/domain/auth_local_data_source.dart';
 import 'package:starter/features/auth/domain/auth_repository.dart';
 import 'package:starter/features/auth/domain/auth_unauthorized_data_source.dart';
 import 'package:starter/features/auth/model/auth_login_request_body.dart';
+import 'package:starter/features/auth/model/auth_token.dart';
 import 'package:starter/features/auth/ui/session/bloc/auth_bloc.dart';
+import 'package:starter_test_support/dispatch_twice_while_held.dart';
 import 'package:starter_toolkit/data/exceptions/app_exception.dart';
 import 'package:starter_toolkit/data/repository_executor/raw_repository_executor.dart';
 import 'package:starter_toolkit/data/repository_executor/repository_executor_extensions.dart';
@@ -134,15 +138,13 @@ void main() {
         ).thenAnswer((_) async => true);
         when(() => localDataSource.getToken()).thenThrow(Exception('Error'));
 
-        // Constructed here (not reused from the outer setUp) so bloc_test's
-        // observer swap is in place before AuthBloc captures Bloc.observer —
-        // otherwise `errors:` below never sees anything (the bloc's observer
-        // reference would be frozen to whatever was active before this
-        // build() ran).
+        // Built here so bloc_test's observer is in place before AuthBloc captures it; else `errors:` sees nothing.
         return AuthBloc(authRepository);
       },
-      act: (bloc) => bloc.add(event),
-      wait: const Duration(milliseconds: 120),
+      act: (bloc) async {
+        bloc.add(event);
+        await pumpEventQueue();
+      },
       expect: () => <AuthState>[],
       errors: () => [isA<Exception>()],
     );
@@ -171,11 +173,77 @@ void main() {
         ).called(1);
       },
     );
+
+    late Completer<AuthToken?> heldToken;
+
+    blocTest<AuthBloc, AuthState>(
+      'drops a second logoutRequested() while the first is pending',
+      build: () {
+        heldToken = Completer<AuthToken?>();
+        when(
+          () => localDataSource.getToken(),
+        ).thenAnswer((_) => heldToken.future);
+        when(() => localDataSource.clearStorage()).thenAnswer((_) async {});
+        when(() => authorizedDataSource.logout(any())).thenAnswer((_) async {});
+
+        return authBloc;
+      },
+      act: (bloc) => dispatchTwiceWhileHeld(
+        bloc,
+        event,
+        () => heldToken.complete(AuthMockModels.authToken),
+      ),
+      expect: () => [const AuthState.unauthenticated()],
+      verify: (_) {
+        verify(() => localDataSource.getToken()).called(1);
+        verify(() => authorizedDataSource.logout(any())).called(1);
+      },
+    );
+
+    blocTest<AuthBloc, AuthState>(
+      'stays signed out when the token read fails',
+      build: () {
+        when(
+          () => localDataSource.getToken(),
+        ).thenThrow(const DevelopmentException());
+        when(() => localDataSource.clearStorage()).thenAnswer((_) async {});
+
+        // Built here so bloc_test's observer is in place before AuthBloc captures it.
+        return AuthBloc(authRepository);
+      },
+      act: (bloc) async {
+        bloc.add(event);
+        await pumpEventQueue();
+      },
+      expect: () => [const AuthState.unauthenticated()],
+      errors: () => <Object>[],
+      verify: (_) {
+        verify(() => localDataSource.clearStorage()).called(1);
+        verifyNever(() => authorizedDataSource.logout(any()));
+      },
+    );
+
+    blocTest<AuthBloc, AuthState>(
+      'stays signed out when clearing storage fails',
+      build: () {
+        when(() => localDataSource.getToken()).thenAnswer((_) async => null);
+        when(
+          () => localDataSource.clearStorage(),
+        ).thenThrow(const DevelopmentException());
+
+        return AuthBloc(authRepository);
+      },
+      act: (bloc) async {
+        bloc.add(event);
+        await pumpEventQueue();
+      },
+      expect: () => [const AuthState.unauthenticated()],
+      errors: () => <Object>[],
+    );
   });
 
   group('on repository status changes', () {
-    // The refresh interceptor calls AuthRepository.logout() directly when a
-    // token refresh fails; the bloc must follow without a logoutRequested().
+    // A failed token refresh calls AuthRepository.logout() directly; the bloc must follow without logoutRequested().
     blocTest<AuthBloc, AuthState>(
       'emits [unauthenticated] when the repository signs out with no token left.',
       build: () {

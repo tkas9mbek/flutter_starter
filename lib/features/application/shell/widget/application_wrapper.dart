@@ -4,9 +4,7 @@ import 'package:starter/core/connectivity/ui/banner/widget/connectivity_banner_s
 import 'package:starter/core/environment/ui/switcher/widget/environment_banner_stack.dart';
 import 'package:starter_uikit/widgets/misc/input_accessory_view_wrapper.dart';
 
-/// Unfocuses on outside taps and hosts the environment banner, the offline
-/// banner under it, and the iOS input accessory. Placed in a `Nested` list,
-/// which supplies the child.
+// Unfocuses on outside taps; hosts the environment banner, the offline banner under it and the iOS input accessory.
 class ApplicationWrapper extends SingleChildStatelessWidget {
   const ApplicationWrapper({
     required this.navigatorKey,

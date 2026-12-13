@@ -3,8 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:nested/nested.dart';
 import 'package:starter/core/dev_tools/ui/dev_menu/bloc/dev_text_scale_cubit.dart';
 
-/// Applies the dev-menu text scale on top of the system text size. Placed
-/// in a `Nested` list, which supplies the child.
+// Applies the dev-menu text scale on top of the system size; the `Nested` list it sits in supplies the child.
 class DevTextScaleWrapper extends SingleChildStatelessWidget {
   const DevTextScaleWrapper({super.key, super.child});
 
@@ -13,8 +12,7 @@ class DevTextScaleWrapper extends SingleChildStatelessWidget {
     return BlocBuilder<DevTextScaleCubit, double>(
       builder: (context, factor) {
         final mediaQuery = MediaQuery.of(context);
-        // TextScaler can't compose, so a nonlinear system curve flattens to
-        // its linear factor while a scale other than 1.0 is picked.
+        // TextScaler can't compose, so a nonlinear system curve flattens to its linear factor while scaled.
         final textScaler = factor == 1
             ? mediaQuery.textScaler
             : TextScaler.linear(mediaQuery.textScaler.scale(1) * factor);

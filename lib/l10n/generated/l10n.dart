@@ -18,10 +18,8 @@ class Localizer {
   static Localizer? _current;
 
   static Localizer get current {
-    assert(
-      _current != null,
-      'No instance of Localizer was loaded. Try to initialize the Localizer delegate before accessing Localizer.current.',
-    );
+    assert(_current != null,
+        'No instance of Localizer was loaded. Try to initialize the Localizer delegate before accessing Localizer.current.');
     return _current!;
   }
 
@@ -43,10 +41,8 @@ class Localizer {
 
   static Localizer of(BuildContext context) {
     final instance = Localizer.maybeOf(context);
-    assert(
-      instance != null,
-      'No instance of Localizer present in the widget tree. Did you add Localizer.delegate in localizationsDelegates?',
-    );
+    assert(instance != null,
+        'No instance of Localizer present in the widget tree. Did you add Localizer.delegate in localizationsDelegates?');
     return instance!;
   }
 
@@ -56,12 +52,22 @@ class Localizer {
 
   /// `Login`
   String get login {
-    return Intl.message('Login', name: 'login', desc: '', args: []);
+    return Intl.message(
+      'Login',
+      name: 'login',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Sign Up`
   String get signUp {
-    return Intl.message('Sign Up', name: 'signUp', desc: '', args: []);
+    return Intl.message(
+      'Sign Up',
+      name: 'signUp',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Phone Number`
@@ -86,7 +92,12 @@ class Localizer {
 
   /// `Password`
   String get password {
-    return Intl.message('Password', name: 'password', desc: '', args: []);
+    return Intl.message(
+      'Password',
+      name: 'password',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Enter password`
@@ -101,22 +112,42 @@ class Localizer {
 
   /// `Log In`
   String get toLogin {
-    return Intl.message('Log In', name: 'toLogin', desc: '', args: []);
+    return Intl.message(
+      'Log In',
+      name: 'toLogin',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Register`
   String get toRegister {
-    return Intl.message('Register', name: 'toRegister', desc: '', args: []);
+    return Intl.message(
+      'Register',
+      name: 'toRegister',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Log Out`
   String get toLogout {
-    return Intl.message('Log Out', name: 'toLogout', desc: '', args: []);
+    return Intl.message(
+      'Log Out',
+      name: 'toLogout',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Calendar`
   String get calendar {
-    return Intl.message('Calendar', name: 'calendar', desc: '', args: []);
+    return Intl.message(
+      'Calendar',
+      name: 'calendar',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Don't have an account?`
@@ -141,12 +172,22 @@ class Localizer {
 
   /// `Tasks`
   String get tasks {
-    return Intl.message('Tasks', name: 'tasks', desc: '', args: []);
+    return Intl.message(
+      'Tasks',
+      name: 'tasks',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `No tasks yet`
   String get noTasksYet {
-    return Intl.message('No tasks yet', name: 'noTasksYet', desc: '', args: []);
+    return Intl.message(
+      'No tasks yet',
+      name: 'noTasksYet',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `{title} deleted`
@@ -159,19 +200,16 @@ class Localizer {
     );
   }
 
-  /// `task`
-  String get task {
-    return Intl.message('task', name: 'task', desc: '', args: []);
-  }
-
-  /// `tasks`
-  String get tasks_plural {
-    return Intl.message('tasks', name: 'tasks_plural', desc: '', args: []);
-  }
-
-  /// `tasks`
-  String get tasks_many {
-    return Intl.message('tasks', name: 'tasks_many', desc: '', args: []);
+  /// `{count, plural, one{{count} task} other{{count} tasks}}`
+  String tasksCount(int count) {
+    return Intl.plural(
+      count,
+      one: '$count task',
+      other: '$count tasks',
+      name: 'tasksCount',
+      desc: '',
+      args: [count],
+    );
   }
 
   /// `Select a date`
@@ -196,42 +234,72 @@ class Localizer {
 
   /// `Today`
   String get today {
-    return Intl.message('Today', name: 'today', desc: '', args: []);
+    return Intl.message(
+      'Today',
+      name: 'today',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Tomorrow`
   String get tomorrow {
-    return Intl.message('Tomorrow', name: 'tomorrow', desc: '', args: []);
+    return Intl.message(
+      'Tomorrow',
+      name: 'tomorrow',
+      desc: '',
+      args: [],
+    );
   }
 
-  /// `Settings`
-  String get settings {
-    return Intl.message('Settings', name: 'settings', desc: '', args: []);
-  }
-
-  /// `Appearance`
-  String get appearance {
-    return Intl.message('Appearance', name: 'appearance', desc: '', args: []);
+  /// `Preferences`
+  String get preferences {
+    return Intl.message(
+      'Preferences',
+      name: 'preferences',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Theme`
   String get theme {
-    return Intl.message('Theme', name: 'theme', desc: '', args: []);
+    return Intl.message(
+      'Theme',
+      name: 'theme',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Light`
   String get light {
-    return Intl.message('Light', name: 'light', desc: '', args: []);
+    return Intl.message(
+      'Light',
+      name: 'light',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Dark`
   String get dark {
-    return Intl.message('Dark', name: 'dark', desc: '', args: []);
+    return Intl.message(
+      'Dark',
+      name: 'dark',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `System`
   String get system {
-    return Intl.message('System', name: 'system', desc: '', args: []);
+    return Intl.message(
+      'System',
+      name: 'system',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Theme switching coming soon!`
@@ -246,7 +314,12 @@ class Localizer {
 
   /// `Language`
   String get language {
-    return Intl.message('Language', name: 'language', desc: '', args: []);
+    return Intl.message(
+      'Language',
+      name: 'language',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Select language`
@@ -261,12 +334,22 @@ class Localizer {
 
   /// `About`
   String get about {
-    return Intl.message('About', name: 'about', desc: '', args: []);
+    return Intl.message(
+      'About',
+      name: 'about',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Version`
   String get version {
-    return Intl.message('Version', name: 'version', desc: '', args: []);
+    return Intl.message(
+      'Version',
+      name: 'version',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Terms and Conditions`
@@ -311,17 +394,42 @@ class Localizer {
 
   /// `Profile`
   String get profile {
-    return Intl.message('Profile', name: 'profile', desc: '', args: []);
+    return Intl.message(
+      'Profile',
+      name: 'profile',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Personal info`
+  String get personalInfo {
+    return Intl.message(
+      'Personal info',
+      name: 'personalInfo',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Birthday`
   String get birthday {
-    return Intl.message('Birthday', name: 'birthday', desc: '', args: []);
+    return Intl.message(
+      'Birthday',
+      name: 'birthday',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Age`
   String get age {
-    return Intl.message('Age', name: 'age', desc: '', args: []);
+    return Intl.message(
+      'Age',
+      name: 'age',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `{count, plural, one{{count} year old} other{{count} years old}}`
@@ -348,7 +456,12 @@ class Localizer {
 
   /// `Retry`
   String get retry {
-    return Intl.message('Retry', name: 'retry', desc: '', args: []);
+    return Intl.message(
+      'Retry',
+      name: 'retry',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Logging out...`
@@ -363,12 +476,22 @@ class Localizer {
 
   /// `Refresh`
   String get refresh {
-    return Intl.message('Refresh', name: 'refresh', desc: '', args: []);
+    return Intl.message(
+      'Refresh',
+      name: 'refresh',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Name`
   String get name {
-    return Intl.message('Name', name: 'name', desc: '', args: []);
+    return Intl.message(
+      'Name',
+      name: 'name',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Enter your name`
@@ -413,12 +536,22 @@ class Localizer {
 
   /// `Delete`
   String get delete {
-    return Intl.message('Delete', name: 'delete', desc: '', args: []);
+    return Intl.message(
+      'Delete',
+      name: 'delete',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Delete Task`
   String get deleteTask {
-    return Intl.message('Delete Task', name: 'deleteTask', desc: '', args: []);
+    return Intl.message(
+      'Delete Task',
+      name: 'deleteTask',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Are you sure you want to delete this task?`
@@ -433,7 +566,12 @@ class Localizer {
 
   /// `Cancel`
   String get cancel {
-    return Intl.message('Cancel', name: 'cancel', desc: '', args: []);
+    return Intl.message(
+      'Cancel',
+      name: 'cancel',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Task deleted successfully`
@@ -441,16 +579,6 @@ class Localizer {
     return Intl.message(
       'Task deleted successfully',
       name: 'taskDeletedSuccessfully',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Failed to delete task`
-  String get failedToDeleteTask {
-    return Intl.message(
-      'Failed to delete task',
-      name: 'failedToDeleteTask',
       desc: '',
       args: [],
     );
@@ -468,22 +596,42 @@ class Localizer {
 
   /// `Start Time`
   String get startTime {
-    return Intl.message('Start Time', name: 'startTime', desc: '', args: []);
+    return Intl.message(
+      'Start Time',
+      name: 'startTime',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `End Time`
   String get endTime {
-    return Intl.message('End Time', name: 'endTime', desc: '', args: []);
+    return Intl.message(
+      'End Time',
+      name: 'endTime',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Description`
   String get description {
-    return Intl.message('Description', name: 'description', desc: '', args: []);
+    return Intl.message(
+      'Description',
+      name: 'description',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Completed`
   String get completed {
-    return Intl.message('Completed', name: 'completed', desc: '', args: []);
+    return Intl.message(
+      'Completed',
+      name: 'completed',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Not Completed`
@@ -498,12 +646,22 @@ class Localizer {
 
   /// `Status`
   String get status {
-    return Intl.message('Status', name: 'status', desc: '', args: []);
+    return Intl.message(
+      'Status',
+      name: 'status',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Continue`
   String get toContinue {
-    return Intl.message('Continue', name: 'toContinue', desc: '', args: []);
+    return Intl.message(
+      'Continue',
+      name: 'toContinue',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Enter verification code`
@@ -528,7 +686,12 @@ class Localizer {
 
   /// `Resend code`
   String get otpResend {
-    return Intl.message('Resend code', name: 'otpResend', desc: '', args: []);
+    return Intl.message(
+      'Resend code',
+      name: 'otpResend',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Resend code in {seconds} sec`
@@ -553,7 +716,12 @@ class Localizer {
 
   /// `Search`
   String get search {
-    return Intl.message('Search', name: 'search', desc: '', args: []);
+    return Intl.message(
+      'Search',
+      name: 'search',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Search tasks`
@@ -578,7 +746,12 @@ class Localizer {
 
   /// `Clear all`
   String get clearAll {
-    return Intl.message('Clear all', name: 'clearAll', desc: '', args: []);
+    return Intl.message(
+      'Clear all',
+      name: 'clearAll',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `No results found`
@@ -603,12 +776,22 @@ class Localizer {
 
   /// `Create Task`
   String get createTask {
-    return Intl.message('Create Task', name: 'createTask', desc: '', args: []);
+    return Intl.message(
+      'Create Task',
+      name: 'createTask',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Title`
   String get taskTitle {
-    return Intl.message('Title', name: 'taskTitle', desc: '', args: []);
+    return Intl.message(
+      'Title',
+      name: 'taskTitle',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Enter task title`
@@ -633,12 +816,22 @@ class Localizer {
 
   /// `Date`
   String get date {
-    return Intl.message('Date', name: 'date', desc: '', args: []);
+    return Intl.message(
+      'Date',
+      name: 'date',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Create`
   String get create {
-    return Intl.message('Create', name: 'create', desc: '', args: []);
+    return Intl.message(
+      'Create',
+      name: 'create',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Task created successfully`
@@ -653,7 +846,12 @@ class Localizer {
 
   /// `Confirm`
   String get confirm {
-    return Intl.message('Confirm', name: 'confirm', desc: '', args: []);
+    return Intl.message(
+      'Confirm',
+      name: 'confirm',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Sign in with code`
@@ -698,7 +896,12 @@ class Localizer {
 
   /// `Notebook`
   String get notebook {
-    return Intl.message('Notebook', name: 'notebook', desc: '', args: []);
+    return Intl.message(
+      'Notebook',
+      name: 'notebook',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Search notes`
@@ -713,22 +916,42 @@ class Localizer {
 
   /// `All`
   String get noteFilterAll {
-    return Intl.message('All', name: 'noteFilterAll', desc: '', args: []);
+    return Intl.message(
+      'All',
+      name: 'noteFilterAll',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Task`
   String get noteKindTask {
-    return Intl.message('Task', name: 'noteKindTask', desc: '', args: []);
+    return Intl.message(
+      'Task',
+      name: 'noteKindTask',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Event`
   String get noteKindEvent {
-    return Intl.message('Event', name: 'noteKindEvent', desc: '', args: []);
+    return Intl.message(
+      'Event',
+      name: 'noteKindEvent',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Memory`
   String get noteKindMemory {
-    return Intl.message('Memory', name: 'noteKindMemory', desc: '', args: []);
+    return Intl.message(
+      'Memory',
+      name: 'noteKindMemory',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Checklist`
@@ -743,32 +966,62 @@ class Localizer {
 
   /// `Link`
   String get noteKindLink {
-    return Intl.message('Link', name: 'noteKindLink', desc: '', args: []);
+    return Intl.message(
+      'Link',
+      name: 'noteKindLink',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `No notes yet`
   String get noNotesYet {
-    return Intl.message('No notes yet', name: 'noNotesYet', desc: '', args: []);
+    return Intl.message(
+      'No notes yet',
+      name: 'noNotesYet',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Done`
   String get noteDone {
-    return Intl.message('Done', name: 'noteDone', desc: '', args: []);
+    return Intl.message(
+      'Done',
+      name: 'noteDone',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Overdue`
   String get noteOverdue {
-    return Intl.message('Overdue', name: 'noteOverdue', desc: '', args: []);
+    return Intl.message(
+      'Overdue',
+      name: 'noteOverdue',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Due {date}`
   String noteDue(String date) {
-    return Intl.message('Due $date', name: 'noteDue', desc: '', args: [date]);
+    return Intl.message(
+      'Due $date',
+      name: 'noteDue',
+      desc: '',
+      args: [date],
+    );
   }
 
   /// `Video`
   String get noteVideo {
-    return Intl.message('Video', name: 'noteVideo', desc: '', args: []);
+    return Intl.message(
+      'Video',
+      name: 'noteVideo',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `{count, plural, one{{count} file} other{{count} files}}`
@@ -795,17 +1048,32 @@ class Localizer {
 
   /// `New note`
   String get newNote {
-    return Intl.message('New note', name: 'newNote', desc: '', args: []);
+    return Intl.message(
+      'New note',
+      name: 'newNote',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `New task`
   String get newNoteTask {
-    return Intl.message('New task', name: 'newNoteTask', desc: '', args: []);
+    return Intl.message(
+      'New task',
+      name: 'newNoteTask',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `New event`
   String get newNoteEvent {
-    return Intl.message('New event', name: 'newNoteEvent', desc: '', args: []);
+    return Intl.message(
+      'New event',
+      name: 'newNoteEvent',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `New memory`
@@ -830,12 +1098,22 @@ class Localizer {
 
   /// `New link`
   String get newNoteLink {
-    return Intl.message('New link', name: 'newNoteLink', desc: '', args: []);
+    return Intl.message(
+      'New link',
+      name: 'newNoteLink',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Title`
   String get noteTitle {
-    return Intl.message('Title', name: 'noteTitle', desc: '', args: []);
+    return Intl.message(
+      'Title',
+      name: 'noteTitle',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `What is it about?`
@@ -850,7 +1128,12 @@ class Localizer {
 
   /// `Notes`
   String get noteText {
-    return Intl.message('Notes', name: 'noteText', desc: '', args: []);
+    return Intl.message(
+      'Notes',
+      name: 'noteText',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Anything else worth keeping`
@@ -865,12 +1148,22 @@ class Localizer {
 
   /// `Due date`
   String get noteDueDate {
-    return Intl.message('Due date', name: 'noteDueDate', desc: '', args: []);
+    return Intl.message(
+      'Due date',
+      name: 'noteDueDate',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Location`
   String get noteLocation {
-    return Intl.message('Location', name: 'noteLocation', desc: '', args: []);
+    return Intl.message(
+      'Location',
+      name: 'noteLocation',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `When it happened`
@@ -905,7 +1198,12 @@ class Localizer {
 
   /// `Web address`
   String get noteUrl {
-    return Intl.message('Web address', name: 'noteUrl', desc: '', args: []);
+    return Intl.message(
+      'Web address',
+      name: 'noteUrl',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `https://example.com`
@@ -920,7 +1218,12 @@ class Localizer {
 
   /// `Note saved`
   String get noteSaved {
-    return Intl.message('Note saved', name: 'noteSaved', desc: '', args: []);
+    return Intl.message(
+      'Note saved',
+      name: 'noteSaved',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Loading the preview`
@@ -1009,17 +1312,32 @@ class Localizer {
 
   /// `Note`
   String get noteDetails {
-    return Intl.message('Note', name: 'noteDetails', desc: '', args: []);
+    return Intl.message(
+      'Note',
+      name: 'noteDetails',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Open`
   String get noteOpen {
-    return Intl.message('Open', name: 'noteOpen', desc: '', args: []);
+    return Intl.message(
+      'Open',
+      name: 'noteOpen',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Time`
   String get noteTime {
-    return Intl.message('Time', name: 'noteTime', desc: '', args: []);
+    return Intl.message(
+      'Time',
+      name: 'noteTime',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `No attachments`

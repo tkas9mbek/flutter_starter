@@ -6,7 +6,7 @@ import 'package:starter/core/environment/model/app_environment.dart';
 import 'package:starter/core/environment/ui/switcher/bloc/environment_cubit.dart';
 import 'package:starter_uikit/widgets/misc/app_list_tile.dart';
 
-/// Shows or hides the request log's floating pill; only where requests are captured, as the banner tells.
+// Toggles the request log's floating pill; only where requests are captured, as the banner tells.
 class DevMenuLogPillSection extends StatelessWidget {
   const DevMenuLogPillSection({super.key});
 
@@ -30,10 +30,9 @@ class _LogPillTile extends StatefulWidget {
 class _LogPillTileState extends State<_LogPillTile> {
   final _overlay = RequestLogger.instance.overlay;
 
-  void _setShown(bool shown) {
+  void setShown(bool shown) {
     if (shown) {
-      // The pill outlives this sheet, so it pushes through the root Navigator's key; the app router and
-      // MaterialApp both key it with a GlobalKey.
+      // The pill outlives this sheet, so it uses the root Navigator's GlobalKey (set by the router and MaterialApp).
       final rootKey = Navigator.of(context, rootNavigator: true).widget.key;
 
       if (rootKey case final GlobalKey<NavigatorState> navigatorKey) {
@@ -52,8 +51,8 @@ class _LogPillTileState extends State<_LogPillTile> {
 
     return AppListTile(
       title: 'Floating log pill',
-      onTap: () => _setShown(!shown),
-      trailing: Switch(value: shown, onChanged: _setShown),
+      onTap: () => setShown(!shown),
+      trailing: Switch(value: shown, onChanged: setShown),
     );
   }
 }

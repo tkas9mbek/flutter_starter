@@ -4,8 +4,7 @@ import 'package:starter/features/note/model/note_attachment_kind.dart';
 
 part 'note_row_ui_model.freezed.dart';
 
-// What a feed row shows beyond the title, computed once per note. Each
-// variant carries only what its trailing widget draws.
+// Computed once per note; each variant carries only what its trailing widget draws.
 @freezed
 sealed class NoteRowUiModel with _$NoteRowUiModel {
   const factory NoteRowUiModel.task({

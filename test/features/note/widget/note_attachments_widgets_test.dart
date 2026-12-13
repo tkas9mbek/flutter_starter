@@ -1,7 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:starter/features/note/model/note_attachment_kind.dart';
@@ -13,10 +12,8 @@ import 'package:starter/features/note/ui/editor/widget/note_attachment_tile.dart
 import 'package:starter/features/note/ui/editor/widget/note_attachments_section.dart';
 import 'package:starter/l10n/generated/l10n.dart';
 import 'package:starter_toolkit/data/exceptions/app_exception.dart';
-import 'package:starter_toolkit/l10n/generated/l10n.dart';
-import 'package:starter_uikit/l10n/generated/l10n.dart';
-import 'package:starter_uikit/theme/theme_provider.dart';
 
+import '../../../support/pump.dart';
 import '../model/note_mock_models.dart';
 
 class _MockNoteAttachmentsBloc
@@ -55,25 +52,9 @@ void main() {
     );
   }
 
-  // ThemeProvider sits above MaterialApp, as in the app, so the add menu's
-  // bottom sheet still finds it.
-  Widget app(Widget child, {String language = 'en'}) => ThemeProvider(
-    child: MaterialApp(
-      locale: Locale(language),
-      localizationsDelegates: const [
-        Localizer.delegate,
-        UikitLocalizer.delegate,
-        ToolkitLocalizer.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      supportedLocales: Localizer.delegate.supportedLocales,
-      home: BlocProvider<NoteAttachmentsBloc>.value(
-        value: bloc,
-        child: Scaffold(body: SingleChildScrollView(child: child)),
-      ),
-    ),
+  Widget provided(Widget child) => BlocProvider<NoteAttachmentsBloc>.value(
+    value: bloc,
+    child: SingleChildScrollView(child: child),
   );
 
   group('smoke', () {
@@ -82,9 +63,11 @@ void main() {
       'uploading 40 %': shown(
         const NoteAttachmentUploadStatus.uploading(progress: 0.4),
       ),
-      'done': shown(NoteAttachmentUploadStatus.done(NoteMockModels.attachment)),
-      'failed': shown(
-        const NoteAttachmentUploadStatus.failed(NoInternetException()),
+      'success': shown(
+        NoteAttachmentUploadStatus.success(NoteMockModels.attachment),
+      ),
+      'failure': shown(
+        const NoteAttachmentUploadStatus.failure(NoInternetException()),
       ),
       'rejected': shown(
         const NoteAttachmentUploadStatus.rejected(NoteIssue.attachmentTooLarge),
@@ -99,7 +82,10 @@ void main() {
             stub(state);
 
             await tester.pumpWidget(
-              app(const NoteAttachmentsSection(), language: language),
+              wrapWidget(
+                provided(const NoteAttachmentsSection()),
+                language: language,
+              ),
             );
             // An uploading row spins forever, so one frame is enough.
             await tester.pump();
@@ -119,7 +105,12 @@ void main() {
         NoteMockModels.memory,
         NoteMockModels.memory.copyWith(attachments: const []),
       ]) {
-        await tester.pumpWidget(app(MemoryNoteDetailsCard(note: note)));
+        await tester.pumpWidget(
+          wrapWidget(
+            provided(MemoryNoteDetailsCard(note: note)),
+            language: 'en',
+          ),
+        );
         await tester.pumpAndSettle();
 
         expect(tester.takeException(), isNull);
@@ -131,7 +122,9 @@ void main() {
     stub(shown(const NoteAttachmentUploadStatus.uploading(progress: 0.4)));
     final localizer = await Localizer.load(const Locale('en'));
 
-    await tester.pumpWidget(app(const NoteAttachmentsSection()));
+    await tester.pumpWidget(
+      wrapWidget(provided(const NoteAttachmentsSection()), language: 'en'),
+    );
     await tester.pump();
 
     expect(find.text(localizer.noteAttachmentUploading(40)), findsOneWidget);
@@ -143,7 +136,9 @@ void main() {
     stub(const NoteAttachmentsState(kinds: kinds));
     final localizer = await Localizer.load(const Locale('en'));
 
-    await tester.pumpWidget(app(const NoteAttachmentsSection()));
+    await tester.pumpWidget(
+      wrapWidget(provided(const NoteAttachmentsSection()), language: 'en'),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text(localizer.noteAttachmentAdd));
     await tester.pumpAndSettle();
@@ -167,14 +162,17 @@ void main() {
     var removals = 0;
 
     await tester.pumpWidget(
-      app(
-        NoteAttachmentTile(
-          upload: upload(
-            const NoteAttachmentUploadStatus.failed(NoInternetException()),
+      wrapWidget(
+        provided(
+          NoteAttachmentTile(
+            upload: upload(
+              const NoteAttachmentUploadStatus.failure(NoInternetException()),
+            ),
+            onRetry: () => retries++,
+            onRemove: () => removals++,
           ),
-          onRetry: () => retries++,
-          onRemove: () => removals++,
         ),
+        language: 'en',
       ),
     );
     await tester.pumpAndSettle();
@@ -195,7 +193,10 @@ void main() {
     final attachment = NoteMockModels.memory.attachments.single;
 
     await tester.pumpWidget(
-      app(MemoryNoteDetailsCard(note: NoteMockModels.memory)),
+      wrapWidget(
+        provided(MemoryNoteDetailsCard(note: NoteMockModels.memory)),
+        language: 'en',
+      ),
     );
     await tester.pumpAndSettle();
 

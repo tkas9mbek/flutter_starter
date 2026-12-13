@@ -419,13 +419,13 @@ extension NoteAttachmentUploadStatusPatterns on NoteAttachmentUploadStatus {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( UploadingNoteAttachmentStatus value)?  uploading,TResult Function( DoneNoteAttachmentStatus value)?  done,TResult Function( FailedNoteAttachmentStatus value)?  failed,TResult Function( RejectedNoteAttachmentStatus value)?  rejected,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( UploadingNoteAttachmentStatus value)?  uploading,TResult Function( SuccessNoteAttachmentStatus value)?  success,TResult Function( FailureNoteAttachmentStatus value)?  failure,TResult Function( RejectedNoteAttachmentStatus value)?  rejected,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case UploadingNoteAttachmentStatus() when uploading != null:
-return uploading(_that);case DoneNoteAttachmentStatus() when done != null:
-return done(_that);case FailedNoteAttachmentStatus() when failed != null:
-return failed(_that);case RejectedNoteAttachmentStatus() when rejected != null:
+return uploading(_that);case SuccessNoteAttachmentStatus() when success != null:
+return success(_that);case FailureNoteAttachmentStatus() when failure != null:
+return failure(_that);case RejectedNoteAttachmentStatus() when rejected != null:
 return rejected(_that);case _:
   return orElse();
 
@@ -444,13 +444,13 @@ return rejected(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( UploadingNoteAttachmentStatus value)  uploading,required TResult Function( DoneNoteAttachmentStatus value)  done,required TResult Function( FailedNoteAttachmentStatus value)  failed,required TResult Function( RejectedNoteAttachmentStatus value)  rejected,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( UploadingNoteAttachmentStatus value)  uploading,required TResult Function( SuccessNoteAttachmentStatus value)  success,required TResult Function( FailureNoteAttachmentStatus value)  failure,required TResult Function( RejectedNoteAttachmentStatus value)  rejected,}){
 final _that = this;
 switch (_that) {
 case UploadingNoteAttachmentStatus():
-return uploading(_that);case DoneNoteAttachmentStatus():
-return done(_that);case FailedNoteAttachmentStatus():
-return failed(_that);case RejectedNoteAttachmentStatus():
+return uploading(_that);case SuccessNoteAttachmentStatus():
+return success(_that);case FailureNoteAttachmentStatus():
+return failure(_that);case RejectedNoteAttachmentStatus():
 return rejected(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
@@ -465,13 +465,13 @@ return rejected(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( UploadingNoteAttachmentStatus value)?  uploading,TResult? Function( DoneNoteAttachmentStatus value)?  done,TResult? Function( FailedNoteAttachmentStatus value)?  failed,TResult? Function( RejectedNoteAttachmentStatus value)?  rejected,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( UploadingNoteAttachmentStatus value)?  uploading,TResult? Function( SuccessNoteAttachmentStatus value)?  success,TResult? Function( FailureNoteAttachmentStatus value)?  failure,TResult? Function( RejectedNoteAttachmentStatus value)?  rejected,}){
 final _that = this;
 switch (_that) {
 case UploadingNoteAttachmentStatus() when uploading != null:
-return uploading(_that);case DoneNoteAttachmentStatus() when done != null:
-return done(_that);case FailedNoteAttachmentStatus() when failed != null:
-return failed(_that);case RejectedNoteAttachmentStatus() when rejected != null:
+return uploading(_that);case SuccessNoteAttachmentStatus() when success != null:
+return success(_that);case FailureNoteAttachmentStatus() when failure != null:
+return failure(_that);case RejectedNoteAttachmentStatus() when rejected != null:
 return rejected(_that);case _:
   return null;
 
@@ -489,12 +489,12 @@ return rejected(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( double progress)?  uploading,TResult Function( NoteAttachment attachment)?  done,TResult Function( AppException exception)?  failed,TResult Function( NoteIssue issue)?  rejected,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( double progress)?  uploading,TResult Function( NoteAttachment attachment)?  success,TResult Function( AppException exception)?  failure,TResult Function( NoteIssue issue)?  rejected,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case UploadingNoteAttachmentStatus() when uploading != null:
-return uploading(_that.progress);case DoneNoteAttachmentStatus() when done != null:
-return done(_that.attachment);case FailedNoteAttachmentStatus() when failed != null:
-return failed(_that.exception);case RejectedNoteAttachmentStatus() when rejected != null:
+return uploading(_that.progress);case SuccessNoteAttachmentStatus() when success != null:
+return success(_that.attachment);case FailureNoteAttachmentStatus() when failure != null:
+return failure(_that.exception);case RejectedNoteAttachmentStatus() when rejected != null:
 return rejected(_that.issue);case _:
   return orElse();
 
@@ -513,12 +513,12 @@ return rejected(_that.issue);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( double progress)  uploading,required TResult Function( NoteAttachment attachment)  done,required TResult Function( AppException exception)  failed,required TResult Function( NoteIssue issue)  rejected,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( double progress)  uploading,required TResult Function( NoteAttachment attachment)  success,required TResult Function( AppException exception)  failure,required TResult Function( NoteIssue issue)  rejected,}) {final _that = this;
 switch (_that) {
 case UploadingNoteAttachmentStatus():
-return uploading(_that.progress);case DoneNoteAttachmentStatus():
-return done(_that.attachment);case FailedNoteAttachmentStatus():
-return failed(_that.exception);case RejectedNoteAttachmentStatus():
+return uploading(_that.progress);case SuccessNoteAttachmentStatus():
+return success(_that.attachment);case FailureNoteAttachmentStatus():
+return failure(_that.exception);case RejectedNoteAttachmentStatus():
 return rejected(_that.issue);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -533,12 +533,12 @@ return rejected(_that.issue);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( double progress)?  uploading,TResult? Function( NoteAttachment attachment)?  done,TResult? Function( AppException exception)?  failed,TResult? Function( NoteIssue issue)?  rejected,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( double progress)?  uploading,TResult? Function( NoteAttachment attachment)?  success,TResult? Function( AppException exception)?  failure,TResult? Function( NoteIssue issue)?  rejected,}) {final _that = this;
 switch (_that) {
 case UploadingNoteAttachmentStatus() when uploading != null:
-return uploading(_that.progress);case DoneNoteAttachmentStatus() when done != null:
-return done(_that.attachment);case FailedNoteAttachmentStatus() when failed != null:
-return failed(_that.exception);case RejectedNoteAttachmentStatus() when rejected != null:
+return uploading(_that.progress);case SuccessNoteAttachmentStatus() when success != null:
+return success(_that.attachment);case FailureNoteAttachmentStatus() when failure != null:
+return failure(_that.exception);case RejectedNoteAttachmentStatus() when rejected != null:
 return rejected(_that.issue);case _:
   return null;
 
@@ -616,8 +616,8 @@ as double,
 /// @nodoc
 
 
-class DoneNoteAttachmentStatus implements NoteAttachmentUploadStatus {
-  const DoneNoteAttachmentStatus(this.attachment);
+class SuccessNoteAttachmentStatus implements NoteAttachmentUploadStatus {
+  const SuccessNoteAttachmentStatus(this.attachment);
   
 
  final  NoteAttachment attachment;
@@ -626,13 +626,13 @@ class DoneNoteAttachmentStatus implements NoteAttachmentUploadStatus {
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-$DoneNoteAttachmentStatusCopyWith<DoneNoteAttachmentStatus> get copyWith => _$DoneNoteAttachmentStatusCopyWithImpl<DoneNoteAttachmentStatus>(this, _$identity);
+$SuccessNoteAttachmentStatusCopyWith<SuccessNoteAttachmentStatus> get copyWith => _$SuccessNoteAttachmentStatusCopyWithImpl<SuccessNoteAttachmentStatus>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DoneNoteAttachmentStatus&&(identical(other.attachment, attachment) || other.attachment == attachment));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SuccessNoteAttachmentStatus&&(identical(other.attachment, attachment) || other.attachment == attachment));
 }
 
 
@@ -641,15 +641,15 @@ int get hashCode => Object.hash(runtimeType,attachment);
 
 @override
 String toString() {
-  return 'NoteAttachmentUploadStatus.done(attachment: $attachment)';
+  return 'NoteAttachmentUploadStatus.success(attachment: $attachment)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class $DoneNoteAttachmentStatusCopyWith<$Res> implements $NoteAttachmentUploadStatusCopyWith<$Res> {
-  factory $DoneNoteAttachmentStatusCopyWith(DoneNoteAttachmentStatus value, $Res Function(DoneNoteAttachmentStatus) _then) = _$DoneNoteAttachmentStatusCopyWithImpl;
+abstract mixin class $SuccessNoteAttachmentStatusCopyWith<$Res> implements $NoteAttachmentUploadStatusCopyWith<$Res> {
+  factory $SuccessNoteAttachmentStatusCopyWith(SuccessNoteAttachmentStatus value, $Res Function(SuccessNoteAttachmentStatus) _then) = _$SuccessNoteAttachmentStatusCopyWithImpl;
 @useResult
 $Res call({
  NoteAttachment attachment
@@ -660,17 +660,17 @@ $NoteAttachmentCopyWith<$Res> get attachment;
 
 }
 /// @nodoc
-class _$DoneNoteAttachmentStatusCopyWithImpl<$Res>
-    implements $DoneNoteAttachmentStatusCopyWith<$Res> {
-  _$DoneNoteAttachmentStatusCopyWithImpl(this._self, this._then);
+class _$SuccessNoteAttachmentStatusCopyWithImpl<$Res>
+    implements $SuccessNoteAttachmentStatusCopyWith<$Res> {
+  _$SuccessNoteAttachmentStatusCopyWithImpl(this._self, this._then);
 
-  final DoneNoteAttachmentStatus _self;
-  final $Res Function(DoneNoteAttachmentStatus) _then;
+  final SuccessNoteAttachmentStatus _self;
+  final $Res Function(SuccessNoteAttachmentStatus) _then;
 
 /// Create a copy of NoteAttachmentUploadStatus
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') $Res call({Object? attachment = null,}) {
-  return _then(DoneNoteAttachmentStatus(
+  return _then(SuccessNoteAttachmentStatus(
 null == attachment ? _self.attachment : attachment // ignore: cast_nullable_to_non_nullable
 as NoteAttachment,
   ));
@@ -691,8 +691,8 @@ $NoteAttachmentCopyWith<$Res> get attachment {
 /// @nodoc
 
 
-class FailedNoteAttachmentStatus implements NoteAttachmentUploadStatus {
-  const FailedNoteAttachmentStatus(this.exception);
+class FailureNoteAttachmentStatus implements NoteAttachmentUploadStatus {
+  const FailureNoteAttachmentStatus(this.exception);
   
 
  final  AppException exception;
@@ -701,13 +701,13 @@ class FailedNoteAttachmentStatus implements NoteAttachmentUploadStatus {
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-$FailedNoteAttachmentStatusCopyWith<FailedNoteAttachmentStatus> get copyWith => _$FailedNoteAttachmentStatusCopyWithImpl<FailedNoteAttachmentStatus>(this, _$identity);
+$FailureNoteAttachmentStatusCopyWith<FailureNoteAttachmentStatus> get copyWith => _$FailureNoteAttachmentStatusCopyWithImpl<FailureNoteAttachmentStatus>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is FailedNoteAttachmentStatus&&(identical(other.exception, exception) || other.exception == exception));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is FailureNoteAttachmentStatus&&(identical(other.exception, exception) || other.exception == exception));
 }
 
 
@@ -716,15 +716,15 @@ int get hashCode => Object.hash(runtimeType,exception);
 
 @override
 String toString() {
-  return 'NoteAttachmentUploadStatus.failed(exception: $exception)';
+  return 'NoteAttachmentUploadStatus.failure(exception: $exception)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class $FailedNoteAttachmentStatusCopyWith<$Res> implements $NoteAttachmentUploadStatusCopyWith<$Res> {
-  factory $FailedNoteAttachmentStatusCopyWith(FailedNoteAttachmentStatus value, $Res Function(FailedNoteAttachmentStatus) _then) = _$FailedNoteAttachmentStatusCopyWithImpl;
+abstract mixin class $FailureNoteAttachmentStatusCopyWith<$Res> implements $NoteAttachmentUploadStatusCopyWith<$Res> {
+  factory $FailureNoteAttachmentStatusCopyWith(FailureNoteAttachmentStatus value, $Res Function(FailureNoteAttachmentStatus) _then) = _$FailureNoteAttachmentStatusCopyWithImpl;
 @useResult
 $Res call({
  AppException exception
@@ -735,17 +735,17 @@ $Res call({
 
 }
 /// @nodoc
-class _$FailedNoteAttachmentStatusCopyWithImpl<$Res>
-    implements $FailedNoteAttachmentStatusCopyWith<$Res> {
-  _$FailedNoteAttachmentStatusCopyWithImpl(this._self, this._then);
+class _$FailureNoteAttachmentStatusCopyWithImpl<$Res>
+    implements $FailureNoteAttachmentStatusCopyWith<$Res> {
+  _$FailureNoteAttachmentStatusCopyWithImpl(this._self, this._then);
 
-  final FailedNoteAttachmentStatus _self;
-  final $Res Function(FailedNoteAttachmentStatus) _then;
+  final FailureNoteAttachmentStatus _self;
+  final $Res Function(FailureNoteAttachmentStatus) _then;
 
 /// Create a copy of NoteAttachmentUploadStatus
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') $Res call({Object? exception = null,}) {
-  return _then(FailedNoteAttachmentStatus(
+  return _then(FailureNoteAttachmentStatus(
 null == exception ? _self.exception : exception // ignore: cast_nullable_to_non_nullable
 as AppException,
   ));

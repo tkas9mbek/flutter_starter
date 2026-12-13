@@ -1,12 +1,13 @@
 import 'dart:convert';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:starter/core/global/firebase_config.dart';
 import 'package:starter/core/global/global_variables.dart';
+import 'package:starter/core/notifications/domain/push_navigation_resolver.dart';
 import 'package:starter/core/notifications/model/push_message.dart';
-import 'package:starter/core/notifications/push_navigation_resolver.dart';
 
 final FlutterLocalNotificationsPlugin _localNotifications =
     FlutterLocalNotificationsPlugin();
@@ -18,22 +19,24 @@ const AndroidNotificationChannel _channel = AndroidNotificationChannel(
   importance: Importance.max,
 );
 
-bool _isInitialized = false;
+Future<void>? _initialization;
 
-/// Background isolate entry-point. Notification messages are rendered by the
-/// OS automatically; this exists so data-only payloads can be processed later.
+// The OS renders notification messages itself; this entry point exists so data-only payloads can be handled later.
 @pragma('vm:entry-point')
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async =>
     WidgetsFlutterBinding.ensureInitialized();
 
-/// One-time setup: local-notification channel, tap handling, and foreground
-/// presentation. Idempotent — safe to call more than once.
-Future<void> initializeNotifications() async {
+// Idempotent: overlapping calls share one setup.
+Future<void> initializeNotifications() {
   // Firebase path is an example — see FirebaseConfig.
-  if (_isInitialized || !FirebaseConfig.enabled) {
-    return;
+  if (!FirebaseConfig.enabled) {
+    return Future.value();
   }
 
+  return _initialization ??= _initialize();
+}
+
+Future<void> _initialize() async {
   const initializationSettings = InitializationSettings(
     android: AndroidInitializationSettings('@mipmap/ic_launcher'),
     iOS: DarwinInitializationSettings(
@@ -60,17 +63,15 @@ Future<void> initializeNotifications() async {
     sound: true,
   );
 
+  FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
   FirebaseMessaging.onMessage.listen(showFlutterNotification);
-
-  _isInitialized = true;
 }
 
-/// Renders [message] as a local notification (FCM shows nothing while the app
-/// is in the foreground, so we surface it ourselves).
+// Android: FCM shows nothing in the foreground, so a local notification does; iOS uses the options set above.
 Future<void> showFlutterNotification(RemoteMessage message) async {
   final notification = message.notification;
 
-  if (notification == null) {
+  if (notification == null || defaultTargetPlatform != TargetPlatform.android) {
     return;
   }
 
@@ -86,7 +87,6 @@ Future<void> showFlutterNotification(RemoteMessage message) async {
         importance: Importance.max,
         priority: Priority.high,
       ),
-      iOS: const DarwinNotificationDetails(),
     ),
     payload: jsonEncode(message.data),
   );

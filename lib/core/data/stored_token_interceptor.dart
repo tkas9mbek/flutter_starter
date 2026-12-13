@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:starter_toolkit/data/exceptions/app_exception.dart';
 
-/// Signs each request with the stored token; rejects it as a 401 when there is none.
+// Signs each request with the stored token; rejects it as a 401 when there is none.
 class StoredTokenInterceptor extends Interceptor {
   StoredTokenInterceptor({
     required this.readToken,

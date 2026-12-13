@@ -17,8 +17,7 @@ sealed class ConnectivityState with _$ConnectivityState {
   bool get isVisible => this is! HiddenConnectivityState;
 }
 
-/// Shows the offline banner while no transport is up, then "back online" for
-/// [restoredDisplayDuration]. Being online from the start shows nothing.
+// Offline while no transport is up, then "back online" for restoredDisplayDuration; online from start shows nothing.
 class ConnectivityCubit extends Cubit<ConnectivityState> {
   ConnectivityCubit(ConnectivityRepository repository)
     : super(const ConnectivityState.hidden()) {

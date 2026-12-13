@@ -5,7 +5,7 @@ import 'helpers/shrink_only_allowlist.dart';
 
 const _allowlist = <String, String>{};
 
-/// ui/ talks to a repository in domain/; data sources stay behind it.
+// ui/ talks to a repository in domain/; data sources stay behind it.
 Map<String, String> uiDataImports(FeatureScan scan) => {
   for (final (:importer, :imported) in scan.importEdges)
     if (importer.inFolder('ui') && isInFolder(imported, 'data'))

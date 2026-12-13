@@ -1,12 +1,14 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:request_logger/controller/request_logger.dart';
 import 'package:request_logger/interceptor/dio_log_interceptor.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:starter/core/connectivity/data/mock/mock_connectivity_data_source.dart';
 import 'package:starter/core/connectivity/data/plus_connectivity_data_source.dart';
 import 'package:starter/core/connectivity/domain/connectivity_data_source.dart';
 import 'package:starter/core/connectivity/domain/connectivity_repository.dart';
+import 'package:starter/core/dev_tools/ui/dev_menu/widget/dev_menu_sheet.dart';
 import 'package:starter/core/di/app_configurator.dart';
 import 'package:starter/core/environment/domain/environment_repository.dart';
 import 'package:starter/core/environment/model/app_environment.dart';
@@ -16,10 +18,10 @@ import 'package:starter/core/notifications/data/api_push_token_data_source.dart'
 import 'package:starter/core/notifications/data/mock/mock_messaging_data_source.dart';
 import 'package:starter/core/notifications/data/mock/mock_push_token_data_source.dart';
 import 'package:starter/core/notifications/domain/messaging_data_source.dart';
+import 'package:starter/core/notifications/domain/push_navigation_resolver.dart';
 import 'package:starter/core/notifications/domain/push_notification_repository.dart';
 import 'package:starter/core/notifications/domain/push_token_data_source.dart';
 import 'package:starter/core/notifications/domain/push_token_repository.dart';
-import 'package:starter/core/notifications/push_navigation_resolver.dart';
 import 'package:starter/core/preferences/domain/settings_repository.dart';
 import 'package:starter/core/remote_config/data/mock/mock_remote_config_data_source.dart';
 import 'package:starter/core/remote_config/domain/remote_config_data_source.dart';
@@ -27,7 +29,7 @@ import 'package:starter/core/remote_config/domain/remote_config_registry.dart';
 import 'package:starter/core/remote_config/domain/remote_config_repository.dart';
 import 'package:starter/core/remote_config/model/remote_general_settings.dart';
 import 'package:starter/core/remote_config/model/remote_phone_codes.dart';
-import 'package:starter/core/remote_config/ui/bloc/remote_configs_bloc.dart';
+import 'package:starter/core/remote_config/ui/config/bloc/remote_configs_bloc.dart';
 import 'package:starter/features/account/domain/profile_repository.dart';
 import 'package:starter/features/account/ui/profile/bloc/user_bloc.dart';
 import 'package:starter/features/auth/domain/auth_repository.dart';
@@ -125,6 +127,13 @@ void main() {
     );
   });
 
+  test(
+    'the request log settings action opens the dev menu when showBanner',
+    () {
+      expect(RequestLogger.instance.onSettings, DevMenuSheet.show);
+    },
+  );
+
   test('reconfigure re-registers env-dependent modules', () async {
     const qa = AppEnvironment(
       name: 'qa',
@@ -150,6 +159,7 @@ void main() {
       hasRequestLogger(getIt<Dio>(instanceName: InstanceNames.unauthorized)),
       isFalse,
     );
+    expect(RequestLogger.instance.onSettings, isNull);
   });
 
   test('reconfigure to the current environment keeps registrations', () async {

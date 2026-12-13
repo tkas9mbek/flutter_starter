@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:starter/features/note/model/checklist_item.dart';
 import 'package:starter/features/note/model/note.dart';
 import 'package:starter/features/note/model/note_action.dart';
 import 'package:starter/features/note/model/note_attachment_kind.dart';
@@ -105,16 +104,15 @@ void main() {
   });
 
   group('ChecklistNote.progress', () {
-    ChecklistItem item(String id, {required bool isDone}) =>
-        ChecklistItem(id: id, text: 'Item $id', isDone: isDone);
-
     final checklist = NoteMockModels.checklist;
     final table = <String, (ChecklistNote, double)>{
       'no items': (checklist.copyWith(items: []), 0),
       '2 of 4 done': (checklist, 0.5),
       'all done': (
         checklist.copyWith(
-          items: [item('1', isDone: true), item('2', isDone: true)],
+          items: checklist.items
+              .map((item) => item.copyWith(isDone: true))
+              .toList(),
         ),
         1,
       ),

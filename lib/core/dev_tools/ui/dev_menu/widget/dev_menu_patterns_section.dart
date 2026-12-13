@@ -16,7 +16,7 @@ class DevMenuPatternsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<EnvironmentCubit, AppEnvironment>(
       builder: (context, env) {
-        // Same gate as the Settings row and the Why buttons on the screen it opens.
+        // Same gate as the Profile row and the Why buttons on the screen it opens.
         if (!env.showBanner) {
           return const SizedBox.shrink();
         }
@@ -26,7 +26,7 @@ class DevMenuPatternsSection extends StatelessWidget {
           children: [
             AppListTile(
               title: 'Patterns',
-              // The root copy of PatternsRoute, so it opens before sign-in.
+              // PatternsRoute sits on the root stack, so it opens before sign-in.
               onTap: () =>
                   unawaited(context.router.push(const PatternsRoute())),
             ),

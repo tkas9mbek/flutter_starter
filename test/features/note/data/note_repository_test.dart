@@ -13,8 +13,7 @@ import 'package:starter_toolkit/data/repository_executor/repository_executor_ext
 
 import '../model/note_mock_models.dart';
 
-// T1 exception: the repository has its own logic (two executors, a cache and
-// the change stream), so it gets a test beyond the feature flow.
+// T1 exception: the repository has its own logic (two executors, a cache, the change stream).
 class _MockNoteDataSource extends Mock implements NoteDataSource {}
 
 const _request = NoteCreateRequest.task(title: 'Renew passport');

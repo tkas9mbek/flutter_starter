@@ -7,7 +7,7 @@ import 'lint_report.dart';
 import 'lint_report_options.dart';
 import 'lint_runners.dart';
 
-/// One lint run from the repo root: its exit code and stdout.
+// One lint run from the repo root: its exit code and stdout.
 typedef LintRun = Future<(int, String)> Function();
 
 const lintReportUsage =
@@ -16,8 +16,7 @@ const lintReportUsage =
     '[--summary] [--starter-input <saved custom_lint output>] '
     '[--flutter-input <saved flutter analyze output>]';
 
-/// Runs custom_lint and `flutter analyze` (or reads saved outputs) and
-/// prints each family's issues by level, then by rule.
+// Runs custom_lint and `flutter analyze` (or reads saved outputs) and prints each family's issues by level, then rule.
 final class LintReportCommand {
   LintReportCommand({
     required this.out,
@@ -34,14 +33,13 @@ final class LintReportCommand {
   final StringSink err;
   final Map<LintFamily, LintRun> runners;
 
-  /// Dropped from the flutter family when the analyzer plugin reports them.
+  // Dropped from the flutter family when the analyzer plugin reports them.
   final Set<String> Function() starterRules;
 
-  /// Absolute custom_lint paths are printed relative to this folder.
+  // Absolute custom_lint paths are printed relative to this folder.
   final String root;
 
-  /// 0 no ERROR printed, 1 an ERROR printed, 2 a lint run printed no
-  /// report, 64 bad arguments.
+  // Exit code: 0 no ERROR printed, 1 an ERROR printed, 2 a lint run printed no report, 64 bad arguments.
   Future<int> run(List<String> args) async {
     final LintReportOptions options;
     try {
@@ -79,8 +77,7 @@ final class LintReportCommand {
     return reports.values.any((report) => report.hasErrors) ? 1 : 0;
   }
 
-  /// The family's issues, or null (after saying why) when its run printed
-  /// no report.
+  // Null (after saying why) when the family's run printed no report.
   Future<List<LintIssue>?> _issues(LintFamily family, String? input) async {
     final (exitCode, output) = input != null
         ? (0, File(input).readAsStringSync())
@@ -113,7 +110,7 @@ final class LintReportCommand {
   }
 }
 
-/// Each family's section, two blank lines apart, then one totals line each.
+// Each family's section, two blank lines apart, then one totals line each.
 void _write(
   StringSink out,
   Map<LintFamily, LintReport> reports, {
@@ -130,10 +127,7 @@ void _write(
   }
 }
 
-/// A live custom_lint run prints JSON; a saved one may be its text output.
-/// With --no-fatal-* flutter analyze exits 0 on infos and warnings and
-/// non-zero on errors, which it prints, so a failed run without issues
-/// printed no report.
+// A saved custom_lint run may be text; with --no-fatal-* a failed analyze run that printed no issues printed no report.
 List<LintIssue>? _parse(
   LintFamily family,
   String output, {

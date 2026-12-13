@@ -7,7 +7,7 @@ const _allowlist = <String, String>{};
 
 bool _isRepository(ClassHeader header) => header.name.endsWith('Repository');
 
-/// A4: repositories never depend on other repositories.
+// A4: repositories never depend on other repositories.
 Map<String, String> repositoryDependencies(FeatureScan scan) => {
   for (final (:importer, :imported) in scan.importEdges)
     if (importer.declares(_isRepository) &&

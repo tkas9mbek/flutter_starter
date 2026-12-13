@@ -22,6 +22,7 @@ import 'package:starter_uikit/l10n/generated/l10n.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
 import 'package:starter_uikit/widgets/form/app_form.dart';
 
+import '../../../support/pump.dart';
 import '../model/note_mock_models.dart';
 
 class _MockLinkPreviewBloc extends MockBloc<LinkPreviewEvent, LinkPreviewState>
@@ -52,30 +53,12 @@ void main() {
     );
   });
 
-  // ThemeProvider sits above MaterialApp, as in the app, so bottom sheets
-  // pushed by a widget still find it.
-  Widget app(Widget child, {String language = 'en'}) => ThemeProvider(
-    child: MaterialApp(
-      locale: Locale(language),
-      localizationsDelegates: const [
-        Localizer.delegate,
-        UikitLocalizer.delegate,
-        ToolkitLocalizer.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      supportedLocales: Localizer.delegate.supportedLocales,
-      home: MultiBlocProvider(
-        providers: [
-          BlocProvider<LinkPreviewBloc>.value(value: previewBloc),
-          BlocProvider<NoteAttachmentsBloc>.value(value: attachmentsBloc),
-        ],
-        child: Scaffold(
-          body: SingleChildScrollView(child: AppForm(child: child)),
-        ),
-      ),
-    ),
+  Widget provided(Widget child) => MultiBlocProvider(
+    providers: [
+      BlocProvider<LinkPreviewBloc>.value(value: previewBloc),
+      BlocProvider<NoteAttachmentsBloc>.value(value: attachmentsBloc),
+    ],
+    child: SingleChildScrollView(child: AppForm(child: child)),
   );
 
   group('smoke', () {
@@ -85,7 +68,7 @@ void main() {
       'LinkPreviewCard idle': () =>
           const LinkPreviewCard(state: LinkPreviewState.idle()),
       'LinkPreviewCard loaded': () => LinkPreviewCard(
-        state: LinkPreviewState.loaded(NoteMockModels.linkPreview),
+        state: LinkPreviewState.success(NoteMockModels.linkPreview),
       ),
       'LinkPreviewCard failure': () => const LinkPreviewCard(
         state: LinkPreviewState.failure(NoInternetException()),
@@ -97,7 +80,9 @@ void main() {
       cases.forEach(
         (name, build) =>
             testWidgets('$name builds in $language', (tester) async {
-              await tester.pumpWidget(app(build(), language: language));
+              await tester.pumpWidget(
+                wrapWidget(provided(build()), language: language),
+              );
               await tester.pumpAndSettle();
 
               expect(tester.takeException(), isNull);
@@ -108,7 +93,10 @@ void main() {
     // The adaptive spinner never settles, so this case pumps one frame.
     testWidgets('LinkPreviewCard loading builds', (tester) async {
       await tester.pumpWidget(
-        app(const LinkPreviewCard(state: LinkPreviewState.loading())),
+        wrapWidget(
+          provided(const LinkPreviewCard(state: LinkPreviewState.loading())),
+          language: 'en',
+        ),
       );
       await tester.pump();
 
@@ -121,7 +109,12 @@ void main() {
       final localizer = await Localizer.load(const Locale('en'));
       final editor = NoteEditorUiModel.from(kind, localizer);
 
-      await tester.pumpWidget(app(NoteEditorFields(fields: editor.fields)));
+      await tester.pumpWidget(
+        wrapWidget(
+          provided(NoteEditorFields(fields: editor.fields)),
+          language: 'en',
+        ),
+      );
       await tester.pumpAndSettle();
 
       return localizer;
@@ -194,7 +187,9 @@ void main() {
   testWidgets('NoteCreateButton: offers every kind', (tester) async {
     final localizer = await Localizer.load(const Locale('en'));
 
-    await tester.pumpWidget(app(const NoteCreateButton()));
+    await tester.pumpWidget(
+      wrapWidget(provided(const NoteCreateButton()), language: 'en'),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.byType(NoteCreateButton));
     await tester.pumpAndSettle();
@@ -210,11 +205,14 @@ void main() {
       var retries = 0;
 
       await tester.pumpWidget(
-        app(
-          LinkPreviewCard(
-            state: const LinkPreviewState.failure(NoInternetException()),
-            onRetry: () => retries++,
+        wrapWidget(
+          provided(
+            LinkPreviewCard(
+              state: const LinkPreviewState.failure(NoInternetException()),
+              onRetry: () => retries++,
+            ),
           ),
+          language: 'en',
         ),
       );
       await tester.pumpAndSettle();
@@ -235,7 +233,10 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      app(const NoteEditorFieldView(field: NoteEditorField.url)),
+      wrapWidget(
+        provided(const NoteEditorFieldView(field: NoteEditorField.url)),
+        language: 'en',
+      ),
     );
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(EditableText), 'https://dart.dev');

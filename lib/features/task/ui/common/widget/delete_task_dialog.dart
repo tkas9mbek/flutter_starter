@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:starter/l10n/generated/l10n.dart';
 
-/// Asks the user to confirm deleting a task; used wherever a task can be deleted.
 class DeleteTaskDialog extends StatelessWidget {
   const DeleteTaskDialog({super.key});
 
-  /// Resolves to `true` only when the user confirms.
+  // Resolves to true only when the user confirms.
   static Future<bool> confirm(BuildContext context) async {
     final confirmed = await showDialog<bool>(
       context: context,

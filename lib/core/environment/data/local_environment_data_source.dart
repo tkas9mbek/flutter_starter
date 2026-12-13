@@ -1,8 +1,7 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:starter/core/environment/domain/environment_data_source.dart';
-
-const _envUrlKey = 'env_url_key';
+import 'package:starter/core/global/storage_keys.dart';
 
 class LocalEnvironmentDataSource implements EnvironmentDataSource {
   LocalEnvironmentDataSource(
@@ -14,12 +13,13 @@ class LocalEnvironmentDataSource implements EnvironmentDataSource {
   final FlutterSecureStorage _flutterSecureStorage;
 
   @override
-  Future<void> saveEnvName(String url) async {
-    await _sharedPreferences.setString(_envUrlKey, url);
+  Future<void> saveEnvName(String name) async {
+    await _sharedPreferences.setString(SharedPreferencesKeys.envName, name);
   }
 
   @override
-  String? getEnvName() => _sharedPreferences.getString(_envUrlKey);
+  String? getEnvName() =>
+      _sharedPreferences.getString(SharedPreferencesKeys.envName);
 
   @override
   Future<void> clearSecureStorage() async {

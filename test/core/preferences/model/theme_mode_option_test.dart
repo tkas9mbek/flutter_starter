@@ -16,6 +16,28 @@ void main() {
     ),
   );
 
+  const storedNames = <String?, ThemeModeOption>{
+    'light': ThemeModeOption.light,
+    'dark': ThemeModeOption.dark,
+    'system': ThemeModeOption.system,
+    'sepia': ThemeModeOption.system,
+    null: ThemeModeOption.system,
+  };
+
+  storedNames.forEach(
+    (name, expected) => test(
+      'fromName reads $name as $expected',
+      () => expect(ThemeModeOption.fromName(name), expected),
+    ),
+  );
+
+  for (final option in ThemeModeOption.values) {
+    test(
+      '$option survives a round trip through its stored name',
+      () => expect(ThemeModeOption.fromName(option.name), option),
+    );
+  }
+
   const resolvedThemes = <(ThemeModeOption, Brightness), ThemeMode>{
     (ThemeModeOption.light, Brightness.dark): ThemeMode.light,
     (ThemeModeOption.dark, Brightness.light): ThemeMode.dark,

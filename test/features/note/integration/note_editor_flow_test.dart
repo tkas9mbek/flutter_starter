@@ -1,80 +1,17 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:starter/features/note/data/mock/mock_attachment_picker_data_source.dart';
-import 'package:starter/features/note/data/mock/mock_note_data_source.dart';
 import 'package:starter/features/note/data/mock/mock_note_scenarios.dart';
-import 'package:starter/features/note/domain/note_data_source.dart';
 import 'package:starter/features/note/domain/note_repository.dart';
-import 'package:starter/features/note/model/link_preview.dart';
 import 'package:starter/features/note/model/note.dart';
-import 'package:starter/features/note/model/note_attachment.dart';
 import 'package:starter/features/note/model/note_create_request.dart';
-import 'package:starter/features/note/model/note_kind.dart';
-import 'package:starter/features/note/model/picked_attachment.dart';
 import 'package:starter/features/note/ui/editor/bloc/link_preview_bloc.dart';
 import 'package:starter/features/note/ui/editor/bloc/note_editor_bloc.dart';
 import 'package:starter/features/note/ui/feed/bloc/notes_feed_bloc.dart';
 import 'package:starter_toolkit/data/exceptions/app_exception.dart';
-import 'package:starter_toolkit/data/mock/mock_network_behavior.dart';
-import 'package:starter_toolkit/data/model/paginated_list_items.dart';
-import 'package:starter_toolkit/data/repository_cache/in_memory_repository_cache.dart';
-import 'package:starter_toolkit/data/repository_executor/raw_repository_executor.dart';
-import 'package:starter_toolkit/data/repository_executor/repository_executor_extensions.dart';
 
-class _ThrowingNoteDataSource implements NoteDataSource {
-  const _ThrowingNoteDataSource();
-
-  @override
-  Future<PaginatedListItems<Note>> getNotes({
-    required int page,
-    String query = '',
-    NoteKind? kind,
-  }) async => throw const NoInternetException();
-
-  @override
-  Future<Note> createNote(NoteCreateRequest request) async =>
-      throw const NoInternetException();
-
-  @override
-  Future<Note> setTaskDone(String id, {required bool isDone}) async =>
-      throw const NoInternetException();
-
-  @override
-  Future<Note> setChecklistItemDone(
-    String id,
-    String itemId, {
-    required bool isDone,
-  }) async => throw const NoInternetException();
-
-  @override
-  Future<void> deleteNote(String id) async => throw const NoInternetException();
-
-  @override
-  Future<LinkPreview> getLinkPreview(String url) async =>
-      throw const NoInternetException();
-
-  @override
-  Future<NoteAttachment> uploadAttachment(
-    PickedAttachment file, {
-    void Function(double progress)? onProgress,
-  }) async => throw const NoInternetException();
-}
+import '../data/build_note_repository.dart';
+import '../data/throwing_note_data_source.dart';
 
 void main() {
-  NoteRepository buildRepository([NoteDataSource? dataSource]) {
-    final base = const RawRepositoryExecutor().withErrorHandling();
-    final repository = NoteRepository(
-      readExecutor: base,
-      writeExecutor: base,
-      cache: InMemoryRepositoryCache(),
-      dataSource:
-          dataSource ?? MockNoteDataSource(const MockNetworkBehavior.instant()),
-      attachmentPicker: MockAttachmentPickerDataSource(),
-    );
-    addTearDown(repository.dispose);
-
-    return repository;
-  }
-
   NoteEditorBloc buildEditor(NoteRepository repository) {
     final bloc = NoteEditorBloc(repository);
     addTearDown(bloc.close);
@@ -110,7 +47,7 @@ void main() {
       (request, variant) => test(
         '${request.title} is saved and the feed shows it first',
         () async {
-          final repository = buildRepository();
+          final repository = buildNoteRepository();
           final feed = NotesFeedBloc(repository);
           addTearDown(feed.close);
           feed.add(const NotesFeedEvent.requested());
@@ -138,7 +75,7 @@ void main() {
 
     test('a failing data source ends in failure with the exception', () async {
       final editor = buildEditor(
-        buildRepository(const _ThrowingNoteDataSource()),
+        buildNoteRepository(dataSource: const ThrowingNoteDataSource()),
       );
 
       editor.add(
@@ -159,7 +96,7 @@ void main() {
 
   group('link preview flow', () {
     Future<LinkPreviewState> previewFor(String url) {
-      final bloc = LinkPreviewBloc(buildRepository());
+      final bloc = LinkPreviewBloc(buildNoteRepository());
       addTearDown(bloc.close);
       bloc.add(LinkPreviewEvent.requested(url));
 
@@ -173,8 +110,8 @@ void main() {
 
       expect(
         state,
-        isA<LoadedLinkPreviewState>().having(
-          (loaded) => loaded.preview.host,
+        isA<SuccessLinkPreviewState>().having(
+          (success) => success.preview.host,
           'host',
           'example.com',
         ),

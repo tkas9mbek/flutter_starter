@@ -16,13 +16,11 @@ String _diagnostic(String rule, String severity, String file, int line) =>
     '"end":{"offset":9,"line":$line,"column":9}}},'
     '"problemMessage":"Message of $rule."}';
 
-/// `dart run custom_lint --format json`, with the progress line it prints
-/// before the document.
+// `dart run custom_lint --format json`, with the progress line it prints before the document.
 final _customLintJson =
     'Analyzing...\n{"version":1,"diagnostics":[${[_diagnostic('class_size_warning', 'INFO', 'lib/a/big.dart', 3), _diagnostic('class_size_warning', 'INFO', 'lib/b/big.dart', 5), _diagnostic('avoid_mutable_bloc_fields', 'ERROR', 'lib/c/c_bloc.dart', 7), _diagnostic('blank_line_before_return', 'INFO', 'lib/a/big.dart', 9)].join(',')}]}';
 
-/// `flutter analyze`: one line printed twice (root and package both analyze
-/// the file) and a starter_lints rule the analyzer plugin echoes.
+// `flutter analyze`: one line printed twice (root and package both analyze it) and a rule the analyzer plugin echoes.
 const _analyzeText = '''
 Analyzing repo...
 

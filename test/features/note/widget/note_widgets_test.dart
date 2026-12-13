@@ -1,7 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:starter/features/note/model/note.dart';
@@ -13,16 +12,13 @@ import 'package:starter/features/note/ui/feed/widget/note_kind_filter_chips.dart
 import 'package:starter/features/note/ui/feed/widget/notes_feed_list.dart';
 import 'package:starter/features/note/ui/feed/widget/notes_feed_loading_skeleton.dart';
 import 'package:starter/features/note/ui/feed/widget/notes_feed_status_body.dart';
-import 'package:starter/l10n/generated/l10n.dart';
 import 'package:starter_toolkit/data/exceptions/app_exception.dart';
 import 'package:starter_toolkit/data/model/paginated_list_items.dart';
-import 'package:starter_toolkit/l10n/generated/l10n.dart';
 import 'package:starter_toolkit/utils/bloc/bloc_load_state.dart';
 import 'package:starter_toolkit/utils/bloc/paginated_data.dart';
-import 'package:starter_uikit/l10n/generated/l10n.dart';
-import 'package:starter_uikit/theme/theme_provider.dart';
 import 'package:starter_uikit/widgets/status/failure_widget.dart';
 
+import '../../../support/pump.dart';
 import '../model/note_mock_models.dart';
 
 class _MockNotesFeedBloc extends MockBloc<NotesFeedEvent, NotesFeedState>
@@ -52,28 +48,8 @@ void main() {
     );
   });
 
-  Widget app(Widget child, {String language = 'en', double textScale = 1}) =>
-      MediaQuery(
-        data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
-        child: MaterialApp(
-          locale: Locale(language),
-          localizationsDelegates: const [
-            Localizer.delegate,
-            UikitLocalizer.delegate,
-            ToolkitLocalizer.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
-          supportedLocales: Localizer.delegate.supportedLocales,
-          home: ThemeProvider(
-            child: BlocProvider<NotesFeedBloc>.value(
-              value: bloc,
-              child: Scaffold(body: child),
-            ),
-          ),
-        ),
-      );
+  Widget provided(Widget child) =>
+      BlocProvider<NotesFeedBloc>.value(value: bloc, child: child);
 
   NotesFeedState results(
     PaginatedData<Note> data, {
@@ -120,7 +96,9 @@ void main() {
       cases.forEach(
         (name, build) =>
             testWidgets('$name builds in $language', (tester) async {
-              await tester.pumpWidget(app(build(), language: language));
+              await tester.pumpWidget(
+                wrapWidget(provided(build()), language: language),
+              );
               await tester.pumpAndSettle();
 
               expect(tester.takeException(), isNull);
@@ -133,7 +111,10 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        app(const NotesFeedStatusBody(state: NotesFeedState())),
+        wrapWidget(
+          provided(const NotesFeedStatusBody(state: NotesFeedState())),
+          language: 'en',
+        ),
       );
       await tester.pump();
 
@@ -149,11 +130,14 @@ void main() {
       final sameDay = NoteMockModels.task.copyWith(id: 'same-day');
 
       await tester.pumpWidget(
-        app(
-          NotesFeedList(
-            data: _data([NoteMockModels.task, sameDay, NoteMockModels.event]),
-            loadMoreState: BlocLoadState.loaded,
+        wrapWidget(
+          provided(
+            NotesFeedList(
+              data: _data([NoteMockModels.task, sameDay, NoteMockModels.event]),
+              loadMoreState: BlocLoadState.loaded,
+            ),
           ),
+          language: 'en',
         ),
       );
       await tester.pumpAndSettle();
@@ -166,12 +150,15 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        app(
-          NotesFeedList(
-            data: _data([NoteMockModels.task], pagesCount: 2),
-            loadMoreState: BlocLoadState.failure,
-            loadMoreException: _exception,
+        wrapWidget(
+          provided(
+            NotesFeedList(
+              data: _data([NoteMockModels.task], pagesCount: 2),
+              loadMoreState: BlocLoadState.failure,
+              loadMoreException: _exception,
+            ),
           ),
+          language: 'en',
         ),
       );
       await tester.pumpAndSettle();
@@ -194,11 +181,14 @@ void main() {
         NoteKind? selected = NoteKind.task;
 
         await tester.pumpWidget(
-          app(
-            NoteKindFilterChips(
-              selected: NoteKind.task,
-              onSelected: (kind) => selected = kind,
+          wrapWidget(
+            provided(
+              NoteKindFilterChips(
+                selected: NoteKind.task,
+                onSelected: (kind) => selected = kind,
+              ),
             ),
+            language: 'en',
           ),
         );
         await tester.pumpAndSettle();
@@ -215,10 +205,13 @@ void main() {
         tester,
       ) async {
         await tester.pumpWidget(
-          app(
-            SingleChildScrollView(
-              child: NoteFeedTile(note: note, now: DateTime(2025, 1, 25)),
+          wrapWidget(
+            provided(
+              SingleChildScrollView(
+                child: NoteFeedTile(note: note, now: DateTime(2025, 1, 25)),
+              ),
             ),
+            language: 'en',
             textScale: 3,
           ),
         );

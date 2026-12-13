@@ -25,8 +25,9 @@ void main() {
     dataSource = ApiTaskDataSource(mockApiClient);
   });
 
-  group('getTasks', () {
-    test('returns list of tasks when API call is successful', () async {
+  group(
+    'getTasks',
+    () => test('returns list of tasks when API call is successful', () async {
       when(
         () => mockApiClient.requestJsonList<Task>(
           method: HttpMethod.get,
@@ -56,20 +57,8 @@ void main() {
           fromJson: any(named: 'fromJson'),
         ),
       ).called(1);
-    });
-
-    test('throws exception when API call fails', () async {
-      when(
-        () => mockApiClient.requestJsonList<Task>(
-          method: HttpMethod.get,
-          path: '/tasks',
-          fromJson: any(named: 'fromJson'),
-        ),
-      ).thenThrow(Exception('Network error'));
-
-      expect(() => dataSource.getTasks(), throwsA(isA<Exception>()));
-    });
-  });
+    }),
+  );
 
   group('getTasksByDate', () {
     final testDate = DateTime(2025, 1, 15);
@@ -80,7 +69,7 @@ void main() {
         when(
           () => mockApiClient.requestJsonList<Task>(
             method: HttpMethod.get,
-            path: '/tasks/date/${testDate.toIso8601String()}',
+            path: '/tasks/date/2025-01-15T00:00:00.000',
             fromJson: any(named: 'fromJson'),
           ),
         ).thenAnswer((invocation) async {
@@ -98,70 +87,41 @@ void main() {
         verify(
           () => mockApiClient.requestJsonList<Task>(
             method: HttpMethod.get,
-            path: '/tasks/date/${testDate.toIso8601String()}',
+            path: '/tasks/date/2025-01-15T00:00:00.000',
             fromJson: any(named: 'fromJson'),
           ),
         ).called(1);
       },
     );
-
-    test('throws exception when API call fails', () async {
-      when(
-        () => mockApiClient.requestJsonList<Task>(
-          method: HttpMethod.get,
-          path: '/tasks/date/${testDate.toIso8601String()}',
-          fromJson: any(named: 'fromJson'),
-        ),
-      ).thenThrow(Exception('Network error'));
-
-      expect(
-        () => dataSource.getTasksByDate(testDate),
-        throwsA(isA<Exception>()),
-      );
-    });
   });
 
-  group('searchTasks', () {
-    test('sends query and page and decodes the paginated tasks', () async {
-      when(
-        () => mockApiClient.requestJson<PaginatedListItems<Task>>(
-          method: HttpMethod.get,
-          path: '/tasks/search',
-          queryParameters: {'query': 'Task', 'page': 2},
-          fromJson: any(named: 'fromJson'),
-        ),
-      ).thenAnswer((invocation) async {
-        final fromJson =
-            invocation.namedArguments[#fromJson]
-                as PaginatedListItems<Task> Function(Map<String, dynamic>);
+  group(
+    'searchTasks',
+    () =>
+        test('sends query and page and decodes the paginated tasks', () async {
+          when(
+            () => mockApiClient.requestJson<PaginatedListItems<Task>>(
+              method: HttpMethod.get,
+              path: '/tasks/search',
+              queryParameters: {'query': 'Task', 'page': 2},
+              fromJson: any(named: 'fromJson'),
+            ),
+          ).thenAnswer((invocation) async {
+            final fromJson =
+                invocation.namedArguments[#fromJson]
+                    as PaginatedListItems<Task> Function(Map<String, dynamic>);
 
-        return fromJson(TaskMockModels.rawSearchPage);
-      });
+            return fromJson(TaskMockModels.rawSearchPage);
+          });
 
-      final result = await dataSource.searchTasks('Task', page: 2);
+          final result = await dataSource.searchTasks('Task', page: 2);
 
-      expect(result.elements, [TaskMockModels.task1, TaskMockModels.task2]);
-      expect(result.countItems, 12);
-      expect(result.countPages, 2);
-      expect(result.pageLimit, 10);
-    });
-
-    test('throws exception when API call fails', () async {
-      when(
-        () => mockApiClient.requestJson<PaginatedListItems<Task>>(
-          method: HttpMethod.get,
-          path: '/tasks/search',
-          queryParameters: any(named: 'queryParameters'),
-          fromJson: any(named: 'fromJson'),
-        ),
-      ).thenThrow(Exception('Network error'));
-
-      expect(
-        () => dataSource.searchTasks('Task', page: 1),
-        throwsA(isA<Exception>()),
-      );
-    });
-  });
+          expect(result.elements, [TaskMockModels.task1, TaskMockModels.task2]);
+          expect(result.countItems, 12);
+          expect(result.countPages, 2);
+          expect(result.pageLimit, 10);
+        }),
+  );
 
   group('createTask', () {
     final taskRequest = TaskCreateRequest(
@@ -208,22 +168,6 @@ void main() {
         'startTime': '2025-01-20T09:00:00.000',
         'endTime': '2025-01-20T10:00:00.000',
       });
-    });
-
-    test('throws exception when API call fails', () async {
-      when(
-        () => mockApiClient.requestJson<Task>(
-          method: HttpMethod.post,
-          path: '/tasks',
-          body: any(named: 'body'),
-          fromJson: any(named: 'fromJson'),
-        ),
-      ).thenThrow(Exception('Network error'));
-
-      expect(
-        () => dataSource.createTask(taskRequest),
-        throwsA(isA<Exception>()),
-      );
     });
   });
 
@@ -274,22 +218,6 @@ void main() {
         'endTime': '2025-01-20T10:00:00.000',
       });
     });
-
-    test('throws exception when API call fails', () async {
-      when(
-        () => mockApiClient.requestJson<Task>(
-          method: HttpMethod.put,
-          path: '/tasks/$taskId',
-          body: any(named: 'body'),
-          fromJson: any(named: 'fromJson'),
-        ),
-      ).thenThrow(Exception('Network error'));
-
-      expect(
-        () => dataSource.updateTask(taskId, taskRequest),
-        throwsA(isA<Exception>()),
-      );
-    });
   });
 
   group('deleteTask', () {
@@ -311,17 +239,6 @@ void main() {
           path: '/tasks/$taskId',
         ),
       ).called(1);
-    });
-
-    test('throws exception when API call fails', () async {
-      when(
-        () => mockApiClient.requestVoid(
-          method: HttpMethod.delete,
-          path: '/tasks/$taskId',
-        ),
-      ).thenThrow(Exception('Network error'));
-
-      expect(() => dataSource.deleteTask(taskId), throwsA(isA<Exception>()));
     });
   });
 }

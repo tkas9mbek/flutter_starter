@@ -7,7 +7,7 @@ const _allowlist = <String, String>{};
 
 bool _isBloc(ClassHeader header) => header.extendsAny({'Bloc', 'Cubit'});
 
-/// A3: blocs never depend on other blocs; the UI coordinates them.
+// A3: blocs never depend on other blocs; the UI coordinates them.
 Map<String, String> blocDependencies(FeatureScan scan) => {
   for (final (:importer, :imported) in scan.importEdges)
     if (importer.declares(_isBloc) &&

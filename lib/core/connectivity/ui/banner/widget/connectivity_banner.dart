@@ -3,8 +3,7 @@ import 'package:starter/core/connectivity/ui/banner/bloc/connectivity_cubit.dart
 import 'package:starter/l10n/generated/l10n.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
 
-/// Full-width strip saying the device is offline or back online; empty while
-/// [state] is hidden. Takes over the status-bar inset when it is the topmost.
+// Empty while state is hidden; takes over the status-bar inset when it is the topmost.
 class ConnectivityBanner extends StatelessWidget {
   const ConnectivityBanner({required this.state, super.key});
 

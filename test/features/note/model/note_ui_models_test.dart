@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:starter/features/note/model/note.dart';
 import 'package:starter/features/note/model/note_kind.dart';
-import 'package:starter/features/note/ui/feed/model/note_kind_ui_model.dart';
+import 'package:starter/features/note/ui/common/model/note_kind_ui_model.dart';
 import 'package:starter/features/note/ui/feed/model/note_row_ui_model.dart';
 import 'package:starter/l10n/generated/l10n.dart';
 

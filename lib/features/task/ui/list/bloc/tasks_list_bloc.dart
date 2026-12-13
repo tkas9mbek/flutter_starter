@@ -55,8 +55,7 @@ class TasksListBloc extends Bloc<TasksListEvent, TasksListState>
     return _load(emit);
   }
 
-  /// Reload without the loading state — the pull-to-refresh indicator is
-  /// already visible.
+  // No loading state: the pull-to-refresh indicator is already visible.
   Future<void> _onRefreshed(
     _RefreshedTasksListEvent event,
     Emitter<TasksListState> emit,

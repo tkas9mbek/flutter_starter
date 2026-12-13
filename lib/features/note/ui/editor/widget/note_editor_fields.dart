@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:starter/features/note/ui/editor/model/note_editor_field.dart';
 import 'package:starter/features/note/ui/editor/widget/note_editor_field_view.dart';
 
-// Lays out whatever fields the kind asked for, in its order.
 class NoteEditorFields extends StatelessWidget {
   const NoteEditorFields({
     required this.fields,

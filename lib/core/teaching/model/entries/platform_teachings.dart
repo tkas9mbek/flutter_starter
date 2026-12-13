@@ -1,4 +1,3 @@
-import 'package:starter/core/router/app_router.dart';
 import 'package:starter/core/teaching/model/teaching.dart';
 import 'package:starter/core/teaching/model/teaching_screen.dart';
 import 'package:starter/core/teaching/model/teaching_topic.dart';
@@ -18,7 +17,7 @@ const platformTeachings = <Teaching>[
       'packages/request_logger/lib/interceptor/log_redactor.dart',
       'packages/request_logger/test/log_redactor_test.dart',
     ],
-    screens: {TeachingScreen.settings},
+    screens: {TeachingScreen.profile},
   ),
   Teaching(
     id: 'request-log-capture',
@@ -35,7 +34,7 @@ const platformTeachings = <Teaching>[
       'packages/request_logger/lib/store/in_memory_request_log_store.dart',
       'lib/core/di/data_module.dart',
     ],
-    screens: {TeachingScreen.settings},
+    screens: {TeachingScreen.profile},
   ),
   Teaching(
     id: 'connectivity-banner',
@@ -53,7 +52,7 @@ const platformTeachings = <Teaching>[
       'lib/core/connectivity/data/mock/mock_connectivity_data_source.dart',
       'test/core/connectivity/integration/integration_test.dart',
     ],
-    screens: {TeachingScreen.settings},
+    screens: {TeachingScreen.profile},
   ),
   Teaching(
     id: 'cleartext-interceptor',
@@ -68,7 +67,7 @@ const platformTeachings = <Teaching>[
       'packages/starter_toolkit/lib/data/interceptor/cleartext_interceptor.dart',
       'lib/core/data/dio_provider.dart',
     ],
-    screens: {TeachingScreen.settings},
+    screens: {TeachingScreen.profile},
   ),
   Teaching(
     id: 'shared-token-refresh',
@@ -101,7 +100,6 @@ const platformTeachings = <Teaching>[
       'packages/starter_uikit/lib/widgets/screen/multi_bloc_refresh_indicator.dart',
     ],
     screens: {TeachingScreen.tasksList, TeachingScreen.calendar},
-    route: TasksListRoute(),
   ),
   Teaching(
     id: 'paginated-data-ops',

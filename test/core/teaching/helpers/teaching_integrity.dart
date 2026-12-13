@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:starter/core/teaching/model/teaching.dart';
 
-/// A rule ID is defined where it opens a Markdown table row: `| POLY-7 | …`.
+// A rule ID is defined where it opens a Markdown table row: `| POLY-7 | …`.
 final _ruleIdRow = RegExp(
   r'^\|\s*`?([A-Z]+-?\d+[a-z]?)`?\s*\|',
   multiLine: true,
@@ -13,7 +13,7 @@ Set<String> definedRuleIds(Iterable<String> markdowns) => {
     for (final match in _ruleIdRow.allMatches(markdown)) match.group(1)!,
 };
 
-/// Rule IDs from `docs/ai-context/*.md` and `AGENTS.md` of the package the tests run in.
+// Rule IDs from `docs/ai-context/*.md` and `AGENTS.md` of the package the tests run in.
 Set<String> readDefinedRuleIds() => definedRuleIds([
   ...Directory('docs/ai-context')
       .listSync()

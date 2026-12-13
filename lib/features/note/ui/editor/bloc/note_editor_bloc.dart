@@ -17,8 +17,7 @@ class NoteEditorBloc extends Bloc<NoteEditorEvent, NoteEditorState> {
 
   final NoteRepository _repository;
 
-  // Loading comes first even for a request that fails the rules, so the same
-  // issues twice in a row still reach the listener as a new state.
+  // Loading first even for a request that breaks the rules, so the same issues twice still reach the listener.
   Future<void> _onSubmitted(
     _SubmittedNoteEditorEvent event,
     Emitter<NoteEditorState> emit,

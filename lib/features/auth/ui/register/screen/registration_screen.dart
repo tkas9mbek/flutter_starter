@@ -10,6 +10,7 @@ import 'package:starter/features/auth/ui/register/bloc/registration_bloc.dart';
 import 'package:starter/features/auth/ui/register/model/registration_form.dart';
 import 'package:starter/features/auth/ui/register/widget/registration_body.dart';
 import 'package:starter_uikit/widgets/form/app_form.dart';
+import 'package:starter_uikit/widgets/status/notification_snack_bar.dart';
 
 @RoutePage()
 class RegistrationScreen extends StatefulWidget {
@@ -33,7 +34,15 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
   Widget build(BuildContext context) {
     return BlocProvider<RegistrationBloc>(
       create: (context) => getIt<RegistrationBloc>(),
-      child: BlocBuilder<RegistrationBloc, RegistrationState>(
+      child: BlocConsumer<RegistrationBloc, RegistrationState>(
+        listener: (context, state) {
+          if (state case FailureRegistrationState(:final exception)) {
+            NotificationSnackBar.showExceptionMessage(
+              context,
+              exception: exception,
+            );
+          }
+        },
         builder: (context, state) => AppForm(
           key: formKey,
           child: DevModeActivator(
@@ -43,6 +52,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                 screen: TeachingScreen.registration,
               ),
               body: RegistrationBody(
+                loading: state.isLoading,
                 onLoginTap: () => context.router.replace(const LoginRoute()),
                 onRegisterPressed: () => onSubmitted(context),
               ),

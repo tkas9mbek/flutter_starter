@@ -7,8 +7,7 @@ import 'package:starter/l10n/generated/l10n.dart';
 import 'package:starter_uikit/widgets/form/app_form.dart';
 import 'package:starter_uikit/widgets/form/app_text_field.dart';
 
-// The URL input plus its preview; the preview is fetched when the field
-// loses focus, not on every keystroke.
+// The preview is fetched when the field loses focus, not on every keystroke.
 class NoteUrlField extends StatefulWidget {
   const NoteUrlField({this.validators, this.onChanged, super.key});
 

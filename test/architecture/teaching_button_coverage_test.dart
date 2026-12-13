@@ -16,7 +16,7 @@ final _teachingButtonScreen = RegExp(
   r'TeachingButton\(\s*screen:\s*TeachingScreen\.(\w+)',
 );
 
-/// Every routed screen explains itself in dev builds.
+// Every routed screen explains itself in dev builds.
 Map<String, String> screensWithoutWhyButton(FeatureScan scan) => {
   for (final file in scan.files)
     if (file.inFolder('screen') &&
@@ -25,7 +25,7 @@ Map<String, String> screensWithoutWhyButton(FeatureScan scan) => {
       file.path: '@RoutePage screen without a TeachingButton',
 };
 
-/// The [TeachingScreen] names some `TeachingButton(screen: …)` in [sources] uses.
+// The TeachingScreen names some `TeachingButton(screen: …)` in sources uses.
 Set<String> screensWithButton(Iterable<String> sources) => {
   for (final source in sources)
     for (final match in _teachingButtonScreen.allMatches(source))

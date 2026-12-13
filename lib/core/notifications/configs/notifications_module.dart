@@ -9,10 +9,10 @@ import 'package:starter/core/notifications/data/firebase_messaging_data_source.d
 import 'package:starter/core/notifications/data/mock/mock_messaging_data_source.dart';
 import 'package:starter/core/notifications/data/mock/mock_push_token_data_source.dart';
 import 'package:starter/core/notifications/domain/messaging_data_source.dart';
+import 'package:starter/core/notifications/domain/push_navigation_resolver.dart';
 import 'package:starter/core/notifications/domain/push_notification_repository.dart';
 import 'package:starter/core/notifications/domain/push_token_data_source.dart';
 import 'package:starter/core/notifications/domain/push_token_repository.dart';
-import 'package:starter/core/notifications/push_navigation_resolver.dart';
 import 'package:starter_toolkit/data/client/api_client.dart';
 import 'package:starter_toolkit/data/repository_executor/raw_repository_executor.dart';
 import 'package:starter_toolkit/data/repository_executor/repository_executor_extensions.dart';
@@ -55,7 +55,10 @@ class NotificationsModule extends AppModule {
         ),
       )
       ..registerLazySingleton<PushNotificationRepository>(
-        () => PushNotificationRepository(getIt<MessagingDataSource>()),
+        () => PushNotificationRepository(
+          const RawRepositoryExecutor().withErrorHandling(),
+          getIt<MessagingDataSource>(),
+        ),
       )
       ..registerLazySingleton<PushTokenRepository>(
         () => PushTokenRepository(

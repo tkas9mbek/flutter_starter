@@ -1,4 +1,3 @@
-import 'package:starter/core/router/app_router.dart';
 import 'package:starter/core/teaching/model/teaching.dart';
 import 'package:starter/core/teaching/model/teaching_screen.dart';
 import 'package:starter/core/teaching/model/teaching_topic.dart';
@@ -21,7 +20,6 @@ const noteAttachmentTeachings = <Teaching>[
       'lib/features/note/configs/note_module.dart',
     ],
     screens: {TeachingScreen.noteEditor},
-    route: NotesFeedRoute(),
   ),
   Teaching(
     id: 'attachment-kind-strategy',
@@ -35,11 +33,10 @@ const noteAttachmentTeachings = <Teaching>[
     sources: [
       'lib/features/note/model/note_attachment_strategy.dart',
       'lib/features/note/model/note_attachment_kind.dart',
-      'lib/features/note/ui/editor/model/note_attachment_kind_ui_model.dart',
+      'lib/features/note/ui/common/model/note_attachment_kind_ui_model.dart',
       'lib/features/note/data/api_note_data_source.dart',
     ],
     screens: {TeachingScreen.noteEditor, TeachingScreen.noteDetails},
-    route: NotesFeedRoute(),
   ),
   Teaching(
     id: 'attachment-upload-progress',
@@ -56,7 +53,6 @@ const noteAttachmentTeachings = <Teaching>[
       'lib/features/note/ui/editor/bloc/note_attachments_bloc.dart',
     ],
     screens: {TeachingScreen.noteEditor},
-    route: NotesFeedRoute(),
   ),
   Teaching(
     id: 'attachment-upload-request-log',
@@ -87,6 +83,5 @@ const noteAttachmentTeachings = <Teaching>[
       'lib/features/note/ui/editor/bloc/note_attachments_bloc.dart',
     ],
     screens: {TeachingScreen.noteEditor},
-    route: NotesFeedRoute(),
   ),
 ];

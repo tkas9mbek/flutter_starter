@@ -25,11 +25,11 @@ extension DioProxy on Dio {
       throw UnsupportedError('Cannot use a proxy with ${adapter.runtimeType}');
     }
 
-    // The proxy re-signs TLS with its own CA, so certificates are trusted only on this debug-only path.
-    // A short idle timeout keeps pooled CONNECT tunnels from stranding queued HTTPS requests.
     adapter.createHttpClient = () => HttpClient()
+      // A short idle timeout keeps pooled CONNECT tunnels from stranding queued HTTPS requests.
       ..idleTimeout = const Duration(seconds: 3)
       ..findProxy = ((_) => 'PROXY $proxyUrl')
+      // The proxy re-signs TLS with its own CA, so certificates are trusted only on this debug-only path.
       ..badCertificateCallback = ((_, _, _) => true);
   }
 }

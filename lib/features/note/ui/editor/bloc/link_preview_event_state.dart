@@ -13,8 +13,8 @@ sealed class LinkPreviewState with _$LinkPreviewState {
 
   const factory LinkPreviewState.loading() = LoadingLinkPreviewState;
 
-  const factory LinkPreviewState.loaded(LinkPreview preview) =
-      LoadedLinkPreviewState;
+  const factory LinkPreviewState.success(LinkPreview preview) =
+      SuccessLinkPreviewState;
 
   const factory LinkPreviewState.failure(AppException exception) =
       FailureLinkPreviewState;

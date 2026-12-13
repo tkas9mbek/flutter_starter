@@ -12,25 +12,37 @@ import 'package:starter_toolkit/data/exceptions/app_exception.dart';
 
 class MockFlutterSecureStorage extends Mock implements FlutterSecureStorage {}
 
-/// Failure-branch double: writes throw, reads succeed so the cubit is still constructible
-/// (`EnvironmentCubit` reads the environment in its initializer).
+// Writes throw; reads succeed, so EnvironmentCubit, which reads in its initializer, can still be built.
 class _ThrowingEnvironmentDataSource implements EnvironmentDataSource {
   @override
   String? getEnvName() => null;
 
   @override
-  Future<void> saveEnvName(String url) async =>
+  Future<void> saveEnvName(String name) async =>
       throw const DevelopmentException();
 
   @override
   Future<void> clearSecureStorage() async => throw const DevelopmentException();
 }
 
-/// Integration tests: EnvironmentCubit → EnvironmentRepository → LocalEnvironmentDataSource → SharedPreferences (in-memory)
-///
-/// Tests the full flow from Cubit through Repository and DataSource using in-memory SharedPreferences.
-/// FlutterSecureStorage is mocked as it's a native plugin.
+// Cubit → EnvironmentRepository → LocalEnvironmentDataSource → in-memory SharedPreferences; secure storage mocked.
 void main() {
+  // The template's dev() and prod() still point at example.com, which a switch refuses.
+  const devEnvironment = AppEnvironment(
+    name: 'dev',
+    baseApiUrl: 'https://dev.api.test/api',
+    baseUrl: 'https://dev.api.test',
+    showBanner: true,
+    useMock: false,
+  );
+  const prodEnvironment = AppEnvironment(
+    name: 'prod',
+    baseApiUrl: 'https://api.test/api',
+    baseUrl: 'https://api.test',
+    showBanner: false,
+    useMock: false,
+  );
+
   late EnvironmentDataSource environmentDataSource;
   late EnvironmentRepository environmentRepository;
   late SharedPreferences sharedPreferences;
@@ -67,8 +79,8 @@ void main() {
     blocTest<EnvironmentCubit, AppEnvironment>(
       'completes full flow: Cubit → Repository → DataSource → SharedPreferences (Dev)',
       build: () => environmentCubit,
-      act: (cubit) => cubit.setEnvironment(AppEnvironment.dev()),
-      expect: () => [AppEnvironment.dev()],
+      act: (cubit) => cubit.setEnvironment(devEnvironment),
+      expect: () => [devEnvironment],
       verify: (_) {
         expect(sharedPreferences.getString('env_url_key'), 'dev');
         verify(() => mockSecureStorage.deleteAll()).called(1);
@@ -90,8 +102,8 @@ void main() {
     blocTest<EnvironmentCubit, AppEnvironment>(
       'completes full flow: Cubit → Repository → DataSource → SharedPreferences (Production)',
       build: () => environmentCubit,
-      act: (cubit) => cubit.setEnvironment(AppEnvironment.prod()),
-      expect: () => [AppEnvironment.prod()],
+      act: (cubit) => cubit.setEnvironment(prodEnvironment),
+      expect: () => [prodEnvironment],
       verify: (_) => expect(sharedPreferences.getString('env_url_key'), 'prod'),
     );
 
@@ -115,15 +127,11 @@ void main() {
       'switches between environments multiple times',
       build: () => environmentCubit,
       act: (cubit) async {
-        await cubit.setEnvironment(AppEnvironment.dev());
-        await cubit.setEnvironment(AppEnvironment.prod());
+        await cubit.setEnvironment(devEnvironment);
+        await cubit.setEnvironment(prodEnvironment);
         await cubit.setEnvironment(AppEnvironment.mock());
       },
-      expect: () => [
-        AppEnvironment.dev(),
-        AppEnvironment.prod(),
-        AppEnvironment.mock(),
-      ],
+      expect: () => [devEnvironment, prodEnvironment, AppEnvironment.mock()],
       verify: (_) {
         final savedEnv = sharedPreferences.getString('env_url_key');
         expect(savedEnv, 'mock'); // Last value
@@ -152,11 +160,11 @@ void main() {
     blocTest<EnvironmentCubit, AppEnvironment>(
       'invokes callback when environment changes',
       build: () => environmentCubit,
-      act: (cubit) => cubit.setEnvironment(AppEnvironment.dev()),
-      expect: () => [AppEnvironment.dev()],
+      act: (cubit) => cubit.setEnvironment(devEnvironment),
+      expect: () => [devEnvironment],
       verify: (_) {
         expect(callbackInvoked, isTrue);
-        expect(callbackEnvironment, AppEnvironment.dev());
+        expect(callbackEnvironment, devEnvironment);
       },
     );
 
@@ -164,10 +172,10 @@ void main() {
       'invokes callback for each environment change',
       build: () => environmentCubit,
       act: (cubit) async {
-        await cubit.setEnvironment(AppEnvironment.prod());
+        await cubit.setEnvironment(prodEnvironment);
         await cubit.setEnvironment(AppEnvironment.mock());
       },
-      expect: () => [AppEnvironment.prod(), AppEnvironment.mock()],
+      expect: () => [prodEnvironment, AppEnvironment.mock()],
       verify: (_) {
         expect(callbackInvoked, isTrue);
         expect(callbackEnvironment, AppEnvironment.mock()); // Last value
@@ -182,24 +190,26 @@ void main() {
     setUp(() {
       callbackInvoked = false;
       environmentCubit = EnvironmentCubit(
-        EnvironmentRepository(_ThrowingEnvironmentDataSource(), (_) async {
-          callbackInvoked = true;
-        }),
+        EnvironmentRepository(
+          _ThrowingEnvironmentDataSource(),
+          (_) async => callbackInvoked = true,
+        ),
       );
     });
 
-    test('surfaces a data-source failure end-to-end', () async {
-      await expectLater(
-        environmentCubit.setEnvironment(AppEnvironment.dev()),
+    test(
+      'surfaces a data-source failure end-to-end',
+      () => expectLater(
+        environmentCubit.setEnvironment(devEnvironment),
         throwsA(isA<DevelopmentException>()),
-      );
-    });
+      ),
+    );
 
     test(
       'does not emit or notify when persisting the environment fails',
       () async {
         await expectLater(
-          environmentCubit.setEnvironment(AppEnvironment.dev()),
+          environmentCubit.setEnvironment(devEnvironment),
           throwsA(isA<DevelopmentException>()),
         );
 
@@ -207,5 +217,36 @@ void main() {
         expect(callbackInvoked, isFalse);
       },
     );
+  });
+
+  group('placeholder hosts', () {
+    var callbackInvoked = false;
+
+    setUp(() {
+      callbackInvoked = false;
+      environmentRepository = EnvironmentRepository(
+        environmentDataSource,
+        (_) async => callbackInvoked = true,
+      );
+    });
+
+    for (final environment in [AppEnvironment.dev(), AppEnvironment.prod()]) {
+      test(
+        'refuses ${environment.name} before persisting or reconfiguring',
+        () async {
+          final cubit = EnvironmentCubit(environmentRepository);
+
+          await expectLater(
+            cubit.setEnvironment(environment),
+            throwsA(isA<DevelopmentException>()),
+          );
+
+          expect(cubit.state, AppEnvironment.mock());
+          expect(sharedPreferences.getString('env_url_key'), isNull);
+          verifyNever(() => mockSecureStorage.deleteAll());
+          expect(callbackInvoked, isFalse);
+        },
+      );
+    }
   });
 }

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:developer';
 
 import 'package:bloc/bloc.dart';
+import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:starter/features/auth/domain/auth_repository.dart';
 import 'package:starter/features/auth/model/auth_status.dart';
@@ -46,7 +47,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     });
 
     on<_InitializedAuthEvent>(_onInitialized);
-    on<_LogoutRequestedAuthEvent>(_onLogoutRequested);
+    on<_LogoutRequestedAuthEvent>(_onLogoutRequested, transformer: droppable());
     on<_LoggedOutAuthEvent>(_onLoggedOut);
     on<_SignedInAuthEvent>(_onSignedIn);
   }
@@ -57,7 +58,14 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   Future<void> _onLogoutRequested(
     _LogoutRequestedAuthEvent event,
     Emitter<AuthState> emit,
-  ) => _authRepository.logout();
+  ) async {
+    try {
+      await _authRepository.logout();
+    } on AppException catch (exception) {
+      // The session is already gone from the UI; logged so a stuck keychain stays visible.
+      log('Sign-out storage wipe failed: ${exception.name}', name: 'AuthBloc');
+    }
+  }
 
   void _onLoggedOut(_LoggedOutAuthEvent event, Emitter<AuthState> emit) =>
       emit(const AuthState.unauthenticated());
@@ -84,9 +92,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
       return emit(const AuthState.unauthenticated());
     } on AppException catch (exception) {
-      // Fallback is deliberate: a failed local read must not block startup —
-      // the user simply signs in again. Logged so storage corruption stays
-      // visible instead of silently masquerading as "signed out".
+      // A failed local read must not block startup: the user signs in again, and the log keeps it visible.
       log('Startup auth check failed: ${exception.name}', name: 'AuthBloc');
 
       return emit(const AuthState.unauthenticated());

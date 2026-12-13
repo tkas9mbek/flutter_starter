@@ -35,7 +35,7 @@ class _NotesFeedSearchFieldState extends State<NotesFeedSearchField> {
       hint: Localizer.of(context).searchNotesHint,
       hasClearButton: true,
       textInputAction: TextInputAction.search,
-      prefix: SvgIcon(
+      prefixIcon: SvgIcon(
         UiSvgIcons.searchGlyph,
         size: 20,
         color: theme.textTertiary,

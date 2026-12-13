@@ -83,10 +83,7 @@ final _that = this;
 switch (_that) {
 case _RequestedRemoteConfigsEvent():
 return requested(_that);case _RefreshedRemoteConfigsEvent():
-return refreshed(_that);case _:
-  throw StateError('Unexpected subclass');
-
-}
+return refreshed(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -148,10 +145,7 @@ return refreshed();case _:
 switch (_that) {
 case _RequestedRemoteConfigsEvent():
 return requested();case _RefreshedRemoteConfigsEvent():
-return refreshed();case _:
-  throw StateError('Unexpected subclass');
-
-}
+return refreshed();}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -313,13 +307,13 @@ extension RemoteConfigsStatePatterns<T extends RemoteConfigEntry> on RemoteConfi
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _InitialRemoteConfigsState<T> value)?  initial,TResult Function( _LoadingRemoteConfigsState<T> value)?  loading,TResult Function( _SuccessRemoteConfigsState<T> value)?  success,TResult Function( _FailureRemoteConfigsState<T> value)?  failure,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( InitialRemoteConfigsState<T> value)?  initial,TResult Function( LoadingRemoteConfigsState<T> value)?  loading,TResult Function( SuccessRemoteConfigsState<T> value)?  success,TResult Function( FailureRemoteConfigsState<T> value)?  failure,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
-case _InitialRemoteConfigsState() when initial != null:
-return initial(_that);case _LoadingRemoteConfigsState() when loading != null:
-return loading(_that);case _SuccessRemoteConfigsState() when success != null:
-return success(_that);case _FailureRemoteConfigsState() when failure != null:
+case InitialRemoteConfigsState() when initial != null:
+return initial(_that);case LoadingRemoteConfigsState() when loading != null:
+return loading(_that);case SuccessRemoteConfigsState() when success != null:
+return success(_that);case FailureRemoteConfigsState() when failure != null:
 return failure(_that);case _:
   return orElse();
 
@@ -338,17 +332,14 @@ return failure(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _InitialRemoteConfigsState<T> value)  initial,required TResult Function( _LoadingRemoteConfigsState<T> value)  loading,required TResult Function( _SuccessRemoteConfigsState<T> value)  success,required TResult Function( _FailureRemoteConfigsState<T> value)  failure,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( InitialRemoteConfigsState<T> value)  initial,required TResult Function( LoadingRemoteConfigsState<T> value)  loading,required TResult Function( SuccessRemoteConfigsState<T> value)  success,required TResult Function( FailureRemoteConfigsState<T> value)  failure,}){
 final _that = this;
 switch (_that) {
-case _InitialRemoteConfigsState():
-return initial(_that);case _LoadingRemoteConfigsState():
-return loading(_that);case _SuccessRemoteConfigsState():
-return success(_that);case _FailureRemoteConfigsState():
-return failure(_that);case _:
-  throw StateError('Unexpected subclass');
-
-}
+case InitialRemoteConfigsState():
+return initial(_that);case LoadingRemoteConfigsState():
+return loading(_that);case SuccessRemoteConfigsState():
+return success(_that);case FailureRemoteConfigsState():
+return failure(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -362,13 +353,13 @@ return failure(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _InitialRemoteConfigsState<T> value)?  initial,TResult? Function( _LoadingRemoteConfigsState<T> value)?  loading,TResult? Function( _SuccessRemoteConfigsState<T> value)?  success,TResult? Function( _FailureRemoteConfigsState<T> value)?  failure,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( InitialRemoteConfigsState<T> value)?  initial,TResult? Function( LoadingRemoteConfigsState<T> value)?  loading,TResult? Function( SuccessRemoteConfigsState<T> value)?  success,TResult? Function( FailureRemoteConfigsState<T> value)?  failure,}){
 final _that = this;
 switch (_that) {
-case _InitialRemoteConfigsState() when initial != null:
-return initial(_that);case _LoadingRemoteConfigsState() when loading != null:
-return loading(_that);case _SuccessRemoteConfigsState() when success != null:
-return success(_that);case _FailureRemoteConfigsState() when failure != null:
+case InitialRemoteConfigsState() when initial != null:
+return initial(_that);case LoadingRemoteConfigsState() when loading != null:
+return loading(_that);case SuccessRemoteConfigsState() when success != null:
+return success(_that);case FailureRemoteConfigsState() when failure != null:
 return failure(_that);case _:
   return null;
 
@@ -388,10 +379,10 @@ return failure(_that);case _:
 
 @optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( T config)?  success,TResult Function( AppException exception)?  failure,required TResult orElse(),}) {final _that = this;
 switch (_that) {
-case _InitialRemoteConfigsState() when initial != null:
-return initial();case _LoadingRemoteConfigsState() when loading != null:
-return loading();case _SuccessRemoteConfigsState() when success != null:
-return success(_that.config);case _FailureRemoteConfigsState() when failure != null:
+case InitialRemoteConfigsState() when initial != null:
+return initial();case LoadingRemoteConfigsState() when loading != null:
+return loading();case SuccessRemoteConfigsState() when success != null:
+return success(_that.config);case FailureRemoteConfigsState() when failure != null:
 return failure(_that.exception);case _:
   return orElse();
 
@@ -412,14 +403,11 @@ return failure(_that.exception);case _:
 
 @optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( T config)  success,required TResult Function( AppException exception)  failure,}) {final _that = this;
 switch (_that) {
-case _InitialRemoteConfigsState():
-return initial();case _LoadingRemoteConfigsState():
-return loading();case _SuccessRemoteConfigsState():
-return success(_that.config);case _FailureRemoteConfigsState():
-return failure(_that.exception);case _:
-  throw StateError('Unexpected subclass');
-
-}
+case InitialRemoteConfigsState():
+return initial();case LoadingRemoteConfigsState():
+return loading();case SuccessRemoteConfigsState():
+return success(_that.config);case FailureRemoteConfigsState():
+return failure(_that.exception);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -435,10 +423,10 @@ return failure(_that.exception);case _:
 
 @optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( T config)?  success,TResult? Function( AppException exception)?  failure,}) {final _that = this;
 switch (_that) {
-case _InitialRemoteConfigsState() when initial != null:
-return initial();case _LoadingRemoteConfigsState() when loading != null:
-return loading();case _SuccessRemoteConfigsState() when success != null:
-return success(_that.config);case _FailureRemoteConfigsState() when failure != null:
+case InitialRemoteConfigsState() when initial != null:
+return initial();case LoadingRemoteConfigsState() when loading != null:
+return loading();case SuccessRemoteConfigsState() when success != null:
+return success(_that.config);case FailureRemoteConfigsState() when failure != null:
 return failure(_that.exception);case _:
   return null;
 
@@ -450,8 +438,8 @@ return failure(_that.exception);case _:
 /// @nodoc
 
 
-class _InitialRemoteConfigsState<T extends RemoteConfigEntry> extends RemoteConfigsState<T> {
-  const _InitialRemoteConfigsState(): super._();
+class InitialRemoteConfigsState<T extends RemoteConfigEntry> extends RemoteConfigsState<T> {
+  const InitialRemoteConfigsState(): super._();
   
 
 
@@ -461,7 +449,7 @@ class _InitialRemoteConfigsState<T extends RemoteConfigEntry> extends RemoteConf
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _InitialRemoteConfigsState<T>);
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is InitialRemoteConfigsState<T>);
 }
 
 
@@ -477,16 +465,16 @@ String toString() {
 }
 
 /// @nodoc
-class _$InitialRemoteConfigsStateCopyWith<T extends RemoteConfigEntry,$Res> implements $RemoteConfigsStateCopyWith<T, $Res> {
-_$InitialRemoteConfigsStateCopyWith(_InitialRemoteConfigsState<T> _, $Res Function(_InitialRemoteConfigsState<T>) __);
+class $InitialRemoteConfigsStateCopyWith<T extends RemoteConfigEntry,$Res> implements $RemoteConfigsStateCopyWith<T, $Res> {
+$InitialRemoteConfigsStateCopyWith(InitialRemoteConfigsState<T> _, $Res Function(InitialRemoteConfigsState<T>) __);
 }
 /// @nodoc
-class __$InitialRemoteConfigsStateCopyWithImpl<T extends RemoteConfigEntry,$Res>
-    implements _$InitialRemoteConfigsStateCopyWith<T, $Res> {
-  __$InitialRemoteConfigsStateCopyWithImpl(this._self, this._then);
+class _$InitialRemoteConfigsStateCopyWithImpl<T extends RemoteConfigEntry,$Res>
+    implements $InitialRemoteConfigsStateCopyWith<T, $Res> {
+  _$InitialRemoteConfigsStateCopyWithImpl(this._self, this._then);
 
-  final _InitialRemoteConfigsState<T> _self;
-  final $Res Function(_InitialRemoteConfigsState<T>) _then;
+  final InitialRemoteConfigsState<T> _self;
+  final $Res Function(InitialRemoteConfigsState<T>) _then;
 
 
 
@@ -496,8 +484,8 @@ class __$InitialRemoteConfigsStateCopyWithImpl<T extends RemoteConfigEntry,$Res>
 /// @nodoc
 
 
-class _LoadingRemoteConfigsState<T extends RemoteConfigEntry> extends RemoteConfigsState<T> {
-  const _LoadingRemoteConfigsState(): super._();
+class LoadingRemoteConfigsState<T extends RemoteConfigEntry> extends RemoteConfigsState<T> {
+  const LoadingRemoteConfigsState(): super._();
   
 
 
@@ -507,7 +495,7 @@ class _LoadingRemoteConfigsState<T extends RemoteConfigEntry> extends RemoteConf
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _LoadingRemoteConfigsState<T>);
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is LoadingRemoteConfigsState<T>);
 }
 
 
@@ -523,16 +511,16 @@ String toString() {
 }
 
 /// @nodoc
-class _$LoadingRemoteConfigsStateCopyWith<T extends RemoteConfigEntry,$Res> implements $RemoteConfigsStateCopyWith<T, $Res> {
-_$LoadingRemoteConfigsStateCopyWith(_LoadingRemoteConfigsState<T> _, $Res Function(_LoadingRemoteConfigsState<T>) __);
+class $LoadingRemoteConfigsStateCopyWith<T extends RemoteConfigEntry,$Res> implements $RemoteConfigsStateCopyWith<T, $Res> {
+$LoadingRemoteConfigsStateCopyWith(LoadingRemoteConfigsState<T> _, $Res Function(LoadingRemoteConfigsState<T>) __);
 }
 /// @nodoc
-class __$LoadingRemoteConfigsStateCopyWithImpl<T extends RemoteConfigEntry,$Res>
-    implements _$LoadingRemoteConfigsStateCopyWith<T, $Res> {
-  __$LoadingRemoteConfigsStateCopyWithImpl(this._self, this._then);
+class _$LoadingRemoteConfigsStateCopyWithImpl<T extends RemoteConfigEntry,$Res>
+    implements $LoadingRemoteConfigsStateCopyWith<T, $Res> {
+  _$LoadingRemoteConfigsStateCopyWithImpl(this._self, this._then);
 
-  final _LoadingRemoteConfigsState<T> _self;
-  final $Res Function(_LoadingRemoteConfigsState<T>) _then;
+  final LoadingRemoteConfigsState<T> _self;
+  final $Res Function(LoadingRemoteConfigsState<T>) _then;
 
 
 
@@ -542,8 +530,8 @@ class __$LoadingRemoteConfigsStateCopyWithImpl<T extends RemoteConfigEntry,$Res>
 /// @nodoc
 
 
-class _SuccessRemoteConfigsState<T extends RemoteConfigEntry> extends RemoteConfigsState<T> {
-  const _SuccessRemoteConfigsState(this.config): super._();
+class SuccessRemoteConfigsState<T extends RemoteConfigEntry> extends RemoteConfigsState<T> {
+  const SuccessRemoteConfigsState(this.config): super._();
   
 
  final  T config;
@@ -552,13 +540,13 @@ class _SuccessRemoteConfigsState<T extends RemoteConfigEntry> extends RemoteConf
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-_$SuccessRemoteConfigsStateCopyWith<T, _SuccessRemoteConfigsState<T>> get copyWith => __$SuccessRemoteConfigsStateCopyWithImpl<T, _SuccessRemoteConfigsState<T>>(this, _$identity);
+$SuccessRemoteConfigsStateCopyWith<T, SuccessRemoteConfigsState<T>> get copyWith => _$SuccessRemoteConfigsStateCopyWithImpl<T, SuccessRemoteConfigsState<T>>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SuccessRemoteConfigsState<T>&&const DeepCollectionEquality().equals(other.config, config));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SuccessRemoteConfigsState<T>&&const DeepCollectionEquality().equals(other.config, config));
 }
 
 
@@ -574,8 +562,8 @@ String toString() {
 }
 
 /// @nodoc
-abstract mixin class _$SuccessRemoteConfigsStateCopyWith<T extends RemoteConfigEntry,$Res> implements $RemoteConfigsStateCopyWith<T, $Res> {
-  factory _$SuccessRemoteConfigsStateCopyWith(_SuccessRemoteConfigsState<T> value, $Res Function(_SuccessRemoteConfigsState<T>) _then) = __$SuccessRemoteConfigsStateCopyWithImpl;
+abstract mixin class $SuccessRemoteConfigsStateCopyWith<T extends RemoteConfigEntry,$Res> implements $RemoteConfigsStateCopyWith<T, $Res> {
+  factory $SuccessRemoteConfigsStateCopyWith(SuccessRemoteConfigsState<T> value, $Res Function(SuccessRemoteConfigsState<T>) _then) = _$SuccessRemoteConfigsStateCopyWithImpl;
 @useResult
 $Res call({
  T config
@@ -586,17 +574,17 @@ $Res call({
 
 }
 /// @nodoc
-class __$SuccessRemoteConfigsStateCopyWithImpl<T extends RemoteConfigEntry,$Res>
-    implements _$SuccessRemoteConfigsStateCopyWith<T, $Res> {
-  __$SuccessRemoteConfigsStateCopyWithImpl(this._self, this._then);
+class _$SuccessRemoteConfigsStateCopyWithImpl<T extends RemoteConfigEntry,$Res>
+    implements $SuccessRemoteConfigsStateCopyWith<T, $Res> {
+  _$SuccessRemoteConfigsStateCopyWithImpl(this._self, this._then);
 
-  final _SuccessRemoteConfigsState<T> _self;
-  final $Res Function(_SuccessRemoteConfigsState<T>) _then;
+  final SuccessRemoteConfigsState<T> _self;
+  final $Res Function(SuccessRemoteConfigsState<T>) _then;
 
 /// Create a copy of RemoteConfigsState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') $Res call({Object? config = null,}) {
-  return _then(_SuccessRemoteConfigsState<T>(
+  return _then(SuccessRemoteConfigsState<T>(
 null == config ? _self.config : config // ignore: cast_nullable_to_non_nullable
 as T,
   ));
@@ -608,8 +596,8 @@ as T,
 /// @nodoc
 
 
-class _FailureRemoteConfigsState<T extends RemoteConfigEntry> extends RemoteConfigsState<T> {
-  const _FailureRemoteConfigsState(this.exception): super._();
+class FailureRemoteConfigsState<T extends RemoteConfigEntry> extends RemoteConfigsState<T> {
+  const FailureRemoteConfigsState(this.exception): super._();
   
 
  final  AppException exception;
@@ -618,13 +606,13 @@ class _FailureRemoteConfigsState<T extends RemoteConfigEntry> extends RemoteConf
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-_$FailureRemoteConfigsStateCopyWith<T, _FailureRemoteConfigsState<T>> get copyWith => __$FailureRemoteConfigsStateCopyWithImpl<T, _FailureRemoteConfigsState<T>>(this, _$identity);
+$FailureRemoteConfigsStateCopyWith<T, FailureRemoteConfigsState<T>> get copyWith => _$FailureRemoteConfigsStateCopyWithImpl<T, FailureRemoteConfigsState<T>>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _FailureRemoteConfigsState<T>&&(identical(other.exception, exception) || other.exception == exception));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is FailureRemoteConfigsState<T>&&(identical(other.exception, exception) || other.exception == exception));
 }
 
 
@@ -640,8 +628,8 @@ String toString() {
 }
 
 /// @nodoc
-abstract mixin class _$FailureRemoteConfigsStateCopyWith<T extends RemoteConfigEntry,$Res> implements $RemoteConfigsStateCopyWith<T, $Res> {
-  factory _$FailureRemoteConfigsStateCopyWith(_FailureRemoteConfigsState<T> value, $Res Function(_FailureRemoteConfigsState<T>) _then) = __$FailureRemoteConfigsStateCopyWithImpl;
+abstract mixin class $FailureRemoteConfigsStateCopyWith<T extends RemoteConfigEntry,$Res> implements $RemoteConfigsStateCopyWith<T, $Res> {
+  factory $FailureRemoteConfigsStateCopyWith(FailureRemoteConfigsState<T> value, $Res Function(FailureRemoteConfigsState<T>) _then) = _$FailureRemoteConfigsStateCopyWithImpl;
 @useResult
 $Res call({
  AppException exception
@@ -652,17 +640,17 @@ $Res call({
 
 }
 /// @nodoc
-class __$FailureRemoteConfigsStateCopyWithImpl<T extends RemoteConfigEntry,$Res>
-    implements _$FailureRemoteConfigsStateCopyWith<T, $Res> {
-  __$FailureRemoteConfigsStateCopyWithImpl(this._self, this._then);
+class _$FailureRemoteConfigsStateCopyWithImpl<T extends RemoteConfigEntry,$Res>
+    implements $FailureRemoteConfigsStateCopyWith<T, $Res> {
+  _$FailureRemoteConfigsStateCopyWithImpl(this._self, this._then);
 
-  final _FailureRemoteConfigsState<T> _self;
-  final $Res Function(_FailureRemoteConfigsState<T>) _then;
+  final FailureRemoteConfigsState<T> _self;
+  final $Res Function(FailureRemoteConfigsState<T>) _then;
 
 /// Create a copy of RemoteConfigsState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') $Res call({Object? exception = null,}) {
-  return _then(_FailureRemoteConfigsState<T>(
+  return _then(FailureRemoteConfigsState<T>(
 null == exception ? _self.exception : exception // ignore: cast_nullable_to_non_nullable
 as AppException,
   ));

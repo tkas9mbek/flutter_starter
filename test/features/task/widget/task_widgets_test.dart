@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:starter/features/task/model/task.dart';
 import 'package:starter/features/task/ui/calendar/widget/task_timeline_item_card.dart';
 import 'package:starter/features/task/ui/common/widget/delete_task_dialog.dart';
 import 'package:starter/features/task/ui/details/widget/task_details_content.dart';
 import 'package:starter/features/task/ui/list/widget/task_date_group_card.dart';
 import 'package:starter/features/task/ui/search/widget/recent_queries_list.dart';
+import 'package:starter/features/task/ui/search/widget/search_suggestions_list.dart';
 import 'package:starter/l10n/generated/l10n.dart';
 import 'package:starter_toolkit/l10n/generated/l10n.dart';
 import 'package:starter_uikit/l10n/generated/l10n.dart';
@@ -43,6 +45,64 @@ void main() {
         expect(find.text(date), findsOneWidget);
       });
     }
+  });
+
+  group('TaskDateGroupCard', () {
+    List<Task> tasks(int count) => [
+      for (var i = 0; i < count; i++) ...[
+        TaskMockModels.task1.copyWith(id: '$i'),
+      ],
+    ];
+
+    // 2030-05-10 is a Friday.
+    for (final (language, count, date, counter) in [
+      ('en', 1, 'Friday, May 10', '1 task'),
+      ('en', 2, 'Friday, May 10', '2 tasks'),
+      ('ru', 21, 'пятница, 10 мая', '21 задача'),
+      ('ru', 22, 'пятница, 10 мая', '22 задачи'),
+      ('ru', 25, 'пятница, 10 мая', '25 задач'),
+    ]) {
+      testWidgets('shows "$date" and "$counter" in $language', (tester) async {
+        await tester.pumpWidget(
+          _app(
+            language,
+            SingleChildScrollView(
+              child: TaskDateGroupCard(
+                date: DateTime(2030, 5, 10),
+                tasks: tasks(count),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text(date), findsOneWidget);
+        expect(find.text(counter), findsOneWidget);
+      });
+    }
+  });
+
+  group('SearchSuggestionsList', () {
+    testWidgets('shows every suggested task', (tester) async {
+      await tester.pumpWidget(
+        _app('en', SearchSuggestionsList(tasks: TaskMockModels.tasksForDate1)),
+      );
+      await tester.pumpAndSettle();
+
+      for (final task in TaskMockModels.tasksForDate1) {
+        expect(find.text(task.title), findsOneWidget);
+      }
+    });
+
+    testWidgets('says nothing was found for no suggestions', (tester) async {
+      await tester.pumpWidget(
+        _app('en', const SearchSuggestionsList(tasks: [])),
+      );
+      await tester.pumpAndSettle();
+
+      final context = tester.element(find.byType(SearchSuggestionsList));
+      expect(find.text(Localizer.of(context).noResultsFound), findsOneWidget);
+    });
   });
 
   group('DeleteTaskDialog', () {

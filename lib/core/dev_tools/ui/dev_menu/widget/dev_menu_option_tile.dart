@@ -4,7 +4,6 @@ import 'package:starter_uikit/theme/theme_provider.dart';
 import 'package:starter_uikit/widgets/media/svg_icon.dart';
 import 'package:starter_uikit/widgets/misc/app_list_tile.dart';
 
-/// A single-choice dev-menu row: a tick marks the [selected] option.
 class DevMenuOptionTile extends StatelessWidget {
   const DevMenuOptionTile({
     required this.title,

@@ -2,8 +2,7 @@ import 'lint_issue.dart';
 import 'lint_level.dart';
 import 'lint_rule_group.dart';
 
-/// Issues split by level (ERROR, WARNING, INFO), each level split by rule
-/// with the noisiest rule first.
+// Issues split by level, each level split by rule with the noisiest rule first.
 final class LintReport {
   LintReport(Iterable<LintIssue> issues, {this.levels = LintLevel.values})
     : _groups = {
@@ -11,21 +10,21 @@ final class LintReport {
           level: _byRule(issues.where((issue) => issue.level == level)),
       };
 
-  /// The levels to print, in [LintLevel] order.
+  // In LintLevel order.
   final List<LintLevel> levels;
   final Map<LintLevel, List<LintRuleGroup>> _groups;
 
-  /// True when the printed result holds an ERROR: the run exits with 1 then.
+  // The run then exits with 1.
   bool get hasErrors => count(LintLevel.error) > 0;
 
-  /// `ERROR n  WARNING n  INFO n` over the printed levels.
+  // `ERROR n  WARNING n  INFO n` over the printed levels.
   String get totals =>
       levels.map((level) => '${level.label} ${count(level)}').join('  ');
 
   int count(LintLevel level) =>
       (_groups[level] ?? []).fold(0, (sum, group) => sum + group.issues.length);
 
-  /// A `level:` section per level; with [summary], each rule's heading only.
+  // A `level:` section per level; with summary, each rule's heading only.
   String render({bool summary = false}) => levels
       .map((level) => '${level.name}:\n\n${_body(_groups[level]!, summary)}')
       .join('\n\n');

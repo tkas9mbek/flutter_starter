@@ -8,8 +8,6 @@ import 'package:starter_uikit/widgets/size/fill_remaining_scroll_view.dart';
 import 'package:starter_uikit/widgets/status/empty_information_body.dart';
 import 'package:starter_uikit/widgets/status/failure_widget.dart';
 
-/// Maps the task list's load state to the matching body view: date-grouped
-/// list, empty state, failure with retry, or loading skeleton.
 class TasksListStatusBody extends StatelessWidget {
   const TasksListStatusBody({required this.state, super.key});
 

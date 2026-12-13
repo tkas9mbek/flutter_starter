@@ -8,7 +8,7 @@ void main() {
   blocTest<DevTextScaleCubit, double>(
     'selected emits the picked factor',
     build: DevTextScaleCubit.new,
-    act: (cubit) => cubit.selected(1.3),
+    act: (cubit) => cubit.selectFactor(1.3),
     expect: () => [1.3],
   );
 }

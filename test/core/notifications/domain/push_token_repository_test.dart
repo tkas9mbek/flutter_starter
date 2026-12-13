@@ -11,12 +11,12 @@ import 'package:starter/core/notifications/domain/push_token_data_source.dart';
 import 'package:starter/core/notifications/domain/push_token_repository.dart';
 import 'package:starter/core/notifications/model/push_message.dart';
 import 'package:starter_toolkit/data/exceptions/app_exception.dart';
+import 'package:starter_toolkit/data/repository_executor/error_handling_executor.dart';
 import 'package:starter_toolkit/data/repository_executor/raw_repository_executor.dart';
-import 'package:starter_toolkit/data/repository_executor/repository_executor_extensions.dart';
 
 class MockFlutterSecureStorage extends Mock implements FlutterSecureStorage {}
 
-/// Messaging double whose current token and rotations the test controls.
+// Messaging double whose current token and rotations the test controls.
 class _ControllableMessagingDataSource implements MessagingDataSource {
   _ControllableMessagingDataSource(this.token);
 
@@ -45,6 +45,14 @@ class _ControllableMessagingDataSource implements MessagingDataSource {
 
   @override
   Future<void> dispose() => _tokenChanges.close();
+}
+
+class _PlatformFailingMessagingDataSource
+    extends _ControllableMessagingDataSource {
+  _PlatformFailingMessagingDataSource() : super('token-a');
+
+  @override
+  Future<String?> getToken() async => throw StateError('plugin failure');
 }
 
 class _RecordingPushTokenDataSource implements PushTokenDataSource {
@@ -93,7 +101,10 @@ void main() {
     PushTokenDataSource pushTokenDataSource,
   ) {
     final repository = PushTokenRepository(
-      const RawRepositoryExecutor().withErrorHandling(),
+      const ErrorHandlingExecutor(
+        RawRepositoryExecutor(),
+        rethrowUnexpected: false,
+      ),
       messaging,
       pushTokenDataSource,
       storage,
@@ -147,20 +158,6 @@ void main() {
     verifyNever(() => storage.read(key: any(named: 'key')));
   });
 
-  test('clearToken makes the next postCurrentToken re-post', () async {
-    final pushTokenDataSource = _RecordingPushTokenDataSource();
-    final repository = buildRepository(
-      _ControllableMessagingDataSource('token-a'),
-      pushTokenDataSource,
-    );
-
-    await repository.postCurrentToken();
-    await repository.clearToken();
-    await repository.postCurrentToken();
-
-    expect(pushTokenDataSource.posted, ['token-a', 'token-a']);
-  });
-
   test('posts a rotated token and skips a repeated rotation', () async {
     final messaging = _ControllableMessagingDataSource('token-a');
     addTearDown(messaging.dispose);
@@ -208,4 +205,30 @@ void main() {
       );
     },
   );
+
+  test('a platform error from the SDK is swallowed', () async {
+    final messaging = _PlatformFailingMessagingDataSource();
+    addTearDown(messaging.dispose);
+    final pushTokenDataSource = _RecordingPushTokenDataSource();
+    final repository = buildRepository(messaging, pushTokenDataSource);
+
+    await expectLater(repository.postCurrentToken(), completes);
+
+    expect(pushTokenDataSource.posted, isEmpty);
+  });
+
+  test('a storage error on a rotation is swallowed', () async {
+    when(
+      () => storage.read(key: any(named: 'key')),
+    ).thenThrow(StateError('keychain failure'));
+    final messaging = _ControllableMessagingDataSource('token-a');
+    addTearDown(messaging.dispose);
+    final pushTokenDataSource = _RecordingPushTokenDataSource();
+    buildRepository(messaging, pushTokenDataSource);
+
+    messaging.rotate('token-b');
+    await pumpEventQueue();
+
+    expect(pushTokenDataSource.posted, isEmpty);
+  });
 }

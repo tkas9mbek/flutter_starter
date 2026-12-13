@@ -85,11 +85,11 @@ class ApiNoteDataSource implements NoteDataSource {
   }) async {
     final strategy = NoteAttachmentStrategy.from(file.kind);
     final body = FormData.fromMap({
-      ...strategy.uploadFields(file),
+      ...strategy.buildUploadFields(file),
       'file': await MultipartFile.fromFile(
         file.path,
         filename: file.name,
-        contentType: DioMediaType.parse(strategy.contentTypeOf(file.name)),
+        contentType: DioMediaType.parse(strategy.detectContentType(file.name)),
       ),
     });
 

@@ -14,10 +14,8 @@ import 'package:starter/features/note/model/picked_attachment.dart';
 import 'package:starter/features/note/ui/editor/bloc/note_attachments_bloc.dart';
 import 'package:starter_test_support/dispatch_twice_while_held.dart';
 import 'package:starter_toolkit/data/exceptions/app_exception.dart';
-import 'package:starter_toolkit/data/repository_cache/in_memory_repository_cache.dart';
-import 'package:starter_toolkit/data/repository_executor/raw_repository_executor.dart';
-import 'package:starter_toolkit/data/repository_executor/repository_executor_extensions.dart';
 
+import '../data/build_note_repository.dart';
 import '../model/note_mock_models.dart';
 
 class _MockNoteRepository extends Mock implements NoteRepository {}
@@ -101,7 +99,7 @@ void main() {
         withUpload(const NoteAttachmentUploadStatus.uploading()),
         withUpload(const NoteAttachmentUploadStatus.uploading(progress: 0.5)),
         withUpload(const NoteAttachmentUploadStatus.uploading(progress: 1)),
-        withUpload(NoteAttachmentUploadStatus.done(attachment)),
+        withUpload(NoteAttachmentUploadStatus.success(attachment)),
       ],
       verify: (bloc) {
         expect(bloc.state.attachmentIds, [attachment.id]);
@@ -200,10 +198,21 @@ void main() {
           (i) => NoteAttachmentUpload(
             id: 'upload-$i',
             file: photo,
-            status: NoteAttachmentUploadStatus.done(attachment),
+            status: NoteAttachmentUploadStatus.success(attachment),
           ),
         ),
       ),
+      act: (bloc) => bloc.add(
+        const NoteAttachmentsEvent.pickRequested(NoteAttachmentKind.photo),
+      ),
+      expect: () => <NoteAttachmentsState>[],
+      verify: (_) => verifyNever(() => repository.pickAttachment(any())),
+    );
+
+    blocTest<NoteAttachmentsBloc, NoteAttachmentsState>(
+      'while an upload runs the picker is not opened',
+      build: () => NoteAttachmentsBloc(repository),
+      seed: () => withUpload(const NoteAttachmentUploadStatus.uploading()),
       act: (bloc) => bloc.add(
         const NoteAttachmentsEvent.pickRequested(NoteAttachmentKind.photo),
       ),
@@ -242,26 +251,120 @@ void main() {
       expect: () => [
         withUpload(const NoteAttachmentUploadStatus.uploading()),
         withUpload(
-          const NoteAttachmentUploadStatus.failed(NoInternetException()),
+          const NoteAttachmentUploadStatus.failure(NoInternetException()),
         ),
         withUpload(const NoteAttachmentUploadStatus.uploading()),
-        withUpload(NoteAttachmentUploadStatus.done(attachment)),
+        withUpload(NoteAttachmentUploadStatus.success(attachment)),
       ],
     );
 
     blocTest<NoteAttachmentsBloc, NoteAttachmentsState>(
       'only a failed upload is retried',
       build: () => NoteAttachmentsBloc(repository),
-      seed: () => withUpload(NoteAttachmentUploadStatus.done(attachment)),
+      seed: () => withUpload(NoteAttachmentUploadStatus.success(attachment)),
       act: (bloc) => bloc.add(const NoteAttachmentsEvent.retried('upload-1')),
       expect: () => <NoteAttachmentsState>[],
+    );
+
+    final video = photo.copyWith(
+      path: '/gallery/waves.mp4',
+      name: 'waves.mp4',
+      kind: NoteAttachmentKind.video,
+    );
+    late Completer<NoteAttachment> heldPhoto;
+
+    blocTest<NoteAttachmentsBloc, NoteAttachmentsState>(
+      'a retry of a second failed upload runs while the first one retries',
+      build: () {
+        heldPhoto = Completer<NoteAttachment>();
+        when(
+          () => repository.uploadAttachment(
+            photo,
+            onProgress: any(named: 'onProgress'),
+          ),
+        ).thenAnswer((_) => heldPhoto.future);
+        when(
+          () => repository.uploadAttachment(
+            video,
+            onProgress: any(named: 'onProgress'),
+          ),
+        ).thenAnswer((_) async => attachment);
+
+        return NoteAttachmentsBloc(repository);
+      },
+      seed: () => NoteAttachmentsState(
+        kinds: kinds,
+        pickCount: 2,
+        uploads: [
+          const NoteAttachmentUpload(
+            id: 'upload-1',
+            file: photo,
+            status: NoteAttachmentUploadStatus.failure(NoInternetException()),
+          ),
+          NoteAttachmentUpload(
+            id: 'upload-2',
+            file: video,
+            status: const NoteAttachmentUploadStatus.failure(
+              NoInternetException(),
+            ),
+          ),
+        ],
+      ),
+      act: (bloc) async {
+        bloc.add(const NoteAttachmentsEvent.retried('upload-1'));
+        await pumpEventQueue();
+        bloc.add(const NoteAttachmentsEvent.retried('upload-2'));
+        await pumpEventQueue();
+      },
+      verify: (bloc) {
+        verify(
+          () => repository.uploadAttachment(
+            video,
+            onProgress: any(named: 'onProgress'),
+          ),
+        ).called(1);
+        expect(bloc.state.attachmentIds, [attachment.id]);
+      },
+    );
+
+    blocTest<NoteAttachmentsBloc, NoteAttachmentsState>(
+      'a second retry of the same row while it uploads sends no second file',
+      build: () {
+        heldPhoto = Completer<NoteAttachment>();
+        when(
+          () => repository.uploadAttachment(
+            photo,
+            onProgress: any(named: 'onProgress'),
+          ),
+        ).thenAnswer((_) => heldPhoto.future);
+
+        return NoteAttachmentsBloc(repository);
+      },
+      seed: () => withUpload(
+        const NoteAttachmentUploadStatus.failure(NoInternetException()),
+      ),
+      act: (bloc) => dispatchTwiceWhileHeld(
+        bloc,
+        const NoteAttachmentsEvent.retried('upload-1'),
+        () => heldPhoto.complete(attachment),
+      ),
+      expect: () => [
+        withUpload(const NoteAttachmentUploadStatus.uploading()),
+        withUpload(NoteAttachmentUploadStatus.success(attachment)),
+      ],
+      verify: (_) => verify(
+        () => repository.uploadAttachment(
+          photo,
+          onProgress: any(named: 'onProgress'),
+        ),
+      ).called(1),
     );
   });
 
   blocTest<NoteAttachmentsBloc, NoteAttachmentsState>(
     'removed() drops the entry and its id',
     build: () => NoteAttachmentsBloc(repository),
-    seed: () => withUpload(NoteAttachmentUploadStatus.done(attachment)),
+    seed: () => withUpload(NoteAttachmentUploadStatus.success(attachment)),
     act: (bloc) => bloc.add(const NoteAttachmentsEvent.removed('upload-1')),
     expect: () => [const NoteAttachmentsState(kinds: kinds, pickCount: 1)],
     verify: (bloc) => expect(bloc.state.attachmentIds, isEmpty),
@@ -286,17 +389,10 @@ void main() {
             onProgress: any(named: 'onProgress'),
           ),
         ).thenAnswer((_) => heldUpload.future);
-        final base = const RawRepositoryExecutor().withErrorHandling();
-        final noteRepository = NoteRepository(
-          readExecutor: base,
-          writeExecutor: base,
-          cache: InMemoryRepositoryCache(),
-          dataSource: dataSource,
-          attachmentPicker: picker,
-        );
-        addTearDown(noteRepository.dispose);
 
-        return NoteAttachmentsBloc(noteRepository);
+        return NoteAttachmentsBloc(
+          buildNoteRepository(dataSource: dataSource, attachmentPicker: picker),
+        );
       },
       act: (bloc) => dispatchTwiceWhileHeld(
         bloc,
@@ -305,7 +401,7 @@ void main() {
       ),
       expect: () => [
         withUpload(const NoteAttachmentUploadStatus.uploading()),
-        withUpload(NoteAttachmentUploadStatus.done(attachment)),
+        withUpload(NoteAttachmentUploadStatus.success(attachment)),
       ],
       verify: (_) {
         verify(() => picker.pick(NoteAttachmentKind.photo)).called(1);

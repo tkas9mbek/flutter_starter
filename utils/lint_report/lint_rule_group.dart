@@ -2,21 +2,19 @@ import 'lint_issue.dart';
 
 const _indent = '      ';
 
-/// The width the file list wraps at.
+// The width the file list wraps at.
 const _width = 100;
 
-/// The issues of one rule within one level.
+// The issues of one rule within one level.
 final class LintRuleGroup {
   LintRuleGroup(this.rule, this.issues);
 
   final String rule;
   final List<LintIssue> issues;
 
-  /// `rule (count)`, the group's first line.
   String get heading => '$rule (${issues.length})';
 
-  /// The [heading], then the files the rule fires in, wrapped at [_width]:
-  /// each file's shortest unique path suffix, `×n` when it fires n > 1 times.
+  // The heading, then each file's shortest unique path suffix, wrapped, with `×n` when the rule fires n > 1 times.
   List<String> render() {
     final counts = <String, int>{};
 
@@ -38,15 +36,14 @@ final class LintRuleGroup {
     return ['  $heading', ..._wrap(items)];
   }
 
-  /// Most issues first, then by rule name, so the noisiest rule leads.
+  // Most issues first, then by rule name, so the noisiest rule leads.
   static int byCountDescending(LintRuleGroup a, LintRuleGroup b) =>
       a.issues.length != b.issues.length
       ? b.issues.length.compareTo(a.issues.length)
       : a.rule.compareTo(b.rule);
 }
 
-/// [items] joined by `, ` over indented lines no wider than [_width], never
-/// splitting an item.
+// Items joined by `, ` over indented lines no wider than _width, never splitting an item.
 List<String> _wrap(List<String> items) {
   final lines = <String>[];
   var line = '';
@@ -70,8 +67,7 @@ List<String> _wrap(List<String> items) {
   ];
 }
 
-/// Every path's basename, grown by parent folders until no other path of
-/// the group shows the same label.
+// Every path's basename, grown by parent folders until no other path of the group shows the same label.
 Map<String, String> _labels(Iterable<String> paths) {
   final depths = {for (final path in paths) path: 1};
   String label(String path) {

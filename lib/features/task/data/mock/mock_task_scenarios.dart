@@ -48,7 +48,7 @@ abstract final class MockTaskScenarios {
     ];
   }
 
-  /// Updating an id that is not in the list is refused.
+  // Updating an id that is not in the list is refused.
   static AppException taskNotFound() =>
       const ServerException(statusCode: 404, message: 'Task not found');
 }

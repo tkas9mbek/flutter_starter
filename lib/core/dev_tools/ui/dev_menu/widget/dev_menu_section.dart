@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
 import 'package:starter_uikit/widgets/misc/grouped_rows_card.dart';
 
-/// A titled group of dev-menu rows.
 class DevMenuSection extends StatelessWidget {
   const DevMenuSection({
     required this.title,

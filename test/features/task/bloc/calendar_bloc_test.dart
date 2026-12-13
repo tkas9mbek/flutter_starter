@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:starter/features/task/domain/task_data_source.dart';
 import 'package:starter/features/task/domain/task_repository.dart';
+import 'package:starter/features/task/model/task.dart';
 import 'package:starter/features/task/ui/calendar/bloc/calendar_bloc.dart';
 import 'package:starter_toolkit/data/exceptions/app_exception.dart';
 import 'package:starter_toolkit/data/repository_executor/raw_repository_executor.dart';
@@ -26,11 +29,12 @@ void main() {
     calendarBloc = CalendarBloc(taskRepository);
   });
 
-  test('initial state has today as selectedDate and initial status', () {
+  test('initial state has the start of today as selectedDate', () {
     final now = DateTime.now();
-    expect(calendarBloc.state.selectedDate.year, equals(now.year));
-    expect(calendarBloc.state.selectedDate.month, equals(now.month));
-    expect(calendarBloc.state.selectedDate.day, equals(now.day));
+    expect(
+      calendarBloc.state.selectedDate,
+      DateTime(now.year, now.month, now.day),
+    );
     expect(calendarBloc.state.status, const CalendarStatus.initial());
   });
 
@@ -160,6 +164,75 @@ void main() {
     );
   });
 
+  group('overlapping loads', () {
+    final dayA = DateTime(2025, 1, 10);
+    final dayB = DateTime(2025, 1, 20);
+    late Completer<List<Task>> heldDayA;
+
+    blocTest<CalendarBloc, CalendarState>(
+      'drops a late answer for a day that is no longer selected',
+      build: () {
+        heldDayA = Completer<List<Task>>();
+        when(
+          () => mockDataSource.getTasksByDate(dayA),
+        ).thenAnswer((_) => heldDayA.future);
+        when(
+          () => mockDataSource.getTasksByDate(dayB),
+        ).thenAnswer((_) async => [TaskMockModels.task3]);
+
+        return calendarBloc;
+      },
+      act: (bloc) async {
+        bloc
+          ..add(CalendarEvent.dateSelected(dayA))
+          ..add(CalendarEvent.dateSelected(dayB));
+        await pumpEventQueue();
+        heldDayA.complete(TaskMockModels.tasksForDate1);
+        await pumpEventQueue();
+      },
+      expect: () => [
+        CalendarState(
+          selectedDate: dayA,
+          status: const CalendarStatus.loading(),
+        ),
+        CalendarState(
+          selectedDate: dayB,
+          status: const CalendarStatus.loading(),
+        ),
+        CalendarState(
+          selectedDate: dayB,
+          status: CalendarStatus.success(tasks: [TaskMockModels.task3]),
+        ),
+      ],
+    );
+
+    blocTest<CalendarBloc, CalendarState>(
+      'keeps only the day of a selected timestamp',
+      build: () {
+        when(
+          () => mockDataSource.getTasksByDate(dayA),
+        ).thenAnswer((_) async => []);
+
+        return calendarBloc;
+      },
+      act: (bloc) => bloc.add(
+        CalendarEvent.dateSelected(DateTime(2025, 1, 10, 23, 59, 30)),
+      ),
+      expect: () => [
+        CalendarState(
+          selectedDate: dayA,
+          status: const CalendarStatus.loading(),
+        ),
+        CalendarState(
+          selectedDate: dayA,
+          status: const CalendarStatus.success(tasks: []),
+        ),
+      ],
+      verify: (_) =>
+          verify(() => mockDataSource.getTasksByDate(dayA)).called(1),
+    );
+  });
+
   group('on refreshed() event', () {
     final initialDate = DateTime(2025, 1, 15);
 
@@ -219,6 +292,31 @@ void main() {
       ],
       verify: (_) =>
           verify(() => mockDataSource.getTasksByDate(initialDate)).called(1),
+    );
+
+    blocTest<CalendarBloc, CalendarState>(
+      'skips the loading state under the pull-to-refresh indicator',
+      build: () {
+        when(
+          () => mockDataSource.getTasksByDate(initialDate),
+        ).thenAnswer((_) async => [TaskMockModels.task1]);
+
+        return calendarBloc;
+      },
+      seed: () => CalendarState(
+        selectedDate: initialDate,
+        status: const CalendarStatus.success(tasks: []),
+      ),
+      act: (bloc) => bloc
+        ..refreshing = true
+        ..add(const CalendarEvent.refreshed()),
+      expect: () => [
+        CalendarState(
+          selectedDate: initialDate,
+          status: CalendarStatus.success(tasks: [TaskMockModels.task1]),
+        ),
+      ],
+      verify: (bloc) => expect(bloc.refreshing, isFalse),
     );
 
     blocTest<CalendarBloc, CalendarState>(

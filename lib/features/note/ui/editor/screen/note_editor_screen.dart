@@ -52,11 +52,10 @@ class _NoteEditorView extends StatefulWidget {
 class _NoteEditorViewState extends State<_NoteEditorView> {
   final formKey = GlobalKey<AppFormState>();
 
-  // Messages of the last rejected request, by field name. Field validators
-  // read them; any edit clears them, so a fixed field stops showing red.
+  // The last rejected request's messages by field name; validators read them, any edit clears them.
   final issueMessages = <String, String>{};
 
-  String? issueFor(String fieldName) => issueMessages[fieldName];
+  String? findIssue(String fieldName) => issueMessages[fieldName];
 
   void clearIssues() => issueMessages.clear();
 
@@ -139,7 +138,7 @@ class _NoteEditorViewState extends State<_NoteEditorView> {
             body: NoteEditorBody(
               fields: editor.fields,
               loading: state.isLoading,
-              issueFor: issueFor,
+              issueFor: findIssue,
               onEdited: clearIssues,
               onSubmitted: () => onSubmitted(editor),
             ),

@@ -13,7 +13,7 @@ class TaskTimelineItemCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = ThemeProvider.of(context).theme;
     final textStyles = ThemeProvider.of(context).textStyles;
-    final timeFormat = DateFormat('HH:mm');
+    final timeFormat = DateFormat.Hm();
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),

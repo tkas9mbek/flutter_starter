@@ -306,13 +306,13 @@ extension LinkPreviewStatePatterns on LinkPreviewState {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( IdleLinkPreviewState value)?  idle,TResult Function( LoadingLinkPreviewState value)?  loading,TResult Function( LoadedLinkPreviewState value)?  loaded,TResult Function( FailureLinkPreviewState value)?  failure,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( IdleLinkPreviewState value)?  idle,TResult Function( LoadingLinkPreviewState value)?  loading,TResult Function( SuccessLinkPreviewState value)?  success,TResult Function( FailureLinkPreviewState value)?  failure,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case IdleLinkPreviewState() when idle != null:
 return idle(_that);case LoadingLinkPreviewState() when loading != null:
-return loading(_that);case LoadedLinkPreviewState() when loaded != null:
-return loaded(_that);case FailureLinkPreviewState() when failure != null:
+return loading(_that);case SuccessLinkPreviewState() when success != null:
+return success(_that);case FailureLinkPreviewState() when failure != null:
 return failure(_that);case _:
   return orElse();
 
@@ -331,13 +331,13 @@ return failure(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( IdleLinkPreviewState value)  idle,required TResult Function( LoadingLinkPreviewState value)  loading,required TResult Function( LoadedLinkPreviewState value)  loaded,required TResult Function( FailureLinkPreviewState value)  failure,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( IdleLinkPreviewState value)  idle,required TResult Function( LoadingLinkPreviewState value)  loading,required TResult Function( SuccessLinkPreviewState value)  success,required TResult Function( FailureLinkPreviewState value)  failure,}){
 final _that = this;
 switch (_that) {
 case IdleLinkPreviewState():
 return idle(_that);case LoadingLinkPreviewState():
-return loading(_that);case LoadedLinkPreviewState():
-return loaded(_that);case FailureLinkPreviewState():
+return loading(_that);case SuccessLinkPreviewState():
+return success(_that);case FailureLinkPreviewState():
 return failure(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
@@ -352,13 +352,13 @@ return failure(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( IdleLinkPreviewState value)?  idle,TResult? Function( LoadingLinkPreviewState value)?  loading,TResult? Function( LoadedLinkPreviewState value)?  loaded,TResult? Function( FailureLinkPreviewState value)?  failure,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( IdleLinkPreviewState value)?  idle,TResult? Function( LoadingLinkPreviewState value)?  loading,TResult? Function( SuccessLinkPreviewState value)?  success,TResult? Function( FailureLinkPreviewState value)?  failure,}){
 final _that = this;
 switch (_that) {
 case IdleLinkPreviewState() when idle != null:
 return idle(_that);case LoadingLinkPreviewState() when loading != null:
-return loading(_that);case LoadedLinkPreviewState() when loaded != null:
-return loaded(_that);case FailureLinkPreviewState() when failure != null:
+return loading(_that);case SuccessLinkPreviewState() when success != null:
+return success(_that);case FailureLinkPreviewState() when failure != null:
 return failure(_that);case _:
   return null;
 
@@ -376,12 +376,12 @@ return failure(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  idle,TResult Function()?  loading,TResult Function( LinkPreview preview)?  loaded,TResult Function( AppException exception)?  failure,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  idle,TResult Function()?  loading,TResult Function( LinkPreview preview)?  success,TResult Function( AppException exception)?  failure,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case IdleLinkPreviewState() when idle != null:
 return idle();case LoadingLinkPreviewState() when loading != null:
-return loading();case LoadedLinkPreviewState() when loaded != null:
-return loaded(_that.preview);case FailureLinkPreviewState() when failure != null:
+return loading();case SuccessLinkPreviewState() when success != null:
+return success(_that.preview);case FailureLinkPreviewState() when failure != null:
 return failure(_that.exception);case _:
   return orElse();
 
@@ -400,12 +400,12 @@ return failure(_that.exception);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  idle,required TResult Function()  loading,required TResult Function( LinkPreview preview)  loaded,required TResult Function( AppException exception)  failure,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  idle,required TResult Function()  loading,required TResult Function( LinkPreview preview)  success,required TResult Function( AppException exception)  failure,}) {final _that = this;
 switch (_that) {
 case IdleLinkPreviewState():
 return idle();case LoadingLinkPreviewState():
-return loading();case LoadedLinkPreviewState():
-return loaded(_that.preview);case FailureLinkPreviewState():
+return loading();case SuccessLinkPreviewState():
+return success(_that.preview);case FailureLinkPreviewState():
 return failure(_that.exception);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -420,12 +420,12 @@ return failure(_that.exception);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  idle,TResult? Function()?  loading,TResult? Function( LinkPreview preview)?  loaded,TResult? Function( AppException exception)?  failure,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  idle,TResult? Function()?  loading,TResult? Function( LinkPreview preview)?  success,TResult? Function( AppException exception)?  failure,}) {final _that = this;
 switch (_that) {
 case IdleLinkPreviewState() when idle != null:
 return idle();case LoadingLinkPreviewState() when loading != null:
-return loading();case LoadedLinkPreviewState() when loaded != null:
-return loaded(_that.preview);case FailureLinkPreviewState() when failure != null:
+return loading();case SuccessLinkPreviewState() when success != null:
+return success(_that.preview);case FailureLinkPreviewState() when failure != null:
 return failure(_that.exception);case _:
   return null;
 
@@ -529,8 +529,8 @@ class _$LoadingLinkPreviewStateCopyWithImpl<$Res>
 /// @nodoc
 
 
-class LoadedLinkPreviewState implements LinkPreviewState {
-  const LoadedLinkPreviewState(this.preview);
+class SuccessLinkPreviewState implements LinkPreviewState {
+  const SuccessLinkPreviewState(this.preview);
   
 
  final  LinkPreview preview;
@@ -539,13 +539,13 @@ class LoadedLinkPreviewState implements LinkPreviewState {
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-$LoadedLinkPreviewStateCopyWith<LoadedLinkPreviewState> get copyWith => _$LoadedLinkPreviewStateCopyWithImpl<LoadedLinkPreviewState>(this, _$identity);
+$SuccessLinkPreviewStateCopyWith<SuccessLinkPreviewState> get copyWith => _$SuccessLinkPreviewStateCopyWithImpl<SuccessLinkPreviewState>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LoadedLinkPreviewState&&(identical(other.preview, preview) || other.preview == preview));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SuccessLinkPreviewState&&(identical(other.preview, preview) || other.preview == preview));
 }
 
 
@@ -554,15 +554,15 @@ int get hashCode => Object.hash(runtimeType,preview);
 
 @override
 String toString() {
-  return 'LinkPreviewState.loaded(preview: $preview)';
+  return 'LinkPreviewState.success(preview: $preview)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class $LoadedLinkPreviewStateCopyWith<$Res> implements $LinkPreviewStateCopyWith<$Res> {
-  factory $LoadedLinkPreviewStateCopyWith(LoadedLinkPreviewState value, $Res Function(LoadedLinkPreviewState) _then) = _$LoadedLinkPreviewStateCopyWithImpl;
+abstract mixin class $SuccessLinkPreviewStateCopyWith<$Res> implements $LinkPreviewStateCopyWith<$Res> {
+  factory $SuccessLinkPreviewStateCopyWith(SuccessLinkPreviewState value, $Res Function(SuccessLinkPreviewState) _then) = _$SuccessLinkPreviewStateCopyWithImpl;
 @useResult
 $Res call({
  LinkPreview preview
@@ -573,17 +573,17 @@ $LinkPreviewCopyWith<$Res> get preview;
 
 }
 /// @nodoc
-class _$LoadedLinkPreviewStateCopyWithImpl<$Res>
-    implements $LoadedLinkPreviewStateCopyWith<$Res> {
-  _$LoadedLinkPreviewStateCopyWithImpl(this._self, this._then);
+class _$SuccessLinkPreviewStateCopyWithImpl<$Res>
+    implements $SuccessLinkPreviewStateCopyWith<$Res> {
+  _$SuccessLinkPreviewStateCopyWithImpl(this._self, this._then);
 
-  final LoadedLinkPreviewState _self;
-  final $Res Function(LoadedLinkPreviewState) _then;
+  final SuccessLinkPreviewState _self;
+  final $Res Function(SuccessLinkPreviewState) _then;
 
 /// Create a copy of LinkPreviewState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') $Res call({Object? preview = null,}) {
-  return _then(LoadedLinkPreviewState(
+  return _then(SuccessLinkPreviewState(
 null == preview ? _self.preview : preview // ignore: cast_nullable_to_non_nullable
 as LinkPreview,
   ));

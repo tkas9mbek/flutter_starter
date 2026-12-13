@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:starter/core/notifications/domain/push_navigation_resolver.dart';
 import 'package:starter/core/notifications/model/push_message.dart';
-import 'package:starter/core/notifications/push_navigation_resolver.dart';
 
 void main() {
   const message = PushMessage(data: {'taskId': '42'}, wasOpened: true);

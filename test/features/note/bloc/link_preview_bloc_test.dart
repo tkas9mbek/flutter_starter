@@ -29,7 +29,7 @@ void main() {
 
   group('on requested() event', () {
     blocTest<LinkPreviewBloc, LinkPreviewState>(
-      'a valid URL emits [loading, loaded]',
+      'a valid URL emits [loading, success]',
       build: () {
         when(
           () => repository.getLinkPreview(url),
@@ -40,7 +40,7 @@ void main() {
       act: (bloc) => bloc.add(const LinkPreviewEvent.requested(' $url ')),
       expect: () => [
         const LinkPreviewState.loading(),
-        LinkPreviewState.loaded(NoteMockModels.linkPreview),
+        LinkPreviewState.success(NoteMockModels.linkPreview),
       ],
     );
 
@@ -57,7 +57,7 @@ void main() {
     blocTest<LinkPreviewBloc, LinkPreviewState>(
       'an invalid URL after a preview clears it',
       build: () => LinkPreviewBloc(repository),
-      seed: () => LinkPreviewState.loaded(NoteMockModels.linkPreview),
+      seed: () => LinkPreviewState.success(NoteMockModels.linkPreview),
       act: (bloc) => bloc.add(const LinkPreviewEvent.requested('oops')),
       expect: () => [const LinkPreviewState.idle()],
     );
@@ -83,7 +83,10 @@ void main() {
     );
 
     const otherUrl = 'https://dart.dev';
-    const otherPreview = LinkPreview(title: 'Dart', host: 'dart.dev');
+    final otherPreview = NoteMockModels.linkPreview.copyWith(
+      title: 'Dart',
+      host: 'dart.dev',
+    );
     late Completer<LinkPreview> heldFirst;
 
     blocTest<LinkPreviewBloc, LinkPreviewState>(
@@ -108,7 +111,7 @@ void main() {
       },
       expect: () => [
         const LinkPreviewState.loading(),
-        const LinkPreviewState.loaded(otherPreview),
+        LinkPreviewState.success(otherPreview),
       ],
     );
   });

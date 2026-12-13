@@ -5,8 +5,7 @@ import 'package:starter/features/note/ui/editor/model/note_editor_field.dart';
 import 'package:starter/features/note/ui/editor/model/note_editor_form.dart';
 import 'package:starter/l10n/generated/l10n.dart';
 
-// Per kind: which fields the editor shows and how the form becomes a request.
-// The screen asks for `fields` and `toRequest` and never checks the kind.
+// Per kind: the editor's fields and how the form becomes a request; the screen never checks the kind.
 sealed class NoteEditorUiModel {
   const NoteEditorUiModel({required this.title});
 
@@ -31,8 +30,7 @@ sealed class NoteEditorUiModel {
   @protected
   bool get supportsAttachments => false;
 
-  // Template method: title, then the kind's own fields, then the free text.
-  // A kind fills in the middle and cannot change the order.
+  // Template method: title, the kind's own fields, then free text; a kind fills the middle, never the order.
   @nonVirtual
   List<NoteEditorField> get fields => [
     NoteEditorField.title,

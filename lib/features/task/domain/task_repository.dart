@@ -14,8 +14,7 @@ class TaskRepository {
 
   final _changes = StreamController<void>.broadcast();
 
-  /// Fires after a task is created, updated or deleted, so every screen that
-  /// shows tasks can reload. Needs a single shared repository instance.
+  // Fires after a create, update or delete so task screens reload; needs one shared repository instance.
   Stream<void> get changes => _changes.stream;
 
   Future<List<Task>> getTasks() => _executor.execute(_dataSource.getTasks);

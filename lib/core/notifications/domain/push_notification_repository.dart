@@ -1,23 +1,23 @@
 import 'package:starter/core/notifications/domain/messaging_data_source.dart';
 import 'package:starter/core/notifications/model/push_message.dart';
+import 'package:starter_toolkit/data/repository_executor/repository_executor.dart';
 
-/// Receive-side facade: exposes incoming pushes and permission/topic control.
-/// Token registration lives in [PushTokenRepository].
+// Receive side only; PushTokenRepository registers the token.
 class PushNotificationRepository {
-  const PushNotificationRepository(this._messagingDataSource);
+  const PushNotificationRepository(
+    this._repositoryExecutor,
+    this._messagingDataSource,
+  );
 
+  final RepositoryExecutor _repositoryExecutor;
   final MessagingDataSource _messagingDataSource;
 
-  /// Foreground arrivals and taps. Filter on [PushMessage.wasOpened] to react
-  /// only to taps.
+  // Foreground arrivals and taps; filter on PushMessage.wasOpened to react only to taps.
   Stream<PushMessage> get messages => _messagingDataSource.messages;
 
-  /// The push that cold-started the app, if any.
   Future<PushMessage?> getInitialMessage() =>
-      _messagingDataSource.getInitialMessage();
+      _repositoryExecutor.execute(_messagingDataSource.getInitialMessage);
 
-  Future<void> requestPermission() => _messagingDataSource.requestPermission();
-
-  Future<void> subscribeToTopic(String topic) =>
-      _messagingDataSource.subscribeToTopic(topic);
+  Future<void> requestPermission() =>
+      _repositoryExecutor.execute(_messagingDataSource.requestPermission);
 }

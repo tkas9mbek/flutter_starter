@@ -9,10 +9,7 @@ import 'package:starter_toolkit/data/exceptions/app_exception.dart';
 part 'remote_configs_bloc.freezed.dart';
 part 'remote_configs_event_state.dart';
 
-/// Generic bloc that owns a single Firebase Remote Config entry of type [T].
-///
-/// Provide one per config you want to observe, e.g.
-/// `RemoteConfigsBloc<RemoteGeneralSettings>`.
+// One per observed config, e.g. `RemoteConfigsBloc<RemoteGeneralSettings>`.
 class RemoteConfigsBloc<T extends RemoteConfigEntry>
     extends Bloc<RemoteConfigsEvent, RemoteConfigsState<T>> {
   RemoteConfigsBloc(this._remoteConfigRepository)

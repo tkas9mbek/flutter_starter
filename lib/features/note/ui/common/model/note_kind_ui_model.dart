@@ -2,8 +2,7 @@ import 'package:starter/features/note/model/note_kind.dart';
 import 'package:starter/l10n/generated/l10n.dart';
 import 'package:starter_uikit/resources/resources.dart';
 
-// The one switch on NoteKind for its label and icon; the filter, the kind
-// picker and the details header read these fields instead of switching.
+// The one switch on NoteKind for label and icon; the filter, kind picker and details header read these fields.
 class NoteKindUiModel {
   const NoteKindUiModel({required this.label, required this.icon});
 

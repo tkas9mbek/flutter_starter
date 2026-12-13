@@ -23,4 +23,9 @@ sealed class OtpState with _$OtpState {
   const factory OtpState.failure(AppException exception) = FailureOtpState;
 
   bool get isLoading => this is LoadingOtpState;
+
+  bool get isCodeRejected => switch (this) {
+    FailureOtpState(exception: UnauthorizedException()) => true,
+    _ => false,
+  };
 }

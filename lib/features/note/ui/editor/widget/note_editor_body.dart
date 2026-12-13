@@ -7,7 +7,6 @@ import 'package:starter/l10n/generated/l10n.dart';
 import 'package:starter_uikit/widgets/button/app_elevated_button.dart';
 import 'package:starter_uikit/widgets/size/safe_vertical_box.dart';
 
-// The scrolling fields with the save button pinned below them.
 class NoteEditorBody extends StatelessWidget {
   const NoteEditorBody({
     required this.fields,

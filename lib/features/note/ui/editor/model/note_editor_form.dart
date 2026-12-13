@@ -69,11 +69,11 @@ class NoteEditorForm {
   // Untrimmed; the link editor cleans it.
   final String url;
 
-  DateTime? get startsAt => _onDate(startTime);
+  DateTime? get startsAt => _combineWithDate(startTime);
 
-  DateTime? get endsAt => _onDate(endTime);
+  DateTime? get endsAt => _combineWithDate(endTime);
 
-  DateTime? _onDate(TimeOfDay? time) {
+  DateTime? _combineWithDate(TimeOfDay? time) {
     final day = date;
     if (day == null || time == null) {
       return null;

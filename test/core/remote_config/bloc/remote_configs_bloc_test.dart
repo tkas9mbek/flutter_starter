@@ -8,11 +8,13 @@ import 'package:starter/core/remote_config/domain/remote_config_registry.dart';
 import 'package:starter/core/remote_config/domain/remote_config_repository.dart';
 import 'package:starter/core/remote_config/model/remote_config_entry.dart';
 import 'package:starter/core/remote_config/model/remote_general_settings.dart';
-import 'package:starter/core/remote_config/ui/bloc/remote_configs_bloc.dart';
+import 'package:starter/core/remote_config/ui/config/bloc/remote_configs_bloc.dart';
 import 'package:starter_toolkit/data/exceptions/app_exception.dart';
 import 'package:starter_toolkit/data/mock/mock_network_behavior.dart';
 import 'package:starter_toolkit/data/repository_executor/raw_repository_executor.dart';
 import 'package:starter_toolkit/data/repository_executor/repository_executor_extensions.dart';
+
+import '../model/remote_config_mock_models.dart';
 
 class _ThrowingRemoteConfigDataSource implements RemoteConfigDataSource {
   const _ThrowingRemoteConfigDataSource();
@@ -25,7 +27,7 @@ class _ThrowingRemoteConfigDataSource implements RemoteConfigDataSource {
       throw const NoInternetException();
 }
 
-/// Wraps the real twin and lets the test push a server-side change.
+// Wraps the real twin and lets the test push a server-side change.
 class _UpdatingRemoteConfigDataSource implements RemoteConfigDataSource {
   _UpdatingRemoteConfigDataSource(this._delegate);
 
@@ -46,16 +48,11 @@ class _UpdatingRemoteConfigDataSource implements RemoteConfigDataSource {
 }
 
 void main() {
-  const generalSettings = RemoteGeneralSettings(
-    appVersion: AppVersion(
-      minimal: AppVersionPlatform(ios: '1.0.0', android: '1.0.0'),
-      current: AppVersionPlatform(ios: '2.0.0', android: '2.0.0'),
-    ),
-  );
+  final generalSettings = RemoteConfigMockModels.generalSettings;
 
   final twin = MockRemoteConfigDataSource(
     RemoteConfigRegistry([
-      const RemoteConfigDescriptor<RemoteGeneralSettings>(
+      RemoteConfigDescriptor<RemoteGeneralSettings>(
         key: 'general',
         fromJson: RemoteGeneralSettings.fromJson,
         defaultValue: generalSettings,
@@ -88,8 +85,8 @@ void main() {
     'requested() emits [loading, success] with the registry value',
     build: () => buildBloc(twin),
     act: (bloc) => bloc.add(const RemoteConfigsEvent.requested()),
-    expect: () => const [
-      RemoteConfigsState<RemoteGeneralSettings>.loading(),
+    expect: () => [
+      const RemoteConfigsState<RemoteGeneralSettings>.loading(),
       RemoteConfigsState<RemoteGeneralSettings>.success(generalSettings),
     ],
   );
@@ -122,12 +119,11 @@ void main() {
       build: () => buildBloc(dataSource),
       act: (bloc) async {
         dataSource.publish();
-        // The update hops through the broadcast stream before the bloc's
-        // listener adds `refreshed()`; let it land before blocTest closes.
+        // Let the broadcast update reach the bloc's refreshed() before blocTest closes it.
         await pumpEventQueue();
       },
-      expect: () => const [
-        RemoteConfigsState<RemoteGeneralSettings>.loading(),
+      expect: () => [
+        const RemoteConfigsState<RemoteGeneralSettings>.loading(),
         RemoteConfigsState<RemoteGeneralSettings>.success(generalSettings),
       ],
     );
@@ -148,7 +144,7 @@ void main() {
       isTrue,
     );
     expect(
-      const RemoteConfigsState<RemoteGeneralSettings>.success(
+      RemoteConfigsState<RemoteGeneralSettings>.success(
         generalSettings,
       ).isLoading,
       isFalse,

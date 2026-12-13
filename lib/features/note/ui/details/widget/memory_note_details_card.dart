@@ -1,15 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:starter/features/note/model/note.dart';
 import 'package:starter/features/note/model/note_attachment.dart';
-import 'package:starter/features/note/ui/editor/model/note_attachment_kind_ui_model.dart';
+import 'package:starter/features/note/ui/common/model/note_attachment_kind_ui_model.dart';
 import 'package:starter/l10n/generated/l10n.dart';
 import 'package:starter_toolkit/utils/date/date_time_functions.dart';
 import 'package:starter_uikit/resources/resources.dart';
 import 'package:starter_uikit/widgets/misc/app_list_tile.dart';
 import 'package:starter_uikit/widgets/misc/grouped_rows_card.dart';
 
-// One row per attachment with its kind and size; opening the file is out of
-// scope.
+// One row per attachment with its kind and size; opening the file is out of scope.
 class MemoryNoteDetailsCard extends StatelessWidget {
   const MemoryNoteDetailsCard({required this.note, super.key});
 
@@ -53,7 +52,7 @@ class _AttachmentRow extends StatelessWidget {
     return AppListTile(
       icon: kindUi.icon,
       title: attachment.name,
-      subtitle: kindUi.summary(attachment.sizeBytes, localizer),
+      subtitle: kindUi.formatSummary(attachment.sizeBytes, localizer),
     );
   }
 }

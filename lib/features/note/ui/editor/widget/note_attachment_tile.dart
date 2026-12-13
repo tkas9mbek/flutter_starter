@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:starter/features/note/ui/common/model/note_attachment_kind_ui_model.dart';
 import 'package:starter/features/note/ui/editor/bloc/note_attachments_bloc.dart';
-import 'package:starter/features/note/ui/editor/model/note_attachment_kind_ui_model.dart';
 import 'package:starter/features/note/ui/editor/model/note_issue_ui_model.dart';
 import 'package:starter/l10n/generated/l10n.dart';
 import 'package:starter_uikit/resources/resources.dart';
@@ -10,8 +10,7 @@ import 'package:starter_uikit/widgets/media/svg_icon.dart';
 import 'package:starter_uikit/widgets/misc/app_list_tile.dart';
 import 'package:starter_uikit/widgets/misc/app_tap_area.dart';
 
-// One picked file; the only switch on its upload status. A failed upload
-// retries on tap; any finished row can be removed.
+// The only switch on the upload status.
 class NoteAttachmentTile extends StatelessWidget {
   const NoteAttachmentTile({
     required this.upload,
@@ -30,7 +29,7 @@ class NoteAttachmentTile extends StatelessWidget {
     final theme = ThemeProvider.of(context).theme;
     final file = upload.file;
     final kindUi = NoteAttachmentKindUiModel.from(file.kind, localizer);
-    final summary = kindUi.summary(file.sizeBytes, localizer);
+    final summary = kindUi.formatSummary(file.sizeBytes, localizer);
     final removeButton = AppTapArea(
       onTap: onRemove,
       semanticLabel: localizer.noteAttachmentRemove(file.name),
@@ -52,13 +51,13 @@ class NoteAttachmentTile extends StatelessWidget {
         value: localizer.noteAttachmentUploading((progress * 100).round()),
         loading: true,
       ),
-      DoneNoteAttachmentStatus() => AppListTile(
+      SuccessNoteAttachmentStatus() => AppListTile(
         icon: kindUi.icon,
         title: file.name,
         subtitle: summary,
         trailing: removeButton,
       ),
-      FailedNoteAttachmentStatus(:final exception) => AppListTile(
+      FailureNoteAttachmentStatus(:final exception) => AppListTile(
         icon: kindUi.icon,
         title: file.name,
         subtitle: ExceptionUiMapper(context).map(exception).snackbarDescription,

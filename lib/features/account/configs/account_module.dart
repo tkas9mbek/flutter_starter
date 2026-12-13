@@ -11,7 +11,7 @@ import 'package:starter_toolkit/data/mock/mock_network_behavior.dart';
 import 'package:starter_toolkit/data/repository_executor/raw_repository_executor.dart';
 import 'package:starter_toolkit/data/repository_executor/repository_executor_extensions.dart';
 
-class ProfileModule extends AppModule {
+class AccountModule extends AppModule {
   @override
   bool get requiresReconfiguration => true;
 

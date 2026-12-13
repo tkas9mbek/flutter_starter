@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:starter_uikit/widgets/media/svg_icon.dart';
 
-/// Finds [SvgIcon] widgets rendering the given `UiSvgIcons` asset [icon].
+// Finds SvgIcon widgets rendering the given `UiSvgIcons` asset.
 Finder findSvgIcon(String icon) => find.byWidgetPredicate(
   (widget) => widget is SvgIcon && widget.icon == icon,
 );

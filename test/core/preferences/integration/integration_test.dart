@@ -127,8 +127,7 @@ void main() {
       ),
     );
 
-    // The cubits fire writes with `unawaited`, so a write failure is only
-    // observable on the repository future, not on the emitted state.
+    // The cubits fire writes with `unawaited`, so a write failure shows on the repository future, not on the state.
     test(
       'a failing write surfaces on the repository future',
       () => expect(

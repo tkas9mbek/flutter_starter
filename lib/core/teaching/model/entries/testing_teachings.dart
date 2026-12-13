@@ -1,4 +1,5 @@
 import 'package:starter/core/teaching/model/teaching.dart';
+import 'package:starter/core/teaching/model/teaching_screen.dart';
 import 'package:starter/core/teaching/model/teaching_topic.dart';
 
 const testingTeachings = <Teaching>[
@@ -18,7 +19,7 @@ const testingTeachings = <Teaching>[
       'test/architecture/mock_twins_test.dart',
       'test/architecture/teaching_button_coverage_test.dart',
     ],
-    screens: {},
+    screens: {TeachingScreen.patterns},
   ),
   Teaching(
     id: 'lint-fixtures',

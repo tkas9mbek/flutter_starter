@@ -10,7 +10,7 @@ import 'package:starter/core/global/global_variables.dart';
 import 'package:starter/core/notifications/configs/notifications_module.dart';
 import 'package:starter/core/preferences/configs/settings_module.dart';
 import 'package:starter/core/remote_config/configs/remote_config_module.dart';
-import 'package:starter/features/account/configs/profile_module.dart';
+import 'package:starter/features/account/configs/account_module.dart';
 import 'package:starter/features/auth/configs/auth_module.dart';
 import 'package:starter/features/note/configs/note_module.dart';
 import 'package:starter/features/task/configs/task_module.dart';
@@ -27,7 +27,7 @@ class AppConfigurator {
     ConnectivityModule(),
     AuthModule(),
     SettingsModule(),
-    ProfileModule(),
+    AccountModule(),
     TaskModule(),
     NoteModule(),
   ];

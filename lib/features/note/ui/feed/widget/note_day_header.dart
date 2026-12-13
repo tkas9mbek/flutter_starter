@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:starter_toolkit/utils/date/date_time_functions.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
 
-// "Today", "Yesterday" or the date, above the first note of that day.
 class NoteDayHeader extends StatelessWidget {
   const NoteDayHeader({required this.day, super.key});
 

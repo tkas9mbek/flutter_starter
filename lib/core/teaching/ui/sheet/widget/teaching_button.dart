@@ -10,7 +10,7 @@ import 'package:starter_uikit/resources/resources.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
 import 'package:starter_uikit/widgets/media/svg_icon.dart';
 
-/// App-bar "Why?" button for [screen]; renders nothing outside dev builds.
+// Renders nothing outside dev builds.
 class TeachingButton extends StatelessWidget {
   const TeachingButton({required this.screen, super.key});
 

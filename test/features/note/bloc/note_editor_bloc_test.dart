@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:starter/features/note/data/mock/mock_attachment_picker_data_source.dart';
 import 'package:starter/features/note/domain/note_data_source.dart';
 import 'package:starter/features/note/domain/note_repository.dart';
 import 'package:starter/features/note/model/note.dart';
@@ -12,10 +11,8 @@ import 'package:starter/features/note/model/note_issue.dart';
 import 'package:starter/features/note/ui/editor/bloc/note_editor_bloc.dart';
 import 'package:starter_test_support/dispatch_twice_while_held.dart';
 import 'package:starter_toolkit/data/exceptions/app_exception.dart';
-import 'package:starter_toolkit/data/repository_cache/in_memory_repository_cache.dart';
-import 'package:starter_toolkit/data/repository_executor/raw_repository_executor.dart';
-import 'package:starter_toolkit/data/repository_executor/repository_executor_extensions.dart';
 
+import '../data/build_note_repository.dart';
 import '../model/note_mock_models.dart';
 
 class _MockNoteRepository extends Mock implements NoteRepository {}
@@ -119,17 +116,8 @@ void main() {
         when(
           () => dataSource.createNote(any()),
         ).thenAnswer((_) => heldCreate.future);
-        final base = const RawRepositoryExecutor().withErrorHandling();
-        final noteRepository = NoteRepository(
-          readExecutor: base,
-          writeExecutor: base,
-          cache: InMemoryRepositoryCache(),
-          dataSource: dataSource,
-          attachmentPicker: MockAttachmentPickerDataSource(),
-        );
-        addTearDown(noteRepository.dispose);
 
-        return NoteEditorBloc(noteRepository);
+        return NoteEditorBloc(buildNoteRepository(dataSource: dataSource));
       },
       act: (bloc) => dispatchTwiceWhileHeld(
         bloc,

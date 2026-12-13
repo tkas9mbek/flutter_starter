@@ -1,7 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:starter/features/note/model/note.dart';
@@ -10,12 +9,9 @@ import 'package:starter/features/note/ui/details/bloc/note_details_bloc.dart';
 import 'package:starter/features/note/ui/details/widget/checklist_items_card.dart';
 import 'package:starter/features/note/ui/details/widget/note_actions_bar.dart';
 import 'package:starter/features/note/ui/details/widget/note_details_body.dart';
-import 'package:starter/l10n/generated/l10n.dart';
-import 'package:starter_toolkit/l10n/generated/l10n.dart';
-import 'package:starter_uikit/l10n/generated/l10n.dart';
-import 'package:starter_uikit/theme/theme_provider.dart';
 import 'package:starter_uikit/widgets/misc/app_list_tile.dart';
 
+import '../../../support/pump.dart';
 import '../model/note_mock_models.dart';
 
 class _MockNoteDetailsBloc extends MockBloc<NoteDetailsEvent, NoteDetailsState>
@@ -35,23 +31,9 @@ void main() {
     );
   });
 
-  Widget app(Widget child, {String language = 'en'}) => MaterialApp(
-    locale: Locale(language),
-    localizationsDelegates: const [
-      Localizer.delegate,
-      UikitLocalizer.delegate,
-      ToolkitLocalizer.delegate,
-      GlobalMaterialLocalizations.delegate,
-      GlobalWidgetsLocalizations.delegate,
-      GlobalCupertinoLocalizations.delegate,
-    ],
-    supportedLocales: Localizer.delegate.supportedLocales,
-    home: ThemeProvider(
-      child: BlocProvider<NoteDetailsBloc>.value(
-        value: bloc,
-        child: Scaffold(body: SingleChildScrollView(child: child)),
-      ),
-    ),
+  Widget provided(Widget child) => BlocProvider<NoteDetailsBloc>.value(
+    value: bloc,
+    child: SingleChildScrollView(child: child),
   );
 
   NoteDetailsState shown(Note note, [NoteDetailsStatus? status]) =>
@@ -93,7 +75,9 @@ void main() {
       cases.forEach(
         (name, build) =>
             testWidgets('$name builds in $language', (tester) async {
-              await tester.pumpWidget(app(build(), language: language));
+              await tester.pumpWidget(
+                wrapWidget(provided(build()), language: language),
+              );
               await tester.pumpAndSettle();
 
               expect(tester.takeException(), isNull);
@@ -116,7 +100,10 @@ void main() {
             final (note, labels) = testCase;
 
             await tester.pumpWidget(
-              app(NoteActionsBar(note: note, state: shown(note))),
+              wrapWidget(
+                provided(NoteActionsBar(note: note, state: shown(note))),
+                language: 'en',
+              ),
             );
             await tester.pumpAndSettle();
 
@@ -133,7 +120,10 @@ void main() {
       final task = NoteMockModels.task;
 
       await tester.pumpWidget(
-        app(NoteActionsBar(note: task, state: shown(task))),
+        wrapWidget(
+          provided(NoteActionsBar(note: task, state: shown(task))),
+          language: 'en',
+        ),
       );
       await tester.pumpAndSettle();
       await tester.tap(find.text('Mark as done'));
@@ -150,7 +140,10 @@ void main() {
       final task = NoteMockModels.task;
 
       await tester.pumpWidget(
-        app(NoteActionsBar(note: task, state: shown(task))),
+        wrapWidget(
+          provided(NoteActionsBar(note: task, state: shown(task))),
+          language: 'en',
+        ),
       );
       await tester.pumpAndSettle();
       await tester.tap(find.text('Delete note'));
@@ -165,7 +158,10 @@ void main() {
       final task = NoteMockModels.task;
 
       await tester.pumpWidget(
-        app(NoteActionsBar(note: task, state: shown(task))),
+        wrapWidget(
+          provided(NoteActionsBar(note: task, state: shown(task))),
+          language: 'en',
+        ),
       );
       await tester.pumpAndSettle();
       await tester.tap(find.text('Delete note'));
@@ -180,14 +176,17 @@ void main() {
       final task = NoteMockModels.task;
 
       await tester.pumpWidget(
-        app(
-          NoteActionsBar(
-            note: task,
-            state: shown(
-              task,
-              const NoteDetailsStatus.working(action: NoteAction.complete),
+        wrapWidget(
+          provided(
+            NoteActionsBar(
+              note: task,
+              state: shown(
+                task,
+                const NoteDetailsStatus.working(action: NoteAction.complete),
+              ),
             ),
           ),
+          language: 'en',
         ),
       );
       await tester.pump();
@@ -205,7 +204,10 @@ void main() {
     final checklist = NoteMockModels.checklist;
 
     await tester.pumpWidget(
-      app(ChecklistItemsCard(note: checklist, enabled: true)),
+      wrapWidget(
+        provided(ChecklistItemsCard(note: checklist, enabled: true)),
+        language: 'en',
+      ),
     );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Eggs'));

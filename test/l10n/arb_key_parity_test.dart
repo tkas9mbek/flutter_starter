@@ -3,18 +3,17 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// Each package's l10n folder, relative to the repo root.
+// Each package's l10n folder, relative to the repo root.
 const _l10nFolders = {
   'app': 'lib/l10n',
   'starter_toolkit': 'packages/starter_toolkit/lib/l10n',
   'starter_uikit': 'packages/starter_uikit/lib/l10n',
 };
 
-/// `{name}` or `{name, plural, …}`; a `{` right after a plural/select case
-/// (`one{`, `=0{`) opens case text, not an argument.
+// `{name}` or `{name, plural, …}`; a `{` right after a plural/select case (`one{`, `=0{`) opens case text.
 final _argument = RegExp(r'(?<![\w=])\{\s*(\w+)\s*[,}]');
 
-/// Message keys (metadata `@…` entries dropped) mapped to their arguments.
+// Message keys (metadata `@…` entries dropped) mapped to their arguments.
 Map<String, Set<String>> _messages(String path) {
   final arb = jsonDecode(File(path).readAsStringSync()) as Map<String, Object?>;
   final messages = <String, Set<String>>{};

@@ -64,14 +64,15 @@ void main() {
           result.refreshToken,
           equals(AuthMockModels.authToken.refreshToken),
         );
-        verify(
+        final sentBody = verify(
           () => mockApiClient.requestJson<AuthToken>(
             method: HttpMethod.post,
             path: '/auth/login',
-            body: body.toJson(),
+            body: captureAny(named: 'body'),
             fromJson: any(named: 'fromJson'),
           ),
-        ).called(1);
+        ).captured.single;
+        expect(sentBody, {'phone': '+79991234567', 'password': 'password123'});
       },
     ),
   );
@@ -113,14 +114,20 @@ void main() {
           result.refreshToken,
           equals(AuthMockModels.authToken.refreshToken),
         );
-        verify(
+        final sentBody = verify(
           () => mockApiClient.requestJson<AuthToken>(
             method: HttpMethod.post,
             path: '/auth/register',
-            body: body.toJson(),
+            body: captureAny(named: 'body'),
             fromJson: any(named: 'fromJson'),
           ),
-        ).called(1);
+        ).captured.single;
+        expect(sentBody, {
+          'name': 'Test User',
+          'phone': '+79991234567',
+          'password': 'password123',
+          'birthday': '1990-01-01T00:00:00.000',
+        });
       },
     ),
   );
@@ -202,41 +209,4 @@ void main() {
       );
     });
   });
-
-  group(
-    'AuthLoginRequestBody',
-    () => test('toJson serializes correctly', () {
-      const body = AuthLoginRequestBody(
-        phone: '+79991234567',
-        password: 'password123',
-      );
-
-      final json = body.toJson();
-
-      expect(json['phone'], equals('+79991234567'));
-      expect(json['password'], equals('password123'));
-      expect(json.length, equals(2));
-    }),
-  );
-
-  group(
-    'AuthRegisterRequestBody',
-    () => test('toJson serializes correctly', () {
-      final birthday = DateTime(1990, 1, 15);
-      final body = AuthRegisterRequestBody(
-        name: 'Test User',
-        phone: '+79991234567',
-        password: 'password123',
-        birthday: birthday,
-      );
-
-      final json = body.toJson();
-
-      expect(json['name'], equals('Test User'));
-      expect(json['phone'], equals('+79991234567'));
-      expect(json['password'], equals('password123'));
-      expect(json['birthday'], equals(birthday.toIso8601String()));
-      expect(json.length, equals(4));
-    }),
-  );
 }

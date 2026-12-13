@@ -1,62 +1,42 @@
-import 'package:bloc_test/bloc_test.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:starter/core/environment/model/app_environment.dart';
 import 'package:starter/core/global/global_variables.dart';
 import 'package:starter/core/teaching/model/teaching_catalog.dart';
 import 'package:starter/core/teaching/model/teaching_screen.dart';
 import 'package:starter/core/teaching/ui/sheet/widget/teaching_sheet.dart';
-import 'package:starter/features/account/ui/profile/screen/profile_screen.dart';
-import 'package:starter/features/account/ui/profile/widget/user_provider.dart';
-import 'package:starter/features/auth/ui/session/bloc/auth_bloc.dart';
-import 'package:starter_uikit/theme/theme_provider.dart';
+import 'package:starter/features/account/ui/profile/bloc/user_bloc.dart';
 
 import '../../features/account/model/profile_mock_models.dart';
-import '../../support/pump.dart';
-
-class _MockAuthBloc extends MockBloc<AuthEvent, AuthState>
-    implements AuthBloc {}
+import '../../features/account/support/profile_screen_harness.dart';
+import '../../support/environment.dart';
 
 const _whyTooltip = 'Why is this built this way?';
 
 void main() {
-  late _MockAuthBloc authBloc;
+  Future<void> pumpProfile(WidgetTester tester) => ProfileScreenHarness(
+    UserState.success(ProfileMockModels.user),
+  ).pump(tester);
 
-  Future<void> useEnvironment(AppEnvironment environment) async {
-    if (getIt.isRegistered<AppEnvironment>()) {
-      await getIt.unregister<AppEnvironment>();
-    }
+  test('the former Settings teachings explain the profile screen', () {
+    final ids = TeachingCatalog.forScreen(
+      TeachingScreen.profile,
+    ).map((teaching) => teaching.id);
 
-    getIt.registerSingleton<AppEnvironment>(environment);
-  }
-
-  setUp(() {
-    authBloc = _MockAuthBloc();
-    whenListen(
-      authBloc,
-      const Stream<AuthState>.empty(),
-      initialState: const AuthState.authenticated(),
+    expect(
+      ids,
+      containsAll([
+        'settings-data-source-roles',
+        'request-log-redaction',
+        'request-log-capture',
+        'connectivity-banner',
+        'cleartext-interceptor',
+      ]),
     );
   });
 
-  tearDown(() => getIt.unregister<AppEnvironment>());
-
-  // The sheet is a modal route, so the theme and the auth bloc sit above the app.
-  Future<void> pumpProfile(WidgetTester tester) => tester.pumpTall(
-    ThemeProvider(
-      child: BlocProvider<AuthBloc>.value(
-        value: authBloc,
-        child: wrapApp(
-          UserProvider(
-            user: ProfileMockModels.user,
-            child: const ProfileScreen(),
-          ),
-        ),
-      ),
-    ),
-  );
-
   group('ProfileScreen Why button', () {
+    tearDown(() => getIt.unregister<AppEnvironment>());
+
     for (final (environment, matcher) in [
       (AppEnvironment.prod(), findsNothing),
       (AppEnvironment.mock(), findsOneWidget),

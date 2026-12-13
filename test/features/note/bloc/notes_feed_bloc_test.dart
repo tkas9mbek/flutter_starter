@@ -246,6 +246,44 @@ void main() {
         results(firstPageData, query: 'snow'),
       ],
     );
+
+    late Completer<PaginatedListItems<Note>> stalePage;
+
+    blocTest<NotesFeedBloc, NotesFeedState>(
+      'the new list pages on while a stale page 2 is still loading',
+      build: () {
+        stalePage = Completer<PaginatedListItems<Note>>();
+        when(
+          () => repository.getNotes(page: 2, query: '', kind: null),
+        ).thenAnswer((_) => stalePage.future);
+        stubPage(firstPage, query: 'snow');
+        stubPage(secondPage, number: 2, query: 'snow');
+
+        return NotesFeedBloc(repository);
+      },
+      seed: () => results(firstPageData),
+      act: (bloc) async {
+        bloc.add(const NotesFeedEvent.loadMoreRequested());
+        await pumpEventQueue();
+        bloc.add(const NotesFeedEvent.queryChanged('snow'));
+        await pumpEventQueue();
+        bloc.add(const NotesFeedEvent.loadMoreRequested());
+        await pumpEventQueue();
+        stalePage.complete(secondPage);
+        await pumpEventQueue();
+      },
+      expect: () => [
+        results(firstPageData, loadMoreState: BlocLoadState.loading),
+        const NotesFeedState(query: 'snow'),
+        results(firstPageData, query: 'snow'),
+        results(
+          firstPageData,
+          query: 'snow',
+          loadMoreState: BlocLoadState.loading,
+        ),
+        results(mergedData, query: 'snow'),
+      ],
+    );
   });
 
   group('on refreshed() event', () {
@@ -335,6 +373,33 @@ void main() {
       act: (bloc) => bloc.add(const NotesFeedEvent.queryChanged('snow ')),
       expect: () => <NotesFeedState>[],
     );
+
+    late Completer<PaginatedListItems<Note>> heldQueryPage;
+
+    blocTest<NotesFeedBloc, NotesFeedState>(
+      'the same query again while its page loads still ends in results',
+      build: () {
+        heldQueryPage = Completer<PaginatedListItems<Note>>();
+        when(
+          () => repository.getNotes(page: 1, query: 'snow', kind: null),
+        ).thenAnswer((_) => heldQueryPage.future);
+
+        return NotesFeedBloc(repository);
+      },
+      seed: () => results(firstPageData),
+      act: (bloc) async {
+        bloc
+          ..add(const NotesFeedEvent.queryChanged('snow'))
+          ..add(const NotesFeedEvent.queryChanged('snow '));
+        await pumpEventQueue();
+        heldQueryPage.complete(firstPage);
+        await pumpEventQueue();
+      },
+      expect: () => [
+        const NotesFeedState(query: 'snow'),
+        results(firstPageData, query: 'snow'),
+      ],
+    );
   });
 
   group('on kindFilterChanged() event', () {
@@ -364,6 +429,33 @@ void main() {
       seed: () => results(mergedData, kind: NoteKind.link),
       act: (bloc) => bloc.add(const NotesFeedEvent.kindFilterChanged(null)),
       expect: () => [const NotesFeedState(), results(firstPageData)],
+    );
+
+    late Completer<PaginatedListItems<Note>> heldKindPage;
+
+    blocTest<NotesFeedBloc, NotesFeedState>(
+      'the same filter again while its page loads still ends in results',
+      build: () {
+        heldKindPage = Completer<PaginatedListItems<Note>>();
+        when(
+          () => repository.getNotes(page: 1, query: '', kind: NoteKind.link),
+        ).thenAnswer((_) => heldKindPage.future);
+
+        return NotesFeedBloc(repository);
+      },
+      seed: () => results(firstPageData),
+      act: (bloc) async {
+        bloc
+          ..add(const NotesFeedEvent.kindFilterChanged(NoteKind.link))
+          ..add(const NotesFeedEvent.kindFilterChanged(NoteKind.link));
+        await pumpEventQueue();
+        heldKindPage.complete(firstPage);
+        await pumpEventQueue();
+      },
+      expect: () => [
+        const NotesFeedState(kind: NoteKind.link),
+        results(firstPageData, kind: NoteKind.link),
+      ],
     );
 
     final pendingQuery = Completer<PaginatedListItems<Note>>();

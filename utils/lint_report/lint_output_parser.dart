@@ -3,26 +3,23 @@ import 'dart:convert';
 import 'lint_issue.dart';
 import 'lint_level.dart';
 
-/// `  lib/a.dart:12:3 • <message> • <rule> • ERROR`; the message itself may
-/// contain ` • `.
+// `  lib/a.dart:12:3 • <message> • <rule> • ERROR`; the message itself may contain ` • `.
 final _customLintLine = RegExp(
   r'^\s*(\S.*?):(\d+):(\d+) • (.*) • (\S+) • (ERROR|WARNING|INFO)\s*$',
 );
 
-/// `   info • <message> • lib/a.dart:12:3 • <rule>`.
+// `   info • <message> • lib/a.dart:12:3 • <rule>`.
 final _analyzerLine = RegExp(
   r'^\s*(error|warning|info) • (.*) • (\S+?):(\d+):(\d+) • (\S+)\s*$',
 );
 
-/// Reads the issues out of custom_lint output (its JSON or default text, e.g.
-/// a saved CI log) and out of `flutter analyze` output.
+// Reads custom_lint output (its JSON or default text, e.g. a saved CI log) and `flutter analyze` output.
 abstract final class LintOutputParser {
-  /// Saved custom_lint output: JSON when it holds a report, else text.
+  // Saved custom_lint output: JSON when it holds a report, else text.
   static List<LintIssue> customLint(String output, {required String root}) =>
       json(output, root: root) ?? text(output);
 
-  /// The issues of the JSON document in [output], or null when it holds
-  /// none (custom_lint crashed or printed text).
+  // Null when output holds no JSON document (custom_lint crashed or printed text).
   static List<LintIssue>? json(String output, {required String root}) {
     final start = output.indexOf(RegExp(r'^\{', multiLine: true));
 
@@ -47,7 +44,7 @@ abstract final class LintOutputParser {
     return null;
   }
 
-  /// The issues of custom_lint's default text output.
+  // custom_lint's default text output.
   static List<LintIssue> text(String output) => LineSplitter.split(output)
       .map(_customLintLine.firstMatch)
       .nonNulls
@@ -63,8 +60,7 @@ abstract final class LintOutputParser {
       )
       .toList();
 
-  /// The issues of a `flutter analyze` run. The root and a workspace package
-  /// can both analyze a file, so a repeated line counts once.
+  // The root and a workspace package can both analyze a file, so a repeated line counts once.
   static List<LintIssue> analyzer(String output) => LineSplitter.split(output)
       .toSet()
       .map(_analyzerLine.firstMatch)

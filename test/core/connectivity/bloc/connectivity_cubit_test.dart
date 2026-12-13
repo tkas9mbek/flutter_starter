@@ -8,7 +8,7 @@ import 'package:starter/core/connectivity/domain/connectivity_repository.dart';
 import 'package:starter/core/connectivity/ui/banner/bloc/connectivity_cubit.dart';
 import 'package:starter_toolkit/data/exceptions/app_exception.dart';
 
-/// Lets the test push transport changes the way the platform would.
+// Lets the test push transport changes the way the platform would.
 class _ControlledConnectivityDataSource implements ConnectivityDataSource {
   final _changes = StreamController<bool>.broadcast();
 

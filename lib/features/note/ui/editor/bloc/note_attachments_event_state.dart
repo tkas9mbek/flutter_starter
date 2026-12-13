@@ -19,18 +19,17 @@ sealed class NoteAttachmentUploadStatus with _$NoteAttachmentUploadStatus {
     @Default(0) double progress,
   }) = UploadingNoteAttachmentStatus;
 
-  const factory NoteAttachmentUploadStatus.done(NoteAttachment attachment) =
-      DoneNoteAttachmentStatus;
+  const factory NoteAttachmentUploadStatus.success(NoteAttachment attachment) =
+      SuccessNoteAttachmentStatus;
 
-  const factory NoteAttachmentUploadStatus.failed(AppException exception) =
-      FailedNoteAttachmentStatus;
+  const factory NoteAttachmentUploadStatus.failure(AppException exception) =
+      FailureNoteAttachmentStatus;
 
   // The file broke a rule before it was sent, so it never uploads.
   const factory NoteAttachmentUploadStatus.rejected(NoteIssue issue) =
       RejectedNoteAttachmentStatus;
 }
 
-// One picked file and how far it got.
 @freezed
 abstract class NoteAttachmentUpload with _$NoteAttachmentUpload {
   const factory NoteAttachmentUpload({
@@ -65,14 +64,16 @@ abstract class NoteAttachmentsState with _$NoteAttachmentsState {
           .length <
       NoteRules.maxAttachments;
 
+  bool get canPick => canAddMore && !isBusy;
+
   // What the saved note will hold: only finished uploads.
   List<String> get attachmentIds => uploads
       .map((upload) => upload.status)
-      .whereType<DoneNoteAttachmentStatus>()
-      .map((done) => done.attachment.id)
+      .whereType<SuccessNoteAttachmentStatus>()
+      .map((success) => success.attachment.id)
       .toList();
 
-  NoteAttachmentUpload? uploadById(String id) =>
+  NoteAttachmentUpload? findUpload(String id) =>
       uploads.where((upload) => upload.id == id).firstOrNull;
 
   // Lists [file]; with an [issue] it is rejected and never uploads.
@@ -107,7 +108,7 @@ abstract class NoteAttachmentsState with _$NoteAttachmentsState {
 
   // Progress never goes back, even if the client reports a smaller share.
   NoteAttachmentsState withProgress(String id, double progress) {
-    final status = uploadById(id)?.status;
+    final status = findUpload(id)?.status;
 
     return status is UploadingNoteAttachmentStatus && status.progress < progress
         ? withStatus(

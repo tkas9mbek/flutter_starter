@@ -3,8 +3,7 @@ import 'package:starter/features/note/domain/attachment_picker_data_source.dart'
 import 'package:starter/features/note/model/note_attachment_kind.dart';
 import 'package:starter/features/note/model/picked_attachment.dart';
 
-// Picks from the device gallery. image_picker cannot pick documents, so
-// `file` is offered only by the mock picker.
+// image_picker cannot pick documents, so `file` is offered only by the mock picker.
 class DeviceAttachmentPickerDataSource implements AttachmentPickerDataSource {
   const DeviceAttachmentPickerDataSource(this._picker);
 

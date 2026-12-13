@@ -6,6 +6,7 @@ import 'package:starter/features/task/domain/task_repository.dart';
 import 'package:starter/features/task/model/task.dart';
 import 'package:starter_toolkit/data/exceptions/app_exception.dart';
 import 'package:starter_toolkit/utils/bloc/refreshable_bloc.dart';
+import 'package:starter_toolkit/utils/date/date_time_extension.dart';
 
 part 'calendar_bloc.freezed.dart';
 
@@ -40,7 +41,7 @@ abstract class CalendarState with _$CalendarState {
   const CalendarState._();
 
   factory CalendarState.initial() => CalendarState(
-    selectedDate: DateTime.now(),
+    selectedDate: DateTime.now().onlyDay,
     status: const CalendarStatus.initial(),
   );
 
@@ -64,25 +65,16 @@ class CalendarBloc extends Bloc<CalendarEvent, CalendarState>
     _DateSelectedCalendarEvent event,
     Emitter<CalendarState> emit,
   ) async {
+    final day = event.date.onlyDay;
+
     emit(
-      state.copyWith(
-        selectedDate: event.date,
-        status: const CalendarStatus.loading(),
-      ),
+      state.copyWith(selectedDate: day, status: const CalendarStatus.loading()),
     );
 
-    try {
-      final tasks = await _repository.getTasksByDate(event.date);
-
-      return emit(
-        state.copyWith(status: CalendarStatus.success(tasks: _byStartTime(tasks))),
-      );
-    } on AppException catch (e) {
-      return emit(state.copyWith(status: CalendarStatus.failure(exception: e)));
-    }
+    return _loadTasks(day, emit);
   }
 
-  /// Skips the loading state while a pull-to-refresh indicator is visible.
+  // No loading state: the pull-to-refresh indicator is already visible.
   Future<void> _onRefreshed(
     _RefreshedCalendarEvent event,
     Emitter<CalendarState> emit,
@@ -92,19 +84,35 @@ class CalendarBloc extends Bloc<CalendarEvent, CalendarState>
     }
 
     try {
-      final tasks = await _repository.getTasksByDate(state.selectedDate);
-
-      return emit(
-        state.copyWith(status: CalendarStatus.success(tasks: _byStartTime(tasks))),
-      );
-    } on AppException catch (e) {
-      return emit(state.copyWith(status: CalendarStatus.failure(exception: e)));
+      return await _loadTasks(state.selectedDate, emit);
     } finally {
       refreshing = false;
     }
   }
 
-  List<Task> _byStartTime(List<Task> tasks) =>
+  // Loads run concurrently, so an answer that arrives after another day was selected is dropped.
+  Future<void> _loadTasks(DateTime day, Emitter<CalendarState> emit) async {
+    try {
+      final tasks = await _repository.getTasksByDate(day);
+      if (state.selectedDate != day) {
+        return;
+      }
+
+      return emit(
+        state.copyWith(
+          status: CalendarStatus.success(tasks: _sortByStartTime(tasks)),
+        ),
+      );
+    } on AppException catch (e) {
+      if (state.selectedDate != day) {
+        return;
+      }
+
+      return emit(state.copyWith(status: CalendarStatus.failure(exception: e)));
+    }
+  }
+
+  List<Task> _sortByStartTime(List<Task> tasks) =>
       [...tasks]..sort((a, b) => a.startTime.compareTo(b.startTime));
 
   @override

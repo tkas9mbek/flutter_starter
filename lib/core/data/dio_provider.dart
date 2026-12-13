@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:starter/core/data/dio_proxy.dart';
 import 'package:starter/core/global/core_consts.dart';
@@ -14,8 +16,6 @@ class DioProvider {
 
   Dio getDio({
     bool useToken = true,
-    Function(DioException)? customDioErrorHandler,
-    String? baseUrl,
     List<Interceptor> extraInterceptors = const [],
   }) {
     final baseOptions = BaseOptions(
@@ -25,34 +25,53 @@ class DioProvider {
       receiveTimeout: const Duration(seconds: CoreConsts.apiTimeoutSeconds),
     );
     final dio = Dio(baseOptions)..useProxy();
-    final dioWithoutAuthInterceptor = Dio(baseOptions);
 
     dio.interceptors.add(const CleartextInterceptor());
 
     if (useToken && authInterceptor != null) {
       dio.interceptors.add(authInterceptor!);
-      dioWithoutAuthInterceptor.interceptors.add(authInterceptor!);
     }
 
     if (useToken && tryRefreshToken != null) {
+      final replayDio = Dio(baseOptions)
+        ..httpClientAdapter = _OwnerAdapter(dio);
+
+      if (authInterceptor != null) {
+        replayDio.interceptors.add(authInterceptor!);
+      }
+
+      replayDio.interceptors.addAll(extraInterceptors);
+
       dio.interceptors.add(
         AuthRefreshInterceptor(
-          dio: dioWithoutAuthInterceptor,
+          dio: replayDio,
           tryRefreshToken: tryRefreshToken,
           logout: logout,
         ),
       );
     }
 
-    dio.interceptors.add(
-      AppErrorInterceptor(
-        customDioErrorHandler: (exception) =>
-            customDioErrorHandler?.call(exception),
-      ),
-    );
-
-    dio.interceptors.addAll(extraInterceptors);
+    dio.interceptors
+      ..add(const AppErrorInterceptor())
+      ..addAll(extraInterceptors);
 
     return dio;
   }
+}
+
+// Sends through the owner's adapter, so a replay uses its proxy and is closed together with it.
+class _OwnerAdapter implements HttpClientAdapter {
+  _OwnerAdapter(this._owner);
+
+  final Dio _owner;
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) => _owner.httpClientAdapter.fetch(options, requestStream, cancelFuture);
+
+  @override
+  void close({bool force = false}) {}
 }

@@ -10,8 +10,7 @@ part 'note.freezed.dart';
 
 part 'note.g.dart';
 
-// The `kind` field picks the variant; a kind added on the backend later
-// becomes `UnknownNote` instead of failing the whole page.
+// `kind` picks the variant; a kind added on the backend later becomes `UnknownNote` instead of failing the page.
 @Freezed(unionKey: 'kind', fallbackUnion: 'unknown')
 sealed class Note with _$Note {
   const factory Note.task({

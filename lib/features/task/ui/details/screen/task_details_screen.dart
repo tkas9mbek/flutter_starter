@@ -8,12 +8,12 @@ import 'package:starter/core/teaching/model/teaching_screen.dart';
 import 'package:starter/core/teaching/ui/sheet/widget/teaching_button.dart';
 import 'package:starter/features/task/model/task.dart';
 import 'package:starter/features/task/ui/common/bloc/task_delete_bloc.dart';
+import 'package:starter/features/task/ui/common/widget/task_delete_listener.dart';
 import 'package:starter/features/task/ui/details/widget/task_details_content.dart';
 import 'package:starter/features/task/ui/details/widget/task_details_delete_button.dart';
 import 'package:starter/l10n/generated/l10n.dart';
 import 'package:starter_uikit/widgets/app_bar/title_app_bar.dart';
 import 'package:starter_uikit/widgets/size/safe_vertical_box.dart';
-import 'package:starter_uikit/widgets/status/notification_snack_bar.dart';
 
 @RoutePage()
 class TaskDetailsScreen extends StatefulWidget {
@@ -32,25 +32,8 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
 
     return BlocProvider(
       create: (context) => getIt<TaskDeleteBloc>(),
-      child: BlocListener<TaskDeleteBloc, TaskDeleteState>(
-        listener: (context, state) {
-          if (state is SuccessTaskDeleteState) {
-            NotificationSnackBar.show(
-              context,
-              NotificationSnackBar.success(
-                text: localizer.taskDeletedSuccessfully,
-              ),
-            );
-            unawaited(context.router.maybePop());
-          }
-
-          if (state is FailureTaskDeleteState) {
-            NotificationSnackBar.show(
-              context,
-              NotificationSnackBar.error(text: localizer.failedToDeleteTask),
-            );
-          }
-        },
+      child: TaskDeleteListener(
+        onDeleted: () => unawaited(context.router.maybePop()),
         child: Scaffold(
           appBar: TitleAppBar(
             title: localizer.taskDetails,

@@ -13,8 +13,6 @@ import 'package:starter_toolkit/utils/date/date_time_extension.dart';
 import 'package:starter_uikit/widgets/misc/app_card.dart';
 import 'package:starter_uikit/widgets/screen/paginated_list_view.dart';
 
-// Newest first, with a day header above the first note of each day. Requests
-// the next page as the user scrolls; a failed page shows a retry row.
 class NotesFeedList extends StatelessWidget {
   const NotesFeedList({
     required this.data,

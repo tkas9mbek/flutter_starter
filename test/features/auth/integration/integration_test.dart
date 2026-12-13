@@ -24,10 +24,7 @@ import 'package:starter_toolkit/data/mock/mock_network_behavior.dart';
 import 'package:starter_toolkit/data/repository_executor/raw_repository_executor.dart';
 import 'package:starter_toolkit/data/repository_executor/repository_executor_extensions.dart';
 
-/// Feature-flow tests: real bloc → real [AuthRepository] → the `Mock*DataSource`
-/// implementations that ship behind `useMock`. Only the local data source is
-/// substituted — the shipping one talks to the platform keychain, which is
-/// unavailable in a unit test.
+// The flows run the real bloc, AuthRepository and shipped Mock* sources; only the keychain-backed one is replaced.
 class _InMemoryAuthLocalDataSource implements AuthLocalDataSource {
   AuthToken? _token;
   bool _launchedBefore = false;
@@ -83,7 +80,7 @@ class _ThrowingAuthAuthorizedDataSource implements AuthAuthorizedDataSource {
       throw const NoInternetException();
 }
 
-/// A logout request that never answers — proves sign-out does not wait on it.
+// A logout request that never answers — proves sign-out does not wait on it.
 class _HangingAuthAuthorizedDataSource implements AuthAuthorizedDataSource {
   _HangingAuthAuthorizedDataSource();
 

@@ -5,6 +5,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:request_logger/controller/request_logger.dart';
 import 'package:starter/core/data/dio_provider.dart';
 import 'package:starter/core/data/stored_token_interceptor.dart';
+import 'package:starter/core/dev_tools/ui/dev_menu/widget/dev_menu_sheet.dart';
 import 'package:starter/core/di/app_module.dart';
 import 'package:starter/core/environment/model/app_environment.dart';
 import 'package:starter/core/global/global_variables.dart';
@@ -60,12 +61,14 @@ class DataModule extends AppModule {
     final requestLoggerInterceptors = env.showBanner
         ? [RequestLogger.dioInterceptor()]
         : const <Interceptor>[];
+    // The log's top bar opens the dev menu wherever requests are captured.
+    RequestLogger.instance.onSettings = env.showBanner
+        ? DevMenuSheet.show
+        : null;
 
-    // Template guard: the placeholder consts in CoreConsts must be replaced
-    // before any real backend is used. Debug-only by design — the mock
-    // environment stays runnable out of the box.
+    // Debug-only guard for a stored environment; a dev-menu switch is refused earlier, before anything changes.
     assert(
-      env.useMock || !env.baseUrl.contains('example.com'),
+      !env.hasPlaceholderHost,
       'CoreConsts.prodBaseUrl / devBaseUrl still contain the example.com '
       'placeholder. Replace them with your backend hosts before running '
       "the '${env.name}' environment.",

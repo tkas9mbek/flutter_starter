@@ -9,7 +9,7 @@ import 'package:starter_uikit/widgets/dialogs/bottom_sheet_screen.dart';
 import 'package:starter_uikit/widgets/misc/app_list_tile.dart';
 import 'package:starter_uikit/widgets/misc/grouped_rows_card.dart';
 
-/// Explains why a screen is built the way it is; shown only in dev builds.
+// Explains why a screen is built the way it is; shown only in dev builds.
 class TeachingSheet extends StatelessWidget {
   const TeachingSheet({
     required this.teachings,
@@ -19,7 +19,7 @@ class TeachingSheet extends StatelessWidget {
 
   final List<Teaching> teachings;
 
-  /// False when the sheet is opened from the Patterns screen itself.
+  // False when opened from the Patterns screen itself.
   final bool showAllPatterns;
 
   static Future<void> show(

@@ -4,16 +4,14 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:starter/core/global/global_variables.dart';
+import 'package:starter/core/notifications/domain/push_navigation_resolver.dart';
 import 'package:starter/core/notifications/domain/push_notification_repository.dart';
 import 'package:starter/core/notifications/domain/push_token_repository.dart';
 import 'package:starter/core/notifications/model/push_message.dart';
-import 'package:starter/core/notifications/push_navigation_resolver.dart';
 import 'package:starter/features/auth/ui/session/bloc/auth_bloc.dart';
+import 'package:starter_toolkit/data/exceptions/app_exception.dart';
 
-/// App-side glue for push notifications: requests permission, posts the token
-/// once the user authenticates, and routes tapped pushes through the resolver.
-///
-/// Place high in the tree, below the [AuthBloc] provider.
+// Requests permission, posts the token after sign-in and routes tapped pushes; place it below the AuthBloc provider.
 class PushNotificationGate extends StatefulWidget {
   const PushNotificationGate({required this.child, super.key});
 
@@ -34,28 +32,40 @@ class _PushNotificationGateState extends State<PushNotificationGate> {
     _pushRepository = getIt<PushNotificationRepository>();
     _tokenRepository = getIt<PushTokenRepository>();
 
-    unawaited(_pushRepository.requestPermission());
+    unawaited(requestPermission());
 
-    getIt<PushNavigationResolver>().onOpened = _navigate;
+    getIt<PushNavigationResolver>().onOpened = navigate;
 
     _messageSubscription = _pushRepository.messages
         .where((message) => message.wasOpened)
-        .listen(_navigate);
+        .listen(navigate);
 
     WidgetsBinding.instance.addPostFrameCallback(
-      (_) => unawaited(_handleInitialMessage()),
+      (_) => unawaited(handleInitialMessage()),
     );
   }
 
-  Future<void> _handleInitialMessage() async {
-    final message = await _pushRepository.getInitialMessage();
-
-    if (message != null) {
-      _navigate(message);
+  Future<void> requestPermission() async {
+    try {
+      await _pushRepository.requestPermission();
+    } on AppException catch (e) {
+      log('Push permission failed: ${e.name}', name: 'PushNotificationGate');
     }
   }
 
-  void _navigate(PushMessage message) {
+  Future<void> handleInitialMessage() async {
+    try {
+      final message = await _pushRepository.getInitialMessage();
+
+      if (message != null) {
+        navigate(message);
+      }
+    } on AppException catch (e) {
+      log('Initial push failed: ${e.name}', name: 'PushNotificationGate');
+    }
+  }
+
+  void navigate(PushMessage message) {
     log('Push opened: ${message.data}', name: 'PushNotificationGate');
   }
 

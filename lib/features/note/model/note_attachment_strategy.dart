@@ -2,9 +2,7 @@ import 'package:starter/features/note/model/note_attachment_kind.dart';
 import 'package:starter/features/note/model/note_issue.dart';
 import 'package:starter/features/note/model/picked_attachment.dart';
 
-// How an attachment kind is handled before and during its upload: whether a
-// picked file may be sent, and what the upload declares about it. `from` is
-// the one switch on NoteAttachmentKind outside the UI.
+// How a kind is checked before upload and what the upload declares about the file.
 sealed class NoteAttachmentStrategy {
   const NoteAttachmentStrategy();
 
@@ -20,11 +18,9 @@ sealed class NoteAttachmentStrategy {
   NoteIssue? check(PickedAttachment file) =>
       file.exceedsLimit ? NoteIssue.attachmentTooLarge : null;
 
-  // The MIME type the upload declares for [fileName].
-  String contentTypeOf(String fileName);
+  String detectContentType(String fileName);
 
-  // Form fields sent beside the file.
-  Map<String, String> uploadFields(PickedAttachment file) => {
+  Map<String, String> buildUploadFields(PickedAttachment file) => {
     'kind': file.kind.name,
   };
 }
@@ -33,7 +29,7 @@ final class _PhotoAttachmentStrategy extends NoteAttachmentStrategy {
   const _PhotoAttachmentStrategy();
 
   @override
-  String contentTypeOf(String fileName) => switch (_extensionOf(fileName)) {
+  String detectContentType(String fileName) => switch (_extensionOf(fileName)) {
     'png' => 'image/png',
     'heic' => 'image/heic',
     'gif' => 'image/gif',
@@ -47,7 +43,7 @@ final class _VideoAttachmentStrategy extends NoteAttachmentStrategy {
   const _VideoAttachmentStrategy();
 
   @override
-  String contentTypeOf(String fileName) => switch (_extensionOf(fileName)) {
+  String detectContentType(String fileName) => switch (_extensionOf(fileName)) {
     'mov' => 'video/quicktime',
     'webm' => 'video/webm',
     _ => 'video/mp4',
@@ -58,7 +54,7 @@ final class _FileAttachmentStrategy extends NoteAttachmentStrategy {
   const _FileAttachmentStrategy();
 
   @override
-  String contentTypeOf(String fileName) => switch (_extensionOf(fileName)) {
+  String detectContentType(String fileName) => switch (_extensionOf(fileName)) {
     'pdf' => 'application/pdf',
     'txt' => 'text/plain',
     _ => _binary,
@@ -70,7 +66,7 @@ final class _UnknownAttachmentStrategy extends NoteAttachmentStrategy {
   const _UnknownAttachmentStrategy();
 
   @override
-  String contentTypeOf(String fileName) => _binary;
+  String detectContentType(String fileName) => _binary;
 }
 
 const _binary = 'application/octet-stream';

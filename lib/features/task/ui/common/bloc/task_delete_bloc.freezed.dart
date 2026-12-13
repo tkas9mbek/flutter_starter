@@ -376,13 +376,13 @@ return failure(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function()?  success,TResult Function( AppException exception)?  failure,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function( String taskId)?  loading,TResult Function( String taskId)?  success,TResult Function( String taskId,  AppException exception)?  failure,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case InitialTaskDeleteState() when initial != null:
 return initial();case LoadingTaskDeleteState() when loading != null:
-return loading();case SuccessTaskDeleteState() when success != null:
-return success();case FailureTaskDeleteState() when failure != null:
-return failure(_that.exception);case _:
+return loading(_that.taskId);case SuccessTaskDeleteState() when success != null:
+return success(_that.taskId);case FailureTaskDeleteState() when failure != null:
+return failure(_that.taskId,_that.exception);case _:
   return orElse();
 
 }
@@ -400,13 +400,13 @@ return failure(_that.exception);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function()  success,required TResult Function( AppException exception)  failure,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function( String taskId)  loading,required TResult Function( String taskId)  success,required TResult Function( String taskId,  AppException exception)  failure,}) {final _that = this;
 switch (_that) {
 case InitialTaskDeleteState():
 return initial();case LoadingTaskDeleteState():
-return loading();case SuccessTaskDeleteState():
-return success();case FailureTaskDeleteState():
-return failure(_that.exception);}
+return loading(_that.taskId);case SuccessTaskDeleteState():
+return success(_that.taskId);case FailureTaskDeleteState():
+return failure(_that.taskId,_that.exception);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -420,13 +420,13 @@ return failure(_that.exception);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function()?  success,TResult? Function( AppException exception)?  failure,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function( String taskId)?  loading,TResult? Function( String taskId)?  success,TResult? Function( String taskId,  AppException exception)?  failure,}) {final _that = this;
 switch (_that) {
 case InitialTaskDeleteState() when initial != null:
 return initial();case LoadingTaskDeleteState() when loading != null:
-return loading();case SuccessTaskDeleteState() when success != null:
-return success();case FailureTaskDeleteState() when failure != null:
-return failure(_that.exception);case _:
+return loading(_that.taskId);case SuccessTaskDeleteState() when success != null:
+return success(_that.taskId);case FailureTaskDeleteState() when failure != null:
+return failure(_that.taskId,_that.exception);case _:
   return null;
 
 }
@@ -484,34 +484,47 @@ class _$InitialTaskDeleteStateCopyWithImpl<$Res>
 
 
 class LoadingTaskDeleteState extends TaskDeleteState {
-  const LoadingTaskDeleteState(): super._();
+  const LoadingTaskDeleteState(this.taskId): super._();
   
 
+ final  String taskId;
 
-
+/// Create a copy of TaskDeleteState
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$LoadingTaskDeleteStateCopyWith<LoadingTaskDeleteState> get copyWith => _$LoadingTaskDeleteStateCopyWithImpl<LoadingTaskDeleteState>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LoadingTaskDeleteState);
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is LoadingTaskDeleteState&&(identical(other.taskId, taskId) || other.taskId == taskId));
 }
 
 
 @override
-int get hashCode => runtimeType.hashCode;
+int get hashCode => Object.hash(runtimeType,taskId);
 
 @override
 String toString() {
-  return 'TaskDeleteState.loading()';
+  return 'TaskDeleteState.loading(taskId: $taskId)';
 }
 
 
 }
 
 /// @nodoc
-class $LoadingTaskDeleteStateCopyWith<$Res> implements $TaskDeleteStateCopyWith<$Res> {
-$LoadingTaskDeleteStateCopyWith(LoadingTaskDeleteState _, $Res Function(LoadingTaskDeleteState) __);
+abstract mixin class $LoadingTaskDeleteStateCopyWith<$Res> implements $TaskDeleteStateCopyWith<$Res> {
+  factory $LoadingTaskDeleteStateCopyWith(LoadingTaskDeleteState value, $Res Function(LoadingTaskDeleteState) _then) = _$LoadingTaskDeleteStateCopyWithImpl;
+@useResult
+$Res call({
+ String taskId
+});
+
+
+
+
 }
 /// @nodoc
 class _$LoadingTaskDeleteStateCopyWithImpl<$Res>
@@ -521,7 +534,14 @@ class _$LoadingTaskDeleteStateCopyWithImpl<$Res>
   final LoadingTaskDeleteState _self;
   final $Res Function(LoadingTaskDeleteState) _then;
 
-
+/// Create a copy of TaskDeleteState
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? taskId = null,}) {
+  return _then(LoadingTaskDeleteState(
+null == taskId ? _self.taskId : taskId // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
 
 
 }
@@ -530,34 +550,47 @@ class _$LoadingTaskDeleteStateCopyWithImpl<$Res>
 
 
 class SuccessTaskDeleteState extends TaskDeleteState {
-  const SuccessTaskDeleteState(): super._();
+  const SuccessTaskDeleteState(this.taskId): super._();
   
 
+ final  String taskId;
 
-
+/// Create a copy of TaskDeleteState
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SuccessTaskDeleteStateCopyWith<SuccessTaskDeleteState> get copyWith => _$SuccessTaskDeleteStateCopyWithImpl<SuccessTaskDeleteState>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SuccessTaskDeleteState);
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SuccessTaskDeleteState&&(identical(other.taskId, taskId) || other.taskId == taskId));
 }
 
 
 @override
-int get hashCode => runtimeType.hashCode;
+int get hashCode => Object.hash(runtimeType,taskId);
 
 @override
 String toString() {
-  return 'TaskDeleteState.success()';
+  return 'TaskDeleteState.success(taskId: $taskId)';
 }
 
 
 }
 
 /// @nodoc
-class $SuccessTaskDeleteStateCopyWith<$Res> implements $TaskDeleteStateCopyWith<$Res> {
-$SuccessTaskDeleteStateCopyWith(SuccessTaskDeleteState _, $Res Function(SuccessTaskDeleteState) __);
+abstract mixin class $SuccessTaskDeleteStateCopyWith<$Res> implements $TaskDeleteStateCopyWith<$Res> {
+  factory $SuccessTaskDeleteStateCopyWith(SuccessTaskDeleteState value, $Res Function(SuccessTaskDeleteState) _then) = _$SuccessTaskDeleteStateCopyWithImpl;
+@useResult
+$Res call({
+ String taskId
+});
+
+
+
+
 }
 /// @nodoc
 class _$SuccessTaskDeleteStateCopyWithImpl<$Res>
@@ -567,7 +600,14 @@ class _$SuccessTaskDeleteStateCopyWithImpl<$Res>
   final SuccessTaskDeleteState _self;
   final $Res Function(SuccessTaskDeleteState) _then;
 
-
+/// Create a copy of TaskDeleteState
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? taskId = null,}) {
+  return _then(SuccessTaskDeleteState(
+null == taskId ? _self.taskId : taskId // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
 
 
 }
@@ -576,9 +616,10 @@ class _$SuccessTaskDeleteStateCopyWithImpl<$Res>
 
 
 class FailureTaskDeleteState extends TaskDeleteState {
-  const FailureTaskDeleteState(this.exception): super._();
+  const FailureTaskDeleteState(this.taskId, this.exception): super._();
   
 
+ final  String taskId;
  final  AppException exception;
 
 /// Create a copy of TaskDeleteState
@@ -591,16 +632,16 @@ $FailureTaskDeleteStateCopyWith<FailureTaskDeleteState> get copyWith => _$Failur
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is FailureTaskDeleteState&&(identical(other.exception, exception) || other.exception == exception));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is FailureTaskDeleteState&&(identical(other.taskId, taskId) || other.taskId == taskId)&&(identical(other.exception, exception) || other.exception == exception));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,exception);
+int get hashCode => Object.hash(runtimeType,taskId,exception);
 
 @override
 String toString() {
-  return 'TaskDeleteState.failure(exception: $exception)';
+  return 'TaskDeleteState.failure(taskId: $taskId, exception: $exception)';
 }
 
 
@@ -611,7 +652,7 @@ abstract mixin class $FailureTaskDeleteStateCopyWith<$Res> implements $TaskDelet
   factory $FailureTaskDeleteStateCopyWith(FailureTaskDeleteState value, $Res Function(FailureTaskDeleteState) _then) = _$FailureTaskDeleteStateCopyWithImpl;
 @useResult
 $Res call({
- AppException exception
+ String taskId, AppException exception
 });
 
 
@@ -628,9 +669,10 @@ class _$FailureTaskDeleteStateCopyWithImpl<$Res>
 
 /// Create a copy of TaskDeleteState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? exception = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? taskId = null,Object? exception = null,}) {
   return _then(FailureTaskDeleteState(
-null == exception ? _self.exception : exception // ignore: cast_nullable_to_non_nullable
+null == taskId ? _self.taskId : taskId // ignore: cast_nullable_to_non_nullable
+as String,null == exception ? _self.exception : exception // ignore: cast_nullable_to_non_nullable
 as AppException,
   ));
 }

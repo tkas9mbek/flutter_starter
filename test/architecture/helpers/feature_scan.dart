@@ -15,7 +15,7 @@ final _classHeader = RegExp(
 );
 final _extends = RegExp(r'\bextends\s+(\w+)');
 
-/// A class declaration: its name and the text between the name and the body.
+// A class declaration: its name and the text between the name and the body.
 class ClassHeader {
   const ClassHeader(this.name, this.clauses);
 
@@ -26,7 +26,7 @@ class ClassHeader {
       names.contains(_extends.firstMatch(clauses)?.group(1));
 }
 
-/// One hand-written file under `lib/features/`; [path] is relative to it (`task/ui/list/bloc/tasks_list_bloc.dart`).
+// One hand-written file under `lib/features/`; path is relative to it (`task/ui/list/bloc/tasks_list_bloc.dart`).
 class FeatureFile {
   FeatureFile(this.path, String source)
     : code = source.replaceAllMapped(
@@ -36,14 +36,14 @@ class FeatureFile {
 
   final String path;
 
-  /// [path]'s source without comments.
+  // The source without comments.
   final String code;
 
   String get feature => path.split('/').first;
 
   bool inFolder(String name) => isInFolder(path, name);
 
-  /// Imported `lib/features/` files as feature paths; imports of other packages are left out.
+  // Imported `lib/features/` files as feature paths; imports of other packages are left out.
   late final List<String> imports = _import
       .allMatches(code)
       .map((match) => _featurePathOf(match.group(1)!))
@@ -73,7 +73,7 @@ class FeatureFile {
 bool isInFolder(String path, String name) =>
     (path.split('/')..removeLast()).contains(name);
 
-/// Every hand-written file under `lib/features/`, keyed by feature path.
+// Every hand-written file under `lib/features/`, keyed by feature path.
 class FeatureScan {
   FeatureScan(Map<String, String> sources)
     : _files = {
@@ -81,7 +81,7 @@ class FeatureScan {
           if (!_generated.hasMatch(key)) key: FeatureFile(key, value),
       };
 
-  /// Reads `lib/features/` of the package the tests run in.
+  // Reads `lib/features/` of the package the tests run in.
   factory FeatureScan.fromDisk() {
     final root = Directory('lib/features').absolute.path;
 
@@ -98,7 +98,7 @@ class FeatureScan {
 
   FeatureFile? fileAt(String path) => _files[path];
 
-  /// Each import edge between feature files: the importing file and the imported feature path.
+  // Each import edge between feature files: the importing file and the imported feature path.
   Iterable<({FeatureFile importer, String imported})> get importEdges =>
       files.expand(
         (importer) => importer.imports.map(

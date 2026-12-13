@@ -1,9 +1,7 @@
-import 'package:starter/core/router/app_router.dart';
 import 'package:starter/core/teaching/model/teaching.dart';
 import 'package:starter/core/teaching/model/teaching_screen.dart';
 import 'package:starter/core/teaching/model/teaching_topic.dart';
 
-// A details screen needs a note to open, so live links go to the feed.
 const noteDetailsTeachings = <Teaching>[
   Teaching(
     id: 'note-available-actions',
@@ -19,7 +17,6 @@ const noteDetailsTeachings = <Teaching>[
       'lib/features/note/ui/details/widget/note_actions_bar.dart',
     ],
     screens: {TeachingScreen.noteDetails},
-    route: NotesFeedRoute(),
   ),
   Teaching(
     id: 'note-details-sections',
@@ -31,7 +28,6 @@ const noteDetailsTeachings = <Teaching>[
     ruleIds: ['POLY-1', 'POLY-2', 'POLY-7'],
     sources: ['lib/features/note/ui/details/widget/note_details_body.dart'],
     screens: {TeachingScreen.noteDetails},
-    route: NotesFeedRoute(),
   ),
   Teaching(
     id: 'note-details-status',
@@ -46,7 +42,6 @@ const noteDetailsTeachings = <Teaching>[
       'lib/features/note/ui/details/screen/note_details_screen.dart',
     ],
     screens: {TeachingScreen.noteDetails},
-    route: NotesFeedRoute(),
   ),
   Teaching(
     id: 'note-details-droppable',
@@ -58,6 +53,5 @@ const noteDetailsTeachings = <Teaching>[
     ruleIds: ['BLOC-14'],
     sources: ['lib/features/note/ui/details/bloc/note_details_bloc.dart'],
     screens: {TeachingScreen.noteDetails},
-    route: NotesFeedRoute(),
   ),
 ];

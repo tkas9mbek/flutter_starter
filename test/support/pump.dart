@@ -6,32 +6,45 @@ import 'package:starter_toolkit/l10n/generated/l10n.dart';
 import 'package:starter_uikit/l10n/generated/l10n.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
 
-/// Wraps a screen for widget smoke tests: `MaterialApp` + the three app
-/// localization delegates + `ThemeProvider`.
-///
-/// Pump it, then `await tester.pumpAndSettle()` to let localization load, then
-/// `expect(tester.takeException(), isNull)`.
-Widget wrapApp(Widget child) => MaterialApp(
-  locale: const Locale('ru'),
-  localizationsDelegates: const [
-    Localizer.delegate,
-    UikitLocalizer.delegate,
-    ToolkitLocalizer.delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-  ],
-  supportedLocales: Localizer.delegate.supportedLocales,
-  home: ThemeProvider(child: child),
+// ThemeProvider above MaterialApp, as in the app, so pushed sheets find it; pumpAndSettle after to load localization.
+Widget wrapApp(Widget child, {String language = 'ru', double textScale = 1}) =>
+    ThemeProvider(
+      child: MaterialApp(
+        locale: Locale(language),
+        localizationsDelegates: const [
+          Localizer.delegate,
+          UikitLocalizer.delegate,
+          ToolkitLocalizer.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: Localizer.delegate.supportedLocales,
+        builder: textScale == 1
+            ? null
+            : (context, app) => MediaQuery(
+                data: MediaQuery.of(
+                  context,
+                ).copyWith(textScaler: TextScaler.linear(textScale)),
+                child: app!,
+              ),
+        home: child,
+      ),
+    );
+
+// Adds a Scaffold ancestor, for leaf widgets (cards, tiles) that aren't full screens.
+Widget wrapWidget(
+  Widget child, {
+  String language = 'ru',
+  double textScale = 1,
+}) => wrapApp(
+  Scaffold(body: child),
+  language: language,
+  textScale: textScale,
 );
 
-/// Like [wrapApp] but also gives the widget a `Scaffold` ancestor — use for
-/// leaf widgets (cards, tiles) that aren't full screens.
-Widget wrapWidget(Widget child) => wrapApp(Scaffold(body: child));
-
 extension PumpScreenX on WidgetTester {
-  /// Pumps [child] with a tall viewport so the whole screen is on screen and
-  /// tappable without scrolling. The viewport resets when the test ends.
+  // A tall viewport puts the whole screen in view, tappable without scrolling; it resets when the test ends.
   Future<void> pumpTall(Widget child) async {
     view
       ..physicalSize = const Size(800, 2000)
@@ -42,8 +55,7 @@ extension PumpScreenX on WidgetTester {
     await pumpAndSettle();
   }
 
-  /// Every `Text` in the first scroll view, in order: what the user reads.
-  /// Compare two lists to prove two implementations render the same screen.
+  // Every Text in the first scroll view, in order; compare two lists to prove two screens render the same.
   List<String> visibleTexts() => widgetList<Text>(
     find.descendant(
       of: find.byType(SingleChildScrollView).first,

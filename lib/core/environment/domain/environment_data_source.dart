@@ -1,5 +1,5 @@
 abstract class EnvironmentDataSource {
-  Future<void> saveEnvName(String url);
+  Future<void> saveEnvName(String name);
 
   Future<void> clearSecureStorage();
 

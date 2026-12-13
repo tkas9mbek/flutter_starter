@@ -8,8 +8,6 @@ import 'package:starter_uikit/widgets/size/fill_remaining_scroll_view.dart';
 import 'package:starter_uikit/widgets/status/empty_information_body.dart';
 import 'package:starter_uikit/widgets/status/failure_widget.dart';
 
-/// Maps the calendar's load status to the matching body view: date prompt,
-/// loading skeleton, timeline, empty state, or failure with retry.
 class CalendarStatusBody extends StatelessWidget {
   const CalendarStatusBody({required this.status, super.key});
 

@@ -10,9 +10,9 @@ import 'package:starter/features/note/ui/details/widget/task_note_details_card.d
 import 'package:starter/l10n/generated/l10n.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
 import 'package:starter_uikit/widgets/misc/app_card.dart';
+import 'package:starter_uikit/widgets/text/section_label.dart';
 
-// The one switch on the note variant for its details; the title, the text
-// and the actions are the same for every kind. An unknown kind shows only those.
+// The one switch on the note variant for its details; an unknown kind shows only the shared title, text and actions.
 class NoteDetailsBody extends StatelessWidget {
   const NoteDetailsBody({required this.note, required this.state, super.key});
 
@@ -22,7 +22,6 @@ class NoteDetailsBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final localizer = Localizer.of(context);
-    final theme = ThemeProvider.of(context).theme;
     final textStyles = ThemeProvider.of(context).textStyles;
     final Widget? kindDetails = switch (note) {
       final TaskNote task => TaskNoteDetailsCard(note: task),
@@ -43,15 +42,7 @@ class NoteDetailsBody extends StatelessWidget {
         if (kindDetails != null) ...[const SizedBox(height: 24), kindDetails],
         if (note.text.isNotEmpty) ...[
           const SizedBox(height: 24),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: Text(
-              localizer.description,
-              style: textStyles.mediumBody13.copyWith(
-                color: theme.textSecondary,
-              ),
-            ),
-          ),
+          SectionLabel(localizer.description),
           AppCard(
             padding: const EdgeInsets.all(16),
             child: Text(note.text, style: textStyles.regularBody14),

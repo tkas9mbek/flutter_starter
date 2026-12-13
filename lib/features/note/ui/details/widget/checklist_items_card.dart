@@ -10,8 +10,6 @@ import 'package:starter_uikit/widgets/misc/app_list_tile.dart';
 import 'package:starter_uikit/widgets/misc/grouped_rows_card.dart';
 import 'package:starter_uikit/widgets/misc/status_pill.dart';
 
-// One row per item; a tap saves the flipped item. Rows are disabled while
-// any action on the note runs.
 class ChecklistItemsCard extends StatelessWidget {
   const ChecklistItemsCard({
     required this.note,

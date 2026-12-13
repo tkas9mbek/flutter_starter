@@ -4,7 +4,7 @@ import 'package:starter/features/note/model/note_attachment_kind.dart';
 import 'package:starter/features/note/model/note_attachment_strategy.dart';
 import 'package:starter/features/note/model/note_issue.dart';
 import 'package:starter/features/note/model/picked_attachment.dart';
-import 'package:starter/features/note/ui/editor/model/note_attachment_kind_ui_model.dart';
+import 'package:starter/features/note/ui/common/model/note_attachment_kind_ui_model.dart';
 import 'package:starter/l10n/generated/l10n.dart';
 
 PickedAttachment _picked(NoteAttachmentKind kind, int sizeBytes) =>
@@ -62,7 +62,7 @@ void main() {
     });
   });
 
-  group('NoteAttachmentStrategy.contentTypeOf (upload payload)', () {
+  group('NoteAttachmentStrategy.detectContentType (upload payload)', () {
     final table = <(NoteAttachmentKind, String), String>{
       (NoteAttachmentKind.photo, 'beach.JPG'): 'image/jpeg',
       (NoteAttachmentKind.photo, 'screen.png'): 'image/png',
@@ -82,18 +82,19 @@ void main() {
       (input, expected) => test(
         '${input.$1} ${input.$2} → $expected',
         () => expect(
-          NoteAttachmentStrategy.from(input.$1).contentTypeOf(input.$2),
+          NoteAttachmentStrategy.from(input.$1).detectContentType(input.$2),
           expected,
         ),
       ),
     );
   });
 
-  test('NoteAttachmentStrategy.uploadFields names the kind', () {
+  test('NoteAttachmentStrategy.buildUploadFields names the kind', () {
     for (final kind in NoteAttachmentKind.values) {
-      expect(NoteAttachmentStrategy.from(kind).uploadFields(_picked(kind, 1)), {
-        'kind': kind.name,
-      });
+      expect(
+        NoteAttachmentStrategy.from(kind).buildUploadFields(_picked(kind, 1)),
+        {'kind': kind.name},
+      );
     }
   });
 
@@ -130,8 +131,8 @@ void main() {
         localizer,
       );
 
-      expect(photoUi.summary(2621440, localizer), 'Photo · 2.5 MB');
-      expect(photoUi.summary(0, localizer), 'Photo · 0.0 MB');
+      expect(photoUi.formatSummary(2621440, localizer), 'Photo · 2.5 MB');
+      expect(photoUi.formatSummary(0, localizer), 'Photo · 0.0 MB');
     });
   });
 }

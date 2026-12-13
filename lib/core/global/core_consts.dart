@@ -7,14 +7,11 @@ class CoreConsts {
   // Keep in sync with pubspec.yaml version.
   static const String appVersion = '3.3.0';
 
-  // Placeholders — replace BOTH with your real backend hosts before pointing
-  // the app at a live environment. DataModule asserts (debug builds only)
-  // that a non-mock environment never runs against them.
+  // Placeholders: replace both before going live; a non-mock environment that still uses them is refused.
   static const String prodBaseUrl = 'https://api.example.com';
   static const String devBaseUrl = 'https://api.dev.example.com';
   static const String prodGeneralApiUrl = '$prodBaseUrl/api/v1';
   static const String devGeneralApiUrl = '$devBaseUrl/api/v1';
 
   static const int apiTimeoutSeconds = 30;
-  static const double heightPerMinute = 1.25;
 }

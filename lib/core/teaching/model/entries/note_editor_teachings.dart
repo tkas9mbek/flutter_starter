@@ -1,10 +1,7 @@
-import 'package:starter/core/router/app_router.dart';
 import 'package:starter/core/teaching/model/teaching.dart';
 import 'package:starter/core/teaching/model/teaching_screen.dart';
 import 'package:starter/core/teaching/model/teaching_topic.dart';
 
-// The editor needs a kind argument, so its live example is the feed, where
-// the + button opens it.
 const noteEditorTeachings = <Teaching>[
   Teaching(
     id: 'note-editor-ui-model',
@@ -19,7 +16,6 @@ const noteEditorTeachings = <Teaching>[
       'lib/features/note/ui/editor/widget/note_editor_field_view.dart',
     ],
     screens: {TeachingScreen.noteEditor},
-    route: NotesFeedRoute(),
   ),
   Teaching(
     id: 'note-rules',
@@ -34,7 +30,6 @@ const noteEditorTeachings = <Teaching>[
       'lib/features/note/model/note_create_request.dart',
     ],
     screens: {TeachingScreen.noteEditor},
-    route: NotesFeedRoute(),
   ),
   Teaching(
     id: 'note-rules-null-object',
@@ -46,7 +41,6 @@ const noteEditorTeachings = <Teaching>[
     ruleIds: ['POLY-9'],
     sources: ['lib/features/note/model/note_rules.dart'],
     screens: {TeachingScreen.noteEditor},
-    route: NotesFeedRoute(),
   ),
   Teaching(
     id: 'note-issue-ui-model',
@@ -61,7 +55,6 @@ const noteEditorTeachings = <Teaching>[
       'lib/features/note/ui/editor/screen/note_editor_screen.dart',
     ],
     screens: {TeachingScreen.noteEditor},
-    route: NotesFeedRoute(),
   ),
   Teaching(
     id: 'link-preview-state',
@@ -76,7 +69,6 @@ const noteEditorTeachings = <Teaching>[
       'lib/features/note/ui/editor/widget/link_preview_card.dart',
     ],
     screens: {TeachingScreen.noteEditor},
-    route: NotesFeedRoute(),
   ),
   Teaching(
     id: 'link-preview-cache',
@@ -91,7 +83,6 @@ const noteEditorTeachings = <Teaching>[
       'lib/features/note/configs/note_module.dart',
     ],
     screens: {TeachingScreen.noteEditor},
-    route: NotesFeedRoute(),
   ),
   Teaching(
     id: 'note-editor-droppable',
@@ -103,6 +94,5 @@ const noteEditorTeachings = <Teaching>[
     ruleIds: ['BLOC-14'],
     sources: ['lib/features/note/ui/editor/bloc/note_editor_bloc.dart'],
     screens: {TeachingScreen.noteEditor},
-    route: NotesFeedRoute(),
   ),
 ];

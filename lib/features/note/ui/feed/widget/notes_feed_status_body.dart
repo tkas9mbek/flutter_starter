@@ -8,8 +8,7 @@ import 'package:starter_uikit/widgets/size/fill_remaining_scroll_view.dart';
 import 'package:starter_uikit/widgets/status/empty_information_body.dart';
 import 'package:starter_uikit/widgets/status/failure_widget.dart';
 
-// The one switch on the feed status. Empty and failure bodies scroll so
-// pull-to-refresh still works on them.
+// The one switch on the feed status. Empty and failure bodies scroll so pull-to-refresh still works on them.
 class NotesFeedStatusBody extends StatelessWidget {
   const NotesFeedStatusBody({required this.state, super.key});
 

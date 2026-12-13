@@ -1,6 +1,6 @@
 import 'lint_level.dart';
 
-/// One diagnostic; [path] is relative to the repo root.
+// path is relative to the repo root.
 final class LintIssue {
   const LintIssue({
     required this.level,

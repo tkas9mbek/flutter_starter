@@ -7,7 +7,7 @@ const _allowlist = <String, String>{};
 
 final _apiDataSource = RegExp(r'^Api(\w+DataSource)$');
 
-/// Every `Api*DataSource` needs a `Mock*` twin in its feature's data/mock/, or the mock build hits the backend.
+// Every `Api*DataSource` needs a `Mock*` twin in its feature's data/mock/, or the mock build hits the backend.
 Map<String, String> apiDataSourcesWithoutTwin(FeatureScan scan) {
   final twins = {
     for (final file in scan.files)

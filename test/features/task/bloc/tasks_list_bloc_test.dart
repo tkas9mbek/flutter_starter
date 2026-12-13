@@ -7,6 +7,7 @@ import 'package:starter/features/task/ui/list/bloc/tasks_list_bloc.dart';
 import 'package:starter_toolkit/data/exceptions/app_exception.dart';
 import 'package:starter_toolkit/data/repository_executor/raw_repository_executor.dart';
 import 'package:starter_toolkit/data/repository_executor/repository_executor_extensions.dart';
+import 'package:starter_toolkit/utils/date/date_time_extension.dart';
 
 import '../model/task_mock_models.dart';
 
@@ -136,6 +137,51 @@ void main() {
         ),
       ],
       verify: (_) => verify(() => mockDataSource.getTasks()).called(1),
+    );
+  });
+
+  group('on refreshed() event', () {
+    const loaded = TasksListState.success(tasks: [], groupedTasks: {});
+
+    blocTest<TasksListBloc, TasksListState>(
+      'emits [success] without loading and ends the refresh',
+      build: () {
+        when(
+          () => mockDataSource.getTasks(),
+        ).thenAnswer((_) async => [TaskMockModels.task3]);
+
+        return tasksListBloc;
+      },
+      seed: () => loaded,
+      act: (bloc) => bloc
+        ..refreshing = true
+        ..add(const TasksListEvent.refreshed()),
+      expect: () => [
+        TasksListState.success(
+          tasks: [TaskMockModels.task3],
+          groupedTasks: {
+            TaskMockModels.task3.date.onlyDay: [TaskMockModels.task3],
+          },
+        ),
+      ],
+      verify: (bloc) => expect(bloc.refreshing, isFalse),
+    );
+
+    blocTest<TasksListBloc, TasksListState>(
+      'emits [failure] and ends the refresh when the reload fails',
+      build: () {
+        when(
+          () => mockDataSource.getTasks(),
+        ).thenThrow(const NoInternetException());
+
+        return tasksListBloc;
+      },
+      seed: () => loaded,
+      act: (bloc) => bloc
+        ..refreshing = true
+        ..add(const TasksListEvent.refreshed()),
+      expect: () => [const TasksListState.failure(NoInternetException())],
+      verify: (bloc) => expect(bloc.refreshing, isFalse),
     );
   });
 

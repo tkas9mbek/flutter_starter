@@ -8,77 +8,50 @@ import 'package:starter_uikit/widgets/bottom/app_bottom_nav_bar.dart';
 import 'package:starter_uikit/widgets/bottom/bottom_nav_item.dart';
 
 @RoutePage()
-class RootScreen extends StatefulWidget {
+class RootScreen extends StatelessWidget {
   const RootScreen({super.key});
 
-  static BuildContext? maybeContext(BuildContext context) =>
-      context.findAncestorStateOfType<_RootScreenState>()?.context;
-
-  static BuildContext context(BuildContext context) {
-    final result = context.findAncestorStateOfType<_RootScreenState>();
-    if (result == null) {
-      throw Exception(
-        'RootScreen.of() called with a context that does not contain a RootScreen.',
-      );
-    }
-
-    return result.context;
-  }
-
-  @override
-  State<RootScreen> createState() => _RootScreenState();
-}
-
-class _RootScreenState extends State<RootScreen> {
   @override
   Widget build(BuildContext context) {
-    final routes = [
-      const CalendarRoute(),
-      const TasksListRoute(),
-      const NotesFeedRoute(),
-      const SettingsRoute(),
-      const ProfileRoute(),
+    final localizer = Localizer.of(context);
+    final tabs = [
+      (
+        route: const CalendarRoute(),
+        iconPath: UiSvgIcons.calendarDates,
+        title: localizer.calendar,
+      ),
+      (
+        route: const TasksListRoute(),
+        iconPath: UiSvgIcons.checkMark,
+        title: localizer.tasks,
+      ),
+      (
+        route: const NotesFeedRoute(),
+        iconPath: UiSvgIcons.documentGlyph,
+        title: localizer.notebook,
+      ),
+      (
+        route: const ProfileRoute(),
+        iconPath: UiSvgIcons.personProfile,
+        title: localizer.profile,
+      ),
     ];
 
     return AutoTabsScaffold(
-      routes: routes,
+      routes: [
+        for (final tab in tabs) ...[tab.route],
+      ],
       bottomNavigationBuilder: (context, tabsRouter) => AppBottomNavBar(
         children: [
-          BottomNavItem(
-            iconPath: UiSvgIcons.calendarDates,
-            package: UiConsts.package,
-            title: Localizer.of(context).calendar,
-            isActive: tabsRouter.activeIndex == 0,
-            onTap: () => tabsRouter.setActiveIndex(0),
-          ),
-          BottomNavItem(
-            iconPath: UiSvgIcons.checkMark,
-            package: UiConsts.package,
-            title: Localizer.of(context).tasks,
-            isActive: tabsRouter.activeIndex == 1,
-            onTap: () => tabsRouter.setActiveIndex(1),
-          ),
-          BottomNavItem(
-            iconPath: UiSvgIcons.documentGlyph,
-            package: UiConsts.package,
-            title: Localizer.of(context).notebook,
-            isActive: tabsRouter.activeIndex == 2,
-            onTap: () => tabsRouter.setActiveIndex(2),
-          ),
-          BottomNavItem(
-            iconPath: UiSvgIcons.menuBars,
-            package: UiConsts.package,
-            title: Localizer.of(context).settings,
-            isActive: tabsRouter.activeIndex == 3,
-            onTap: () => tabsRouter.setActiveIndex(3),
-          ),
-          BottomNavItem(
-            iconPath: UiSvgIcons.personProfile,
-            package: UiConsts.package,
-            title: Localizer.of(context).profile,
-            isActive: tabsRouter.activeIndex == 4,
-            onTap: () => tabsRouter.setActiveIndex(4),
-          ),
+          for (final (index, tab) in tabs.indexed) ...[
+            BottomNavItem(
+              iconPath: tab.iconPath,
+              package: UiConsts.package,
+              title: tab.title,
+              isActive: tabsRouter.activeIndex == index,
+              onTap: () => tabsRouter.setActiveIndex(index),
+            ),
+          ],
         ],
       ),
     );

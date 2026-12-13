@@ -28,8 +28,7 @@ class NoteRepository {
        _dataSource = dataSource,
        _attachmentPicker = attachmentPicker;
 
-  // Reads are safe to repeat, so only they retry; a retried write could
-  // create the same note twice.
+  // Only reads retry: they are safe to repeat, while a retried write could create the same note twice.
   final RepositoryExecutor _readExecutor;
   final RepositoryExecutor _writeExecutor;
   final RepositoryCache _cache;
@@ -38,8 +37,7 @@ class NoteRepository {
 
   final _changes = StreamController<void>.broadcast();
 
-  // Fires after a note is created, changed or deleted, so every screen that
-  // shows notes can reload. Needs a single shared repository instance.
+  // Fires after a note is created, changed or deleted so note screens reload; needs one shared repository.
   Stream<void> get changes => _changes.stream;
 
   Future<PaginatedListItems<Note>> getNotes({
@@ -85,8 +83,7 @@ class NoteRepository {
   Future<PickedAttachment?> pickAttachment(NoteAttachmentKind kind) =>
       _writeExecutor.execute(() => _attachmentPicker.pick(kind));
 
-  // A write, so never retried, but no note changed yet: `changes` stays quiet
-  // until the note that holds the attachment is saved.
+  // A write, so never retried; `changes` stays quiet until the note holding the attachment is saved.
   Future<NoteAttachment> uploadAttachment(
     PickedAttachment file, {
     void Function(double progress)? onProgress,

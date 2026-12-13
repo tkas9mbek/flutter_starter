@@ -7,8 +7,7 @@ import '../../utils/slowest_tests.dart';
 
 const _root = '/repo';
 
-/// JSON-reporter events of one suite: a hidden `loading` pseudo-test, then
-/// [tests] as `name → ms`, run one after another.
+// JSON-reporter events of one suite: a hidden `loading` pseudo-test, then tests (`name → ms`) one after another.
 List<String> _events(Map<String, int> tests, {int loadMs = 2000}) {
   var time = 0;
   var id = 1;

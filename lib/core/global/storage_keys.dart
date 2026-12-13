@@ -4,6 +4,8 @@ class SharedPreferencesKeys {
   static const String languageCode = 'language_code';
   static const String themeMode = 'theme_mode';
   static const String launchedBefore = 'launched_before';
+  // The stored value predates the rename; changing it would need a migration.
+  static const String envName = 'env_url_key';
 }
 
 class SecureStorageKeys {

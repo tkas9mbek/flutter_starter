@@ -1,10 +1,4 @@
-/// Slowest tests: where the time of a test run went, read from the JSON
-/// report `flutter test --file-reporter json:<file>` writes.
-///
-/// Run from the repo root after `utils/coverage.sh` (or any run with that
-/// reporter): `fvm dart run utils/slowest_tests.dart [--top=10] [--files=5]
-/// [report.json ...]`. Without a path it reads build/test_report.json.
-/// Always exits 0: it is a report, not a check.
+// Reads the `--file-reporter json:<file>` report of a run, e.g. `utils/coverage.sh`; a report, so it always exits 0.
 library;
 
 import 'dart:convert';
@@ -17,7 +11,7 @@ const _defaultFiles = 5;
 
 void main(List<String> args) => exitCode = runSlowestTests(args, stdout);
 
-/// Prints the report of the reports named in [args] to [out]; returns 0.
+// Prints the report of the reports named in args to out; returns 0.
 int runSlowestTests(List<String> args, StringSink out) {
   final top = _option(args, 'top', _defaultTop);
   final files = _option(args, 'files', _defaultFiles);
@@ -47,7 +41,7 @@ int runSlowestTests(List<String> args, StringSink out) {
   return 0;
 }
 
-/// One test, or one test file load, with its duration.
+// One test, or one test file load, with its duration.
 final class TimedTest {
   const TimedTest(this.file, this.name, this.ms);
 
@@ -56,13 +50,11 @@ final class TimedTest {
   final int ms;
 }
 
-/// The tests and file loads of one or more runs, as the JSON reporter saw them.
+// The tests and file loads of one or more runs, as the JSON reporter saw them.
 final class SlowestTestsReport {
   const SlowestTestsReport({required this.tests, required this.loads});
 
-  /// Pairs `testStart`/`testDone` events; the hidden `loading <file>`
-  /// pseudo-test of each suite is its load time, other hidden entries
-  /// (setUpAll, tearDownAll) are dropped. [root] is cut off file paths.
+  // Pairs testStart/testDone; a hidden `loading <file>` test is the suite's load time, other hidden ones are dropped.
   factory SlowestTestsReport.parse(
     Iterable<String> lines, {
     required String root,
@@ -115,7 +107,7 @@ final class SlowestTestsReport {
   final List<TimedTest> tests;
   final List<TimedTest> loads;
 
-  /// The [top] slowest tests, the [files] slowest file loads and a total.
+  // The top slowest tests, the files slowest file loads and a total.
   String render({required int top, required int files}) {
     final totalMs = tests.fold(0, (sum, test) => sum + test.ms);
     final total =

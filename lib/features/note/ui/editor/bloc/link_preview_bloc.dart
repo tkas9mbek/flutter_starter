@@ -16,19 +16,18 @@ class LinkPreviewBloc extends Bloc<LinkPreviewEvent, LinkPreviewState> {
 
   final NoteRepository _repository;
 
-  // Restartable: the user may edit the URL again before a preview arrives;
-  // only the newest URL's preview is shown.
+  // Restartable: the URL may change before its preview arrives; only the newest URL's preview is shown.
   Future<void> _onRequested(
     _RequestedLinkPreviewEvent event,
     Emitter<LinkPreviewState> emit,
   ) async {
     if (!NoteRules.isWebUrl(event.url)) {
       // Clears a stale preview; an idle card is left alone.
-      if (state is! IdleLinkPreviewState) {
-        emit(const LinkPreviewState.idle());
+      if (state is IdleLinkPreviewState) {
+        return;
       }
 
-      return;
+      return emit(const LinkPreviewState.idle());
     }
 
     emit(const LinkPreviewState.loading());
@@ -39,7 +38,7 @@ class LinkPreviewBloc extends Bloc<LinkPreviewEvent, LinkPreviewState> {
         return;
       }
 
-      return emit(LinkPreviewState.loaded(preview));
+      return emit(LinkPreviewState.success(preview));
     } on AppException catch (e) {
       if (emit.isDone) {
         return;

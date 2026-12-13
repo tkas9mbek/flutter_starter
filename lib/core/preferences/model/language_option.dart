@@ -17,12 +17,12 @@ class LanguageOption {
   Locale get locale => Locale(code);
 }
 
-List<LanguageOption> languageOptionsAvailable = [
-  const LanguageOption('ru', 'Русский'),
-  const LanguageOption('en', 'English'),
+const languageOptionsAvailable = [
+  LanguageOption('ru', 'Русский'),
+  LanguageOption('en', 'English'),
 ];
 
-LanguageOption defaultLanguageOption = languageOptionsAvailable.firstWhere(
+final defaultLanguageOption = languageOptionsAvailable.firstWhere(
   (element) => Platform.localeName.split('_').first == element.code,
   orElse: () => languageOptionsAvailable.first,
 );

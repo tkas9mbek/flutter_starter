@@ -2,7 +2,6 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:starter/core/teaching/ui/patterns/screen/patterns_screen.dart';
 import 'package:starter/features/account/ui/profile/screen/profile_screen.dart';
-import 'package:starter/features/account/ui/settings/screen/settings_screen.dart';
 import 'package:starter/features/application/shell/screen/authenticated_wrapper.dart';
 import 'package:starter/features/application/shell/screen/root_screen.dart';
 import 'package:starter/features/auth/ui/login/screen/login_screen.dart';
@@ -32,7 +31,6 @@ class AppRouter extends RootStackRouter {
     AutoRoute(page: LoginRoute.page, initial: true),
     AutoRoute(page: RegistrationRoute.page, path: '/register'),
     AutoRoute(page: OtpRoute.page, path: '/otp'),
-    // Root copy opens before sign-in; the AuthenticatedRouter copy lets a live example return to it.
     AutoRoute(page: PatternsRoute.page, path: '/patterns'),
     AutoRoute(
       page: AuthenticatedRouter.page,
@@ -45,7 +43,6 @@ class AppRouter extends RootStackRouter {
             AutoRoute(page: CalendarRoute.page, initial: true),
             AutoRoute(page: TasksListRoute.page, path: 'tasks'),
             AutoRoute(page: NotesFeedRoute.page, path: 'notebook'),
-            AutoRoute(page: SettingsRoute.page, path: 'settings'),
             AutoRoute(page: ProfileRoute.page, path: 'profile'),
           ],
         ),
@@ -54,7 +51,6 @@ class AppRouter extends RootStackRouter {
         AutoRoute(page: TasksSearchRoute.page, path: 'search'),
         AutoRoute(page: NoteDetailsRoute.page, path: 'note/details'),
         AutoRoute(page: NoteEditorRoute.page, path: 'note/create'),
-        AutoRoute(page: PatternsRoute.page, path: 'patterns'),
       ],
     ),
   ];

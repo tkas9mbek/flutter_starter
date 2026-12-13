@@ -20,14 +20,13 @@ class _FixedEnvironmentDataSource implements EnvironmentDataSource {
   String? getEnvName() => _environment.name;
 
   @override
-  Future<void> saveEnvName(String url) async {}
+  Future<void> saveEnvName(String name) async {}
 
   @override
   Future<void> clearSecureStorage() async {}
 }
 
-/// Provides every cubit the dev menu reads, as `Application` does.
-/// Pass [preferences] from `SharedPreferences.setMockInitialValues`.
+// Every cubit the dev menu reads, as `Application` provides them; preferences come from setMockInitialValues.
 Widget provideDevMenuCubits({
   required SharedPreferences preferences,
   required Widget child,

@@ -15,15 +15,19 @@
   "tasks": "Задачи",
   "noTasksYet": "Пока нет задач",
   "taskDeleted": "{title} удалена",
-  "task": "задача",
-  "tasks_plural": "задачи",
-  "tasks_many": "задач",
+  "tasksCount": "{count, plural, one{{count} задача} few{{count} задачи} many{{count} задач} other{{count} задачи}}",
+  "@tasksCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "selectDate": "Выберите дату",
   "noTasksForDate": "Нет задач на эту дату",
   "today": "Сегодня",
   "tomorrow": "Завтра",
-  "settings": "Настройки",
-  "appearance": "Внешний вид",
+  "preferences": "Настройки",
   "theme": "Тема",
   "light": "Светлая",
   "dark": "Тёмная",
@@ -38,6 +42,7 @@
   "privacyPolicy": "Политика конфиденциальности",
   "privacyPolicyComingSoon": "Политика конфиденциальности скоро появится!",
   "profile": "Профиль",
+  "personalInfo": "Личные данные",
   "birthday": "День рождения",
   "age": "Возраст",
   "yearsOld": "{count, plural, one{{count} год} few{{count} года} other{{count} лет}}",
@@ -62,7 +67,6 @@
   "deleteTaskConfirmation": "Вы уверены, что хотите удалить эту задачу?",
   "cancel": "Отмена",
   "taskDeletedSuccessfully": "Задача успешно удалена",
-  "failedToDeleteTask": "Не удалось удалить задачу",
   "failedToLoadTaskDetails": "Не удалось загрузить детали задачи",
   "startTime": "Время начала",
   "endTime": "Время окончания",

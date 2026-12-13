@@ -21,19 +21,19 @@ class NoteAttachmentsBloc
       _onPickRequested,
       transformer: droppable(),
     );
-    on<_RetriedNoteAttachmentsEvent>(_onRetried, transformer: droppable());
+    // Not droppable: retries of different rows run side by side; the failed-status check stops a double retry.
+    on<_RetriedNoteAttachmentsEvent>(_onRetried);
     on<_RemovedNoteAttachmentsEvent>(_onRemoved);
   }
 
   final NoteRepository _repository;
 
-  // Droppable until the upload ends, so a second tap cannot open a second
-  // picker or send a second file.
+  // Droppable until the upload ends: a second tap opens no second picker and sends no second file.
   Future<void> _onPickRequested(
     _PickRequestedNoteAttachmentsEvent event,
     Emitter<NoteAttachmentsState> emit,
   ) async {
-    if (!state.canAddMore) {
+    if (!state.canPick) {
       return;
     }
     if (state.pickException != null) {
@@ -51,20 +51,22 @@ class NoteAttachmentsBloc
     }
 
     final issue = NoteAttachmentStrategy.from(file.kind).check(file);
-
-    emit(state.withPicked(file, issue: issue));
-
-    if (issue == null) {
-      await _upload(state.uploads.last, emit);
+    final picked = state.withPicked(file, issue: issue);
+    if (issue != null) {
+      return emit(picked);
     }
+
+    emit(picked);
+
+    return _upload(picked.uploads.last, emit);
   }
 
   Future<void> _onRetried(
     _RetriedNoteAttachmentsEvent event,
     Emitter<NoteAttachmentsState> emit,
   ) async {
-    final upload = state.uploadById(event.uploadId);
-    if (upload == null || upload.status is! FailedNoteAttachmentStatus) {
+    final upload = state.findUpload(event.uploadId);
+    if (upload == null || upload.status is! FailureNoteAttachmentStatus) {
       return;
     }
 
@@ -97,12 +99,12 @@ class NoteAttachmentsBloc
       return emit(
         state.withStatus(
           upload.id,
-          NoteAttachmentUploadStatus.done(attachment),
+          NoteAttachmentUploadStatus.success(attachment),
         ),
       );
     } on AppException catch (e) {
       return emit(
-        state.withStatus(upload.id, NoteAttachmentUploadStatus.failed(e)),
+        state.withStatus(upload.id, NoteAttachmentUploadStatus.failure(e)),
       );
     }
   }

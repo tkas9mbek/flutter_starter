@@ -100,6 +100,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(RequestLogListScreen), findsOneWidget);
+    // Opened through the shared navigation, so the banner pill can close it.
+    expect(RequestLogger.instance.navigation.isOpen.value, isTrue);
   });
 
   testWidgets('request log row is hidden when the banner is off', (

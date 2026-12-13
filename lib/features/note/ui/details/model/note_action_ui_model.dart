@@ -4,8 +4,7 @@ import 'package:starter/features/note/ui/details/bloc/note_details_bloc.dart';
 import 'package:starter/l10n/generated/l10n.dart';
 import 'package:starter_uikit/resources/resources.dart';
 
-// The one switch on NoteAction. `Note.actions` decides which actions a note
-// offers; this decides how each looks and which event it sends.
+// The one switch on NoteAction; `Note.actions` picks which a note offers, this how each looks and what it sends.
 sealed class NoteActionUiModel {
   const NoteActionUiModel({
     required this.action,

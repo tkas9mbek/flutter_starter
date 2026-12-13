@@ -3,8 +3,7 @@ import 'package:starter/features/note/model/note_rules.dart';
 import 'package:starter/features/note/ui/editor/model/note_editor_form.dart';
 import 'package:starter/l10n/generated/l10n.dart';
 
-// Where a domain issue shows up on the editor and what it says there; the
-// domain stays free of field names and Localizer.
+// Where a domain issue shows on the editor and what it says; keeps field names and Localizer out of the domain.
 class NoteIssueUiModel {
   const NoteIssueUiModel({required this.fieldName, required this.message});
 

@@ -17,19 +17,13 @@ class SettingsRepository {
     await _settingsDataSource.setLanguageCode(languageOption.code);
   }
 
-  String getLanguageCode() {
-    final option = getLanguageOption();
-
-    return option.code;
-  }
-
   ThemeModeOption getThemeModeOption() {
     final themeMode = _settingsDataSource.getThemeMode();
 
-    return ThemeModeOption.fromString(themeMode);
+    return ThemeModeOption.fromName(themeMode);
   }
 
   Future<void> setThemeModeOption(ThemeModeOption themeModeOption) async {
-    await _settingsDataSource.setThemeMode(themeModeOption.toString());
+    await _settingsDataSource.setThemeMode(themeModeOption.name);
   }
 }

@@ -21,9 +21,7 @@ abstract final class MockNoteScenarios {
   // Shares of a file reported while it uploads, one wait before each.
   static const uploadProgressSteps = [0.25, 0.5, 0.75, 1.0];
 
-  // The mock picker serves these in turn per kind: each kind's first file
-  // uploads, the second photo is refused by the server and the second video
-  // is over the size limit.
+  // Served in turn per kind: each first file uploads, the 2nd photo is server-refused, the 2nd video is oversize.
   static const pickableFiles = _pickableFiles;
 
   // What the backend stores for an uploaded [file].
@@ -36,8 +34,7 @@ abstract final class MockNoteScenarios {
         url: 'https://cdn.example.com/${file.name}',
       );
 
-  // Five notes of each kind, newest first. Includes an overdue task, a
-  // half-done checklist and a memory with a video.
+  // Five notes of each kind, newest first, incl. an overdue task, a half-done checklist and a memory with a video.
   static List<Note> seed() {
     final now = DateTime.now();
 

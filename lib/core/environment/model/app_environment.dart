@@ -52,6 +52,9 @@ class AppEnvironment extends Equatable {
   final bool showBanner;
   final bool useMock;
 
+  // Template guard: a real backend environment still pointing at the example.com placeholder from CoreConsts.
+  bool get hasPlaceholderHost => !useMock && baseUrl.contains('example.com');
+
   @override
   List<Object> get props => [name, baseUrl, baseApiUrl, showBanner, useMock];
 }

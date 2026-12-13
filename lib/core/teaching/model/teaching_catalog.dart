@@ -1,4 +1,3 @@
-import 'package:starter/core/router/app_router.dart';
 import 'package:starter/core/teaching/model/entries/account_teachings.dart';
 import 'package:starter/core/teaching/model/entries/auth_teachings.dart';
 import 'package:starter/core/teaching/model/entries/note_attachment_teachings.dart';
@@ -11,12 +10,11 @@ import 'package:starter/core/teaching/model/teaching.dart';
 import 'package:starter/core/teaching/model/teaching_screen.dart';
 import 'package:starter/core/teaching/model/teaching_topic.dart';
 
-/// Every pattern the app teaches; Why sheets and the Patterns screen read only this list.
+// Every pattern the app teaches; Why sheets and the Patterns screen read only this list.
 abstract final class TeachingCatalog {
   static const all = <Teaching>[
     ..._branching,
     ..._composition,
-    ..._navigation,
     ..._notesFeed,
     ...taskTeachings,
     ...authTeachings,
@@ -31,7 +29,7 @@ abstract final class TeachingCatalog {
   static List<Teaching> forScreen(TeachingScreen screen) =>
       all.where((teaching) => teaching.screens.contains(screen)).toList();
 
-  /// Topics that have at least one teaching, in declaration order.
+  // Topics with at least one teaching, in declaration order.
   static List<TeachingTopic> get topics => TeachingTopic.values
       .where((topic) => all.any((teaching) => teaching.topic == topic))
       .toList();
@@ -52,7 +50,6 @@ const _branching = <Teaching>[
     ruleIds: ['POLY-2'],
     sources: ['lib/features/task/ui/common/widget/task_status_pill.dart'],
     screens: {TeachingScreen.tasksList, TeachingScreen.taskDetails},
-    route: CalendarRoute(),
   ),
   Teaching(
     id: 'sealed-switch',
@@ -64,10 +61,9 @@ const _branching = <Teaching>[
     ruleIds: ['POLY-2', 'POLY-7', 'BLOC-7'],
     sources: [
       'lib/features/task/ui/calendar/widget/calendar_status_body.dart',
-      'lib/features/application/shell/screen/authenticated_wrapper.dart',
+      'lib/features/account/ui/profile/widget/profile_user_section.dart',
     ],
     screens: {TeachingScreen.calendar},
-    route: CalendarRoute(),
   ),
 ];
 
@@ -95,7 +91,7 @@ const _composition = <Teaching>[
     topic: TeachingTopic.composition,
     ruleIds: ['POLY-9', 'ARCH-9'],
     sources: [
-      'lib/features/account/configs/profile_module.dart',
+      'lib/features/account/configs/account_module.dart',
       'packages/starter_toolkit/lib/data/repository_executor/repository_executor_decorator.dart',
     ],
     screens: {TeachingScreen.profile},
@@ -113,7 +109,6 @@ const _composition = <Teaching>[
       'lib/features/task/ui/list/bloc/tasks_list_bloc.dart',
     ],
     screens: {TeachingScreen.tasksList, TeachingScreen.calendar},
-    route: TasksListRoute(),
   ),
   Teaching(
     id: 'null-object',
@@ -141,23 +136,6 @@ const _composition = <Teaching>[
   ),
 ];
 
-const _navigation = <Teaching>[
-  Teaching(
-    id: 'route-on-model',
-    pattern: 'Route on the model',
-    summary:
-        'Each teaching carries its live-example route, so the sheet opens it '
-        'without a switch. A null route means there is nothing to open.',
-    topic: TeachingTopic.navigation,
-    ruleIds: ['POLY-1'],
-    sources: [
-      'lib/core/teaching/model/teaching.dart',
-      'lib/core/teaching/ui/sheet/widget/teaching_card.dart',
-    ],
-    screens: {TeachingScreen.patterns},
-  ),
-];
-
 const _notesFeed = <Teaching>[
   Teaching(
     id: 'note-union',
@@ -169,7 +147,6 @@ const _notesFeed = <Teaching>[
     ruleIds: ['POLY-1', 'POLY-7', 'MODEL-1'],
     sources: ['lib/features/note/model/note.dart'],
     screens: {TeachingScreen.notesFeed},
-    route: NotesFeedRoute(),
   ),
   Teaching(
     id: 'note-kind-ui-model',
@@ -180,11 +157,10 @@ const _notesFeed = <Teaching>[
     topic: TeachingTopic.branching,
     ruleIds: ['POLY-2', 'POLY-3', 'POLY-4', 'POLY-6', 'REUSE-1'],
     sources: [
-      'lib/features/note/ui/feed/model/note_kind_ui_model.dart',
+      'lib/features/note/ui/common/model/note_kind_ui_model.dart',
       'lib/features/note/ui/feed/widget/note_kind_filter_chips.dart',
     ],
     screens: {TeachingScreen.notesFeed},
-    route: NotesFeedRoute(),
   ),
   Teaching(
     id: 'note-row-ui-model',
@@ -199,7 +175,6 @@ const _notesFeed = <Teaching>[
       'lib/features/note/ui/feed/widget/note_feed_tile.dart',
     ],
     screens: {TeachingScreen.notesFeed},
-    route: NotesFeedRoute(),
   ),
   Teaching(
     id: 'note-read-retry',
@@ -214,7 +189,6 @@ const _notesFeed = <Teaching>[
       'lib/features/note/domain/note_repository.dart',
     ],
     screens: {TeachingScreen.notesFeed},
-    route: NotesFeedRoute(),
   ),
   Teaching(
     id: 'note-feed-pagination',
@@ -229,7 +203,6 @@ const _notesFeed = <Teaching>[
       'lib/features/note/ui/feed/widget/notes_feed_list.dart',
     ],
     screens: {TeachingScreen.notesFeed},
-    route: NotesFeedRoute(),
   ),
   Teaching(
     id: 'note-mock-sentinels',
@@ -244,7 +217,6 @@ const _notesFeed = <Teaching>[
       'lib/features/note/data/mock/mock_note_data_source.dart',
     ],
     screens: {TeachingScreen.notesFeed},
-    route: NotesFeedRoute(),
   ),
   Teaching(
     id: 'note-change-stream',
@@ -259,6 +231,5 @@ const _notesFeed = <Teaching>[
       'lib/features/note/ui/feed/bloc/notes_feed_bloc.dart',
     ],
     screens: {TeachingScreen.notesFeed},
-    route: NotesFeedRoute(),
   ),
 ];

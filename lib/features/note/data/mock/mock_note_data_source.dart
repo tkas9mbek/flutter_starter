@@ -135,8 +135,7 @@ class MockNoteDataSource implements NoteDataSource {
   }
 }
 
-// The stored attachments a memory request names; an unknown id fails like
-// the backend would.
+// The stored attachments a memory request names; an unknown id fails like the backend would.
 List<NoteAttachment> _attachmentsOf(
   NoteCreateRequest request,
   Map<String, NoteAttachment> uploads,

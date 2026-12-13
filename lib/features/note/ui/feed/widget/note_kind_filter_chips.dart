@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:starter/features/note/model/note_kind.dart';
-import 'package:starter/features/note/ui/feed/model/note_kind_ui_model.dart';
+import 'package:starter/features/note/ui/common/model/note_kind_ui_model.dart';
 import 'package:starter/l10n/generated/l10n.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
 import 'package:starter_uikit/widgets/media/svg_icon.dart';

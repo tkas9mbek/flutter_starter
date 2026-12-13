@@ -8,9 +8,9 @@ import 'package:starter/features/note/data/mock/mock_note_scenarios.dart';
 import 'package:starter/features/note/model/note.dart';
 import 'package:starter/features/note/model/note_action.dart';
 import 'package:starter/features/note/model/note_kind.dart';
+import 'package:starter/features/note/ui/common/model/note_kind_ui_model.dart';
 import 'package:starter/features/note/ui/editor/model/note_editor_form.dart';
 import 'package:starter/features/note/ui/editor/model/note_editor_ui_model.dart';
-import 'package:starter/features/note/ui/feed/model/note_kind_ui_model.dart';
 import 'package:starter/features/note/ui/feed/model/note_row_ui_model.dart';
 import 'package:starter/l10n/generated/l10n.dart';
 import 'package:starter_toolkit/data/mock/mock_network_behavior.dart';
@@ -19,10 +19,7 @@ import '../features/note/model/note_mock_models.dart';
 import 'helpers/feature_scan.dart';
 import 'helpers/shrink_only_allowlist.dart';
 
-// The one place per concern that may branch on a note kind (POLY-1), plus code
-// that narrows to the one variant a kind-only action works on. A new kind is
-// added in the switches and nowhere else; the compiler finds their missing
-// arms, this list finds a new branching site.
+// The only files that may branch on a note kind (POLY-1) or narrow to one variant; this list finds a new site.
 const _allowlist = <String, String>{
   'note/data/mock/mock_note_data_source.dart':
       'mock twin: request → stored note; task and checklist writes narrow',
@@ -32,16 +29,14 @@ const _allowlist = <String, String>{
   'note/model/note_create_request.dart': 'NoteCreateRequest.issues: rules',
   'note/ui/details/widget/note_details_body.dart': 'details card',
   'note/ui/editor/model/note_editor_ui_model.dart': 'editor fields and request',
-  'note/ui/feed/model/note_kind_ui_model.dart': 'label and icon',
+  'note/ui/common/model/note_kind_ui_model.dart': 'label and icon',
   'note/ui/feed/model/note_row_ui_model.dart': 'feed row payload',
   'note/ui/feed/widget/note_feed_tile.dart': 'feed row trailing widget',
 };
 
 final _kindNames = NoteKind.values.map((kind) => kind.name);
 
-/// Files that branch on a note kind: an arm or comparison on a `NoteKind`
-/// value, or a pattern / type test on a per-kind variant of `Note`,
-/// `NoteCreateRequest` or `NoteRowUiModel`.
+// A NoteKind arm or comparison, or a pattern / type test on a variant of Note, NoteCreateRequest or NoteRowUiModel.
 Map<String, String> kindBranchingSites(
   FeatureScan scan,
   Iterable<String> kinds,
@@ -56,8 +51,7 @@ Map<String, String> kindBranchingSites(
   };
 }
 
-/// Kind-branching files with a `_ =>` or `default:` arm (POLY-7): such an arm
-/// swallows a new kind instead of failing to compile.
+// Kind-branching files with a `_ =>` or `default:` arm (POLY-7): it swallows a new kind instead of failing to build.
 Map<String, String> kindSwitchesWithWildcard(
   FeatureScan scan,
   Iterable<String> kinds,
@@ -71,7 +65,7 @@ Map<String, String> kindSwitchesWithWildcard(
   };
 }
 
-/// `noteKind<Kind>` (label) and `newNote<Kind>` (editor title) per kind.
+// `noteKind<Kind>` (label) and `newNote<Kind>` (editor title) per kind.
 List<String> missingKindKeys(
   Map<String, Object?> arb,
   Iterable<String> kinds,
@@ -104,8 +98,7 @@ Map<String, Object?> _arb(String locale) =>
     jsonDecode(File('lib/l10n/intl_$locale.arb').readAsStringSync())
         as Map<String, Object?>;
 
-// Every field any kind can show, filled, so each kind's editor can build its
-// request. A new kind with a new field adds it here.
+// Every field any kind can show, filled, so each kind's editor can build its request; a new field goes here.
 final _filledForm = NoteEditorForm(
   title: 'Title',
   text: 'Text',

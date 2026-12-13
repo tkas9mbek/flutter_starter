@@ -8,7 +8,7 @@ import 'package:starter/core/dev_tools/ui/dev_menu/widget/dev_menu_theme_section
 import 'package:starter/core/dev_tools/ui/dev_menu/widget/dev_menu_tools_section.dart';
 import 'package:starter_uikit/widgets/dialogs/bottom_sheet_screen.dart';
 
-/// The hidden developer menu; labels stay English, only devs and QA see it.
+// Labels stay English: only devs and QA see this menu.
 class DevMenuSheet extends StatelessWidget {
   const DevMenuSheet({super.key});
 

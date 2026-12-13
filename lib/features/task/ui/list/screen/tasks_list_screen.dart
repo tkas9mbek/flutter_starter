@@ -6,15 +6,16 @@ import 'package:starter/core/router/app_router.dart';
 import 'package:starter/core/teaching/model/teaching_screen.dart';
 import 'package:starter/core/teaching/ui/sheet/widget/teaching_button.dart';
 import 'package:starter/features/task/ui/common/bloc/task_delete_bloc.dart';
+import 'package:starter/features/task/ui/common/widget/task_delete_listener.dart';
 import 'package:starter/features/task/ui/list/bloc/tasks_list_bloc.dart';
 import 'package:starter/features/task/ui/list/widget/tasks_list_status_body.dart';
 import 'package:starter/l10n/generated/l10n.dart';
 import 'package:starter_uikit/resources/resources.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
 import 'package:starter_uikit/widgets/app_bar/title_app_bar.dart';
+import 'package:starter_uikit/widgets/button/app_add_button.dart';
 import 'package:starter_uikit/widgets/media/svg_icon.dart';
 import 'package:starter_uikit/widgets/screen/multi_bloc_refresh_indicator.dart';
-import 'package:starter_uikit/widgets/status/notification_snack_bar.dart';
 
 @RoutePage()
 class TasksListScreen extends StatelessWidget {
@@ -43,43 +44,22 @@ class _TasksListView extends StatelessWidget {
     final localizer = Localizer.of(context);
     final theme = ThemeProvider.of(context).theme;
 
-    return BlocListener<TaskDeleteBloc, TaskDeleteState>(
-      listener: (context, state) {
-        if (state is SuccessTaskDeleteState) {
-          NotificationSnackBar.show(
-            context,
-            NotificationSnackBar.success(
-              text: localizer.taskDeletedSuccessfully,
-            ),
-          );
-        }
-
-        if (state is FailureTaskDeleteState) {
-          NotificationSnackBar.show(
-            context,
-            NotificationSnackBar.error(text: localizer.failedToDeleteTask),
-          );
-        }
-      },
+    return TaskDeleteListener(
       child: Scaffold(
         appBar: TitleAppBar(
           title: localizer.tasks,
           actions: [
             IconButton(
+              tooltip: localizer.search,
               icon: SvgIcon(UiSvgIcons.searchGlyph, color: theme.textPrimary),
               onPressed: () => context.router.push(const TasksSearchRoute()),
             ),
             const TeachingButton(screen: TeachingScreen.tasksList),
           ],
         ),
-        floatingActionButton: FloatingActionButton(
-          backgroundColor: theme.primary,
-          elevation: 0,
-          focusElevation: 0,
-          hoverElevation: 0,
-          highlightElevation: 0,
+        floatingActionButton: AppAddButton(
+          tooltip: localizer.createTask,
           onPressed: () => context.router.push(const TaskCreateRoute()),
-          child: SvgIcon(UiSvgIcons.plusSign, size: 24, color: theme.onPrimary),
         ),
         body: MultiBlocRefreshIndicator(
           blocs: [context.read<TasksListBloc>()],

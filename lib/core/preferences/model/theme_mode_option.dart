@@ -6,30 +6,9 @@ enum ThemeModeOption {
   dark,
   system;
 
-  factory ThemeModeOption.fromString(String? value) {
-    switch (value) {
-      case 'light':
-        return ThemeModeOption.light;
-      case 'dark':
-        return ThemeModeOption.dark;
-      case 'system':
-        return ThemeModeOption.system;
-      default:
-        return ThemeModeOption.system;
-    }
-  }
-
-  @override
-  String toString() {
-    switch (this) {
-      case ThemeModeOption.light:
-        return 'light';
-      case ThemeModeOption.dark:
-        return 'dark';
-      case ThemeModeOption.system:
-        return 'system';
-    }
-  }
+  // The stored value is the enum name; anything unknown falls back to system.
+  factory ThemeModeOption.fromName(String? name) =>
+      values.asNameMap()[name] ?? ThemeModeOption.system;
 
   ThemeMode get themeMode => switch (this) {
     ThemeModeOption.light => ThemeMode.light,
@@ -44,5 +23,3 @@ enum ThemeModeOption {
       systemBrightness == Brightness.dark ? AppTheme.dark() : AppTheme.light(),
   };
 }
-
-const ThemeModeOption defaultThemeModeOption = ThemeModeOption.system;

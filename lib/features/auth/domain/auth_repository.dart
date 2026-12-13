@@ -30,8 +30,7 @@ class AuthRepository {
 
   ValueStream<AuthStatus> get status => _controller.stream;
 
-  /// Clears secure storage on first launch. Returns whether the app
-  /// had been launched before.
+  // Clears secure storage on first launch; returns whether the app was launched before.
   Future<bool> clearIfNotLaunchedBefore() =>
       _repositoryExecutor.execute(_localDataSource.clearIfNotLaunchedBefore);
 
@@ -41,19 +40,21 @@ class AuthRepository {
     return token != null;
   });
 
-  /// Signs out locally right away. The server call is best effort and runs in
-  /// parallel, so a slow or failing request can never leave the token on the
-  /// device.
+  // Signs out locally at once; the server call is best effort and parallel, so it never leaves the token behind.
   Future<void> logout() async {
     _controller.add(AuthStatus.unauthenticated);
 
-    final token = await _localDataSource.getToken();
+    try {
+      final token = await _repositoryExecutor.execute(
+        _localDataSource.getToken,
+      );
 
-    if (token != null) {
-      unawaited(_revokeOnServer(token));
+      if (token != null) {
+        unawaited(_revokeOnServer(token));
+      }
+    } finally {
+      await _repositoryExecutor.execute(_localDataSource.clearStorage);
     }
-
-    await _localDataSource.clearStorage();
   }
 
   Future<void> _revokeOnServer(AuthToken token) async {
@@ -103,7 +104,7 @@ class AuthRepository {
     _controller.add(AuthStatus.authenticated);
   }
 
-  /// Requests a one-time code sent to [phone]. Confirm it with [verifyOtp].
+  // Confirm the code with verifyOtp.
   Future<void> requestOtp({required String phone}) async {
     final body = AuthOtpRequestBody(phone: phone);
 
@@ -112,7 +113,6 @@ class AuthRepository {
     );
   }
 
-  /// Verifies the code sent to [phone] and authenticates.
   Future<void> verifyOtp({required String phone, required String otp}) async {
     final body = AuthVerifyOtpRequestBody(phone: phone, otp: otp);
 

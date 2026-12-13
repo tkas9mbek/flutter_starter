@@ -1,8 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-/// The two checks of a rule: no violation outside [allowlist], and every entry still names a violation.
-///
-/// [violations] maps a violation key (the allowlist key) to what it imports or where it sits, printed on failure.
+// No violation outside allowlist, and every entry still names one; violations map an allowlist key to what is printed.
 void expectShrinkOnly({
   required String rule,
   required Map<String, String> Function() violations,

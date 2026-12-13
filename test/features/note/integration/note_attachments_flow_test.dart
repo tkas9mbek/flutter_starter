@@ -1,6 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:starter/features/note/data/mock/mock_attachment_picker_data_source.dart';
-import 'package:starter/features/note/data/mock/mock_note_data_source.dart';
 import 'package:starter/features/note/data/mock/mock_note_scenarios.dart';
 import 'package:starter/features/note/domain/note_repository.dart';
 import 'package:starter/features/note/model/note.dart';
@@ -10,29 +8,17 @@ import 'package:starter/features/note/model/note_issue.dart';
 import 'package:starter/features/note/ui/editor/bloc/note_attachments_bloc.dart';
 import 'package:starter/features/note/ui/editor/bloc/note_editor_bloc.dart';
 import 'package:starter_toolkit/data/exceptions/app_exception.dart';
-import 'package:starter_toolkit/data/mock/mock_network_behavior.dart';
-import 'package:starter_toolkit/data/repository_cache/in_memory_repository_cache.dart';
-import 'package:starter_toolkit/data/repository_executor/raw_repository_executor.dart';
-import 'package:starter_toolkit/data/repository_executor/repository_executor_extensions.dart';
+
+import '../data/build_note_repository.dart';
 
 void main() {
   late NoteRepository repository;
   late NoteAttachmentsBloc attachments;
 
   setUp(() {
-    final base = const RawRepositoryExecutor().withErrorHandling();
-    repository = NoteRepository(
-      readExecutor: base,
-      writeExecutor: base,
-      cache: InMemoryRepositoryCache(),
-      dataSource: MockNoteDataSource(const MockNetworkBehavior.instant()),
-      attachmentPicker: MockAttachmentPickerDataSource(),
-    );
+    repository = buildNoteRepository();
     attachments = NoteAttachmentsBloc(repository);
-    addTearDown(() async {
-      await attachments.close();
-      await repository.dispose();
-    });
+    addTearDown(attachments.close);
   });
 
   // Settled once [count] files are listed and none is still uploading.
@@ -72,7 +58,7 @@ void main() {
       (state) => state is! LoadingNoteEditorState,
     );
 
-    expect(upload.status, isA<DoneNoteAttachmentStatus>());
+    expect(upload.status, isA<SuccessNoteAttachmentStatus>());
     expect(
       saved,
       isA<SuccessNoteEditorState>().having(
@@ -81,12 +67,12 @@ void main() {
         isA<MemoryNote>().having(
           (memory) => memory.attachments.single,
           'attachment',
-          (upload.status as DoneNoteAttachmentStatus).attachment,
+          (upload.status as SuccessNoteAttachmentStatus).attachment,
         ),
       ),
     );
     expect(
-      (upload.status as DoneNoteAttachmentStatus).attachment.name,
+      (upload.status as SuccessNoteAttachmentStatus).attachment.name,
       upload.file.name,
     );
   });
@@ -99,8 +85,8 @@ void main() {
     expect(rejected.file.name, MockNoteScenarios.rejectedByServerFileName);
     expect(
       rejected.status,
-      isA<FailedNoteAttachmentStatus>().having(
-        (failed) => failed.exception,
+      isA<FailureNoteAttachmentStatus>().having(
+        (failure) => failure.exception,
         'exception',
         isA<ServerException>().having(
           (exception) => exception.statusCode,

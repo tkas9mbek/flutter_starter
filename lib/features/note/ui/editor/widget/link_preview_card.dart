@@ -6,8 +6,7 @@ import 'package:starter_uikit/widgets/misc/app_card.dart';
 import 'package:starter_uikit/widgets/status/custom_circular_progress_indicator.dart';
 import 'package:starter_uikit/widgets/status/failure_widget.dart';
 
-// The only place that switches on LinkPreviewState. Idle takes no space, so
-// the gap above the card exists only while it shows something.
+// The only switch on LinkPreviewState. Idle takes no space, so the gap above the card shows only with content.
 class LinkPreviewCard extends StatelessWidget {
   const LinkPreviewCard({required this.state, this.onRetry, super.key});
 
@@ -22,6 +21,7 @@ class LinkPreviewCard extends StatelessWidget {
     final Widget? content = switch (state) {
       IdleLinkPreviewState() => null,
       LoadingLinkPreviewState() => AppCard(
+        padding: const EdgeInsets.all(16),
         child: Row(
           children: [
             const CustomCircularProgressIndicator.adaptive(size: 20),
@@ -37,7 +37,8 @@ class LinkPreviewCard extends StatelessWidget {
           ],
         ),
       ),
-      LoadedLinkPreviewState(:final preview) => AppCard(
+      SuccessLinkPreviewState(:final preview) => AppCard(
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

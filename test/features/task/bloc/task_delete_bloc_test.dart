@@ -45,8 +45,8 @@ void main() {
       },
       act: (bloc) => bloc.add(event),
       expect: () => [
-        const TaskDeleteState.loading(),
-        const TaskDeleteState.success(),
+        const TaskDeleteState.loading(taskId),
+        const TaskDeleteState.success(taskId),
       ],
       verify: (_) =>
           verify(() => mockTaskRepository.deleteTask(taskId)).called(1),
@@ -61,8 +61,8 @@ void main() {
       },
       act: (bloc) => bloc.add(event),
       expect: () => [
-        const TaskDeleteState.loading(),
-        const TaskDeleteState.failure(exception),
+        const TaskDeleteState.loading(taskId),
+        const TaskDeleteState.failure(taskId, exception),
       ],
       verify: (_) =>
           verify(() => mockTaskRepository.deleteTask(taskId)).called(1),
@@ -79,8 +79,8 @@ void main() {
       },
       act: (bloc) => bloc.add(event),
       expect: () => [
-        const TaskDeleteState.loading(),
-        const TaskDeleteState.failure(NoInternetException()),
+        const TaskDeleteState.loading(taskId),
+        const TaskDeleteState.failure(taskId, NoInternetException()),
       ],
     );
 
@@ -95,8 +95,8 @@ void main() {
       },
       act: (bloc) => bloc.add(event),
       expect: () => [
-        const TaskDeleteState.loading(),
-        const TaskDeleteState.failure(ForbiddenException()),
+        const TaskDeleteState.loading(taskId),
+        const TaskDeleteState.failure(taskId, ForbiddenException()),
       ],
     );
 
@@ -121,18 +121,53 @@ void main() {
       },
       act: (bloc) => dispatchTwiceWhileHeld(bloc, event, heldDelete.complete),
       expect: () => [
-        const TaskDeleteState.loading(),
-        const TaskDeleteState.success(),
+        const TaskDeleteState.loading(taskId),
+        const TaskDeleteState.success(taskId),
       ],
       verify: (_) => verify(() => dataSource.deleteTask(taskId)).called(1),
+    );
+
+    late Completer<void> heldOtherDelete;
+
+    blocTest<TaskDeleteBloc, TaskDeleteState>(
+      'runs a delete of another task while the first is pending',
+      build: () {
+        heldDelete = Completer<void>();
+        heldOtherDelete = Completer<void>();
+        when(
+          () => mockTaskRepository.deleteTask(taskId),
+        ).thenAnswer((_) => heldDelete.future);
+        when(
+          () => mockTaskRepository.deleteTask('task-456'),
+        ).thenAnswer((_) => heldOtherDelete.future);
+
+        return taskDeleteBloc;
+      },
+      act: (bloc) async {
+        bloc
+          ..add(event)
+          ..add(const TaskDeleteEvent.deleted('task-456'));
+        await pumpEventQueue();
+        heldOtherDelete.complete();
+        await pumpEventQueue();
+        heldDelete.complete();
+      },
+      expect: () => [
+        const TaskDeleteState.loading(taskId),
+        const TaskDeleteState.loading('task-456'),
+        const TaskDeleteState.success('task-456'),
+        const TaskDeleteState.success(taskId),
+      ],
     );
   });
 
   group('state helper methods', () {
+    const taskId = 'task-123';
     const initialState = TaskDeleteState.initial();
-    const successState = TaskDeleteState.success();
-    const loadingState = TaskDeleteState.loading();
+    const successState = TaskDeleteState.success(taskId);
+    const loadingState = TaskDeleteState.loading(taskId);
     const failureState = TaskDeleteState.failure(
+      taskId,
       ServerException(statusCode: 500),
     );
 
@@ -151,5 +186,20 @@ void main() {
       taskDeleteBloc.emit(failureState);
       expect(taskDeleteBloc.state.isLoading, isFalse);
     });
+
+    final finishedCases = <TaskDeleteState, bool>{
+      initialState: false,
+      loadingState: false,
+      successState: true,
+      failureState: true,
+      const TaskDeleteState.success('other-task'): false,
+    };
+
+    for (final MapEntry(key: state, value: expected) in finishedCases.entries) {
+      test(
+        'isFinishedFor($taskId) is $expected for $state',
+        () => expect(state.isFinishedFor(taskId), expected),
+      );
+    }
   });
 }

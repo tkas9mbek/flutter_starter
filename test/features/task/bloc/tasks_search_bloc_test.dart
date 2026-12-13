@@ -29,6 +29,9 @@ PaginatedListItems<Task> _page(List<Task> tasks, {int countPages = 1}) =>
       elements: tasks,
     );
 
+// The debounce plus a margin for the answer.
+const typingPause = Duration(milliseconds: 350);
+
 void main() {
   late MockTaskRepository repository;
 
@@ -64,8 +67,11 @@ void main() {
         return TasksSearchBloc(repository);
       },
       act: (bloc) => bloc.add(const TasksSearchEvent.queryChanged('  Task  ')),
+      wait: typingPause,
       expect: () => [
+        const TasksSearchState(query: query),
         TasksSearchState(
+          query: query,
           status: TasksSearchStatus.suggestions(
             tasks: firstPage.elements,
             query: query,
@@ -80,12 +86,14 @@ void main() {
       'returns to idle without searching when the query is blank',
       build: () => TasksSearchBloc(repository),
       seed: () => TasksSearchState(
+        query: query,
         status: TasksSearchStatus.suggestions(
           tasks: firstPage.elements,
           query: query,
         ),
       ),
       act: (bloc) => bloc.add(const TasksSearchEvent.queryChanged('   ')),
+      wait: typingPause,
       expect: () => [const TasksSearchState()],
       verify: (_) => verifyNever(
         () => repository.searchTasks(any(), page: any(named: 'page')),
@@ -108,14 +116,17 @@ void main() {
       },
       act: (bloc) async {
         bloc.add(const TasksSearchEvent.queryChanged('Ta'));
-        await pumpEventQueue();
+        await Future<void>.delayed(typingPause);
         bloc.add(const TasksSearchEvent.queryChanged(query));
-        await pumpEventQueue();
+        await Future<void>.delayed(typingPause);
         staleResponse.complete(secondPage);
         await pumpEventQueue();
       },
       expect: () => [
+        const TasksSearchState(query: 'Ta'),
+        const TasksSearchState(query: query),
         TasksSearchState(
+          query: query,
           status: TasksSearchStatus.suggestions(
             tasks: firstPage.elements,
             query: query,
@@ -134,9 +145,37 @@ void main() {
         return TasksSearchBloc(repository);
       },
       act: (bloc) => bloc.add(const TasksSearchEvent.queryChanged(query)),
+      wait: typingPause,
       expect: () => [
-        const TasksSearchState(status: TasksSearchStatus.failure(exception)),
+        const TasksSearchState(query: query),
+        const TasksSearchState(
+          query: query,
+          status: TasksSearchStatus.failure(exception),
+        ),
       ],
+    );
+
+    blocTest<TasksSearchBloc, TasksSearchState>(
+      'waits for a pause in typing before searching',
+      build: () {
+        when(
+          () => repository.searchTasks(query, page: 1),
+        ).thenAnswer((_) async => firstPage);
+
+        return TasksSearchBloc(repository);
+      },
+      act: (bloc) async {
+        bloc
+          ..add(const TasksSearchEvent.queryChanged('T'))
+          ..add(const TasksSearchEvent.queryChanged('Ta'))
+          ..add(const TasksSearchEvent.queryChanged(query));
+        await Future<void>.delayed(typingPause);
+      },
+      verify: (_) {
+        verify(() => repository.searchTasks(query, page: 1)).called(1);
+        verifyNever(() => repository.searchTasks('T', page: 1));
+        verifyNever(() => repository.searchTasks('Ta', page: 1));
+      },
     );
   });
 
@@ -256,6 +295,27 @@ void main() {
           recentQueries: const [query],
         ),
       ],
+    );
+
+    blocTest<TasksSearchBloc, TasksSearchState>(
+      'retries a failed type-ahead with the typed query',
+      build: () {
+        var calls = 0;
+        when(
+          () => repository.searchTasks(query, page: 1),
+        ).thenAnswer((_) async => calls++ == 0 ? throw exception : firstPage);
+
+        return TasksSearchBloc(repository);
+      },
+      act: (bloc) async {
+        bloc.add(const TasksSearchEvent.queryChanged(query));
+        await Future<void>.delayed(typingPause);
+        bloc.add(const TasksSearchEvent.refreshed());
+      },
+      verify: (bloc) {
+        expect(bloc.state.status, isA<ResultsTasksSearchStatus>());
+        verify(() => repository.searchTasks(query, page: 1)).called(2);
+      },
     );
 
     blocTest<TasksSearchBloc, TasksSearchState>(
@@ -470,6 +530,133 @@ void main() {
       ],
       verify: (_) =>
           verify(() => dataSource.searchTasks(query, page: 2)).called(1),
+    );
+  });
+
+  group('answers that arrive after a newer search', () {
+    late Completer<PaginatedListItems<Task>> held;
+
+    setUp(() => held = Completer<PaginatedListItems<Task>>());
+
+    blocTest<TasksSearchBloc, TasksSearchState>(
+      'a load-more page does not land on a newly submitted search',
+      build: () {
+        when(
+          () => repository.searchTasks(query, page: 2),
+        ).thenAnswer((_) => held.future);
+        when(
+          () => repository.searchTasks('Code', page: 1),
+        ).thenAnswer((_) async => _page([TaskMockModels.task2]));
+
+        return TasksSearchBloc(repository);
+      },
+      seed: () => TasksSearchState(
+        query: query,
+        status: TasksSearchStatus.results(data: firstPageData, query: query),
+      ),
+      act: (bloc) async {
+        bloc.add(const TasksSearchEvent.loadMoreRequested());
+        await pumpEventQueue();
+        bloc.add(const TasksSearchEvent.querySubmitted('Code'));
+        await pumpEventQueue();
+        held.complete(secondPage);
+        await pumpEventQueue();
+      },
+      verify: (bloc) => expect(
+        bloc.state.status,
+        isA<ResultsTasksSearchStatus>()
+            .having((status) => status.query, 'query', 'Code')
+            .having((status) => status.data.items, 'items', [
+              TaskMockModels.task2,
+            ]),
+      ),
+    );
+
+    blocTest<TasksSearchBloc, TasksSearchState>(
+      'a type-ahead answer does not replace submitted results',
+      build: () {
+        when(
+          () => repository.searchTasks(query, page: 1),
+        ).thenAnswer((_) => held.future);
+
+        return TasksSearchBloc(repository);
+      },
+      act: (bloc) async {
+        bloc.add(const TasksSearchEvent.queryChanged(query));
+        await Future<void>.delayed(typingPause);
+        when(
+          () => repository.searchTasks(query, page: 1),
+        ).thenAnswer((_) async => firstPage);
+        bloc.add(const TasksSearchEvent.querySubmitted(query));
+        await pumpEventQueue();
+        held.complete(secondPage);
+        await pumpEventQueue();
+      },
+      verify: (bloc) => expect(
+        bloc.state.status,
+        TasksSearchStatus.results(data: firstPageData, query: query),
+      ),
+    );
+
+    blocTest<TasksSearchBloc, TasksSearchState>(
+      'a submitted search does not come back after the field is cleared',
+      build: () {
+        when(
+          () => repository.searchTasks(query, page: 1),
+        ).thenAnswer((_) => held.future);
+
+        return TasksSearchBloc(repository);
+      },
+      act: (bloc) async {
+        bloc.add(const TasksSearchEvent.querySubmitted(query));
+        await pumpEventQueue();
+        bloc.add(const TasksSearchEvent.queryChanged(''));
+        await Future<void>.delayed(typingPause);
+        held.complete(firstPage);
+        await pumpEventQueue();
+      },
+      verify: (bloc) =>
+          expect(bloc.state.status, const TasksSearchStatus.idle()),
+    );
+  });
+
+  group('on repository changes', () {
+    late StreamController<void> changes;
+
+    setUp(() {
+      changes = StreamController<void>.broadcast();
+      when(() => repository.changes).thenAnswer((_) => changes.stream);
+    });
+
+    tearDown(() => changes.close());
+
+    blocTest<TasksSearchBloc, TasksSearchState>(
+      'reloads the suggestions for the typed query',
+      build: () {
+        when(
+          () => repository.searchTasks(query, page: 1),
+        ).thenAnswer((_) async => secondPage);
+
+        return TasksSearchBloc(repository);
+      },
+      seed: () => TasksSearchState(
+        query: query,
+        status: TasksSearchStatus.suggestions(
+          tasks: firstPage.elements,
+          query: query,
+        ),
+      ),
+      act: (_) => changes.add(null),
+      wait: typingPause,
+      expect: () => [
+        TasksSearchState(
+          query: query,
+          status: TasksSearchStatus.suggestions(
+            tasks: secondPage.elements,
+            query: query,
+          ),
+        ),
+      ],
     );
   });
 
