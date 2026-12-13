@@ -98,7 +98,7 @@ lib/features/{feature}/
     └── {subfeature}/   # bloc/, screen/, widget/
 ```
 
-`ui/` never holds `bloc/`, `screen/`, or `widget/` directly — a single-flow feature uses one subfeature folder named after the feature (e.g. `profile/ui/overview/`).
+`ui/` never holds `bloc/`, `screen/`, or `widget/` directly — a single-flow feature uses one subfeature folder named after the flow (e.g. `auth/ui/login/`). Code that several subfeatures use goes in `ui/common/`.
 
 > Widget folder layout inside `ui/{subfeature}/widget/` (flat vs. nested) is a stylistic convention — see [code_preferences.md § Flat widget folders](./code_preferences.md#flat-widget-folders).
 
@@ -187,11 +187,11 @@ Leading `_` declares class-level privacy; locals are `final result = ...`, never
 
 Write self-documenting code first. Comments and docs are concise but give enough context for non-obvious purpose, constraints, invariants, or workarounds.
 
-- Comment / doc lines may exceed the 80-character code limit but stay **under 120 characters**.
+- A `//` comment is **one line, at most 120 characters** (it may exceed the 80-character code limit).
 - Describe only non-trivial behavior; never comment what the code already says.
-- `///` summaries for public APIs in shared packages (1–3 lines).
+- `///` summaries for public APIs in shared packages (1–3 lines, each at most 120 characters).
 
-AI-session comment length (≤2 lines per block): [code_preferences.md § Comments stay within two lines](./code_preferences.md#comments-stay-within-two-lines).
+Example: [code_preferences.md § Comments stay on one line](./code_preferences.md#comments-stay-on-one-line).
 
 ### Single quotes
 
@@ -469,9 +469,9 @@ Mock-first doctrine — full guide: [../guides/testing.md](../guides/testing.md)
 |------|-----|
 | No backwards-compat aliases | Dead code bloat |
 | No empty stub methods | File clutter |
-| No scattered `// ignore:` lines | Fix the root cause; if unavoidable, `// ignore_for_file:` at the top with a `—` justification (e.g. `// ignore_for_file: avoid_print — developer-only generator`) |
+| No scattered `// ignore:` lines | Fix the root cause; if unavoidable, `// ignore_for_file:` at the top with a `—` justification (e.g. `// ignore_for_file: avoid_print — developer-only generator`). Every `starter_lints` rule accepts the reason on a `// ignore_for_file:` line ([package README](../../packages/starter_lints/README.md#suppressing-a-rule)) |
 | `Key` only when needed | Unused keys defeat Flutter widget reuse |
-| Comments only when WHY is non-obvious | Code says WHAT; lines ≤ 120 chars |
+| Comments only when WHY is non-obvious | Code says WHAT; `//` is one line ≤ 120 chars, `///` 1–3 lines |
 | No leftover `_unused` renamed locals after a refactor | Delete instead |
 
 ---

@@ -13,7 +13,9 @@ still need to provision.
 
 ## Overview
 
-Two workflows, both under `.github/workflows/`:
+Both workflows ship **disabled**, as `ci.yml.example` and `release.yml.example` under `.github/workflows/`,
+with every line commented out. To enable one, drop the `.example` suffix and uncomment it. The rest of this
+guide describes them once enabled.
 
 - **`ci.yml`** — analyzer, custom lints, and tests. Runs on every PR, every push to `main`, and on
   demand (`workflow_dispatch`, with an optional `strict_lint` input).

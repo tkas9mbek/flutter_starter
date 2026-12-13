@@ -8,7 +8,7 @@ Shared data-layer code and utilities for Flutter applications: HTTP client, exce
 - **API Client**: Abstract HTTP client interface with response type-based methods
 - **Exception Handling**: Sealed class exception system with UI configuration annotations
 - **Repository Executors**: Decorator pattern for cross-cutting concerns (retry, error handling); `RepositoryCache` collaborator for keyed TTL caching
-- **Interceptors**: Authentication refresh (`AuthRefreshInterceptor`) and error mapping (`AppErrorInterceptor`) for Dio
+- **Interceptors**: Cleartext blocking (`CleartextInterceptor`), authentication refresh (`AuthRefreshInterceptor`) and error mapping (`AppErrorInterceptor`) for Dio
 - **Mock Helpers**: `MockNetworkBehavior` — shared latency and random failures for `Mock*DataSource` twins
 
 ### Utilities
@@ -21,8 +21,8 @@ Shared data-layer code and utilities for Flutter applications: HTTP client, exce
 
 ### BLoC Utilities
 - **BlocLoadState**: Enum for tracking loading states
-- **PaginatedData**: Helper for paginated list management
-- **RefreshableBloc**: Mixin that drives pull-to-refresh indicators
+- **PaginatedData**: Helper for paginated list management (`merge`, `add`, `addToStart`, `remove`, `removeWhere`, `update`, `map`)
+- **RefreshableBloc**: Mixin that drives pull-to-refresh indicators; `refreshBlocs` refreshes several at once
 
 ### Platform Helpers
 - **File Upload**: Builds Dio `FormData` for picked images
@@ -194,6 +194,10 @@ class UserApiDataSource {
 
 Other response types: `requestPlainText` (`String`) and `requestStream` (`Stream<List<int>>`). Every method also accepts `body`, `queryParameters` and `headers`; `DioApiClient` is the Dio-backed implementation.
 
+**Upload progress:** `requestJson` and `requestJsonList` take `onSendProgress: (sent, total)`. Only POST, PUT and PATCH send a body, so other methods never call it.
+
+**Cleartext:** `CleartextInterceptor` rejects `http://` requests. Pass `allowedHosts: {'localhost'}` for a local backend. Setup: [docs/guides/networking.md](../../docs/guides/networking.md).
+
 **HTTP Methods:**
 - `HttpMethod.get`
 - `HttpMethod.post`
@@ -343,6 +347,24 @@ class MyState with _$MyState {
 emit(state.copyWith(loadState: BlocLoadState.loading));
 emit(state.copyWith(loadState: BlocLoadState.loaded, items: items));
 ```
+
+### Lists and pull-to-refresh
+
+```dart
+import 'package:starter_toolkit/utils/bloc/refresh_blocs.dart';
+
+// Change one loaded item, or drop it, without a reload.
+final updated = data.update((task) => task.id == id, (task) => task.copyWith(isCompleted: true));
+final smaller = data.removeWhere((task) => task.id == id);
+
+// Raise `refreshing` on both blocs, start the reloads, finish when both are done.
+await refreshBlocs([calendarBloc, tasksBloc], () async {
+  calendarBloc.add(const CalendarEvent.refreshed());
+  tasksBloc.add(const TasksListEvent.refreshed());
+});
+```
+
+In widgets, `MultiBlocRefreshIndicator` from `starter_uikit` already calls `refreshBlocs`.
 
 ### File Upload Helper
 

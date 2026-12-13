@@ -14,7 +14,7 @@ This package provides:
 - **Buttons**: Elevated and outlined buttons (`big`/`medium`/`small`) with loading states
 - **Form Components**: Text, dropdown, checkbox, radio/checkbox groups, date/time pickers, OTP and country-code fields
 - **Dialogs**: Bottom sheets (confirmation, dropdown, date, date range, time)
-- **Screen helpers**: Paginated lists, multi-BLoC pull-to-refresh
+- **Screen helpers**: Paginated lists (a failed load-more shows a retry row for the passed `exception`), multi-BLoC pull-to-refresh
 - **Notifications**: Snackbar notifications (success, error, information)
 - **Exception UI Models**: Localized error messages with `ExceptionUiModel` and `ExceptionUiMapper`
 - **Example App**: Interactive gallery showcasing all components

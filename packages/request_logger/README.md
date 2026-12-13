@@ -1,15 +1,16 @@
 # Request Logger
 
-In-app HTTP request/response logger for debug and staging builds: a Dio interceptor captures every call, and a small pill button opens a list of the captured requests with their details. Sensitive headers and body fields are redacted before anything is stored.
+See every HTTP call of a dev or staging build inside the app. A Dio interceptor records each request, and a
+screen lists them with their headers, bodies and timing. Credentials are redacted before anything is stored.
 
 ## Features
 
-- **Dio interceptor** that records each request, response and error (timing, headers, query params, body)
-- **Redaction** of configured header and body-field names to `Hidden` before they reach memory
-- **Log list screen** (newest first, live-updating, clear action) with a status pill per call
-- **Log details screen** with a summary header and `Request` / `Response` (or `Error`) tabs, each copyable to the clipboard
-- **`RequestLoggerButton`**: compact pill that opens the list from anywhere, even outside the routed content
-- In-memory store capped at the 50 newest calls — nothing is persisted
+- Records request, response and error for every call, with timing and retries
+- Redacts credentials and one-time codes before they reach memory
+- List screen: newest first, live, search, filter by outcome, clear
+- Details screen: `Request` and `Response` (or `Error`) tabs, copy a tab, copy the call as cURL
+- A pill button for a banner, and a draggable floating pill for every screen
+- Keeps the newest 100 calls in memory; nothing is written to disk
 
 ## Installation
 
@@ -21,15 +22,17 @@ dependencies:
     path: ./packages/request_logger
 ```
 
-It depends on `dio`, `intl` and `starter_uikit` (all screens use its theme tokens and widgets, so the host app must provide a `ThemeProvider` and `UikitLocalizer`).
+It depends on `dio`, `intl` and `starter_uikit`. The screens use the uikit theme, so the host app must provide
+a `ThemeProvider` and `UikitLocalizer`.
 
 ## Usage
 
-There is no barrel export — import specific files.
+There is no barrel export; import the file you need.
 
 ### Wire the interceptor into Dio
 
-`RequestLogger.dioInterceptor()` returns the interceptor preconfigured to hide the `authorization` / `Authorization` headers and the `refreshToken`, `accessToken` and `authToken` body fields. The app adds it only for environments that show the banner (`dev`, `mock`), and **after** the other interceptors so it sees the final error:
+Add it **last**, so it sees the final request and the mapped error. The app adds it only when
+`env.showBanner` is true (`dev` and `mock`, never `prod`):
 
 ```dart
 import 'package:request_logger/controller/request_logger.dart';
@@ -40,76 +43,100 @@ final requestLoggerInterceptors = env.showBanner
 
 final dio = dioProvider.getDio(
   useToken: true,
-  extraInterceptors: requestLoggerInterceptors,   // appended last
+  extraInterceptors: requestLoggerInterceptors,
 );
 ```
 
-Being last means that behind `AppErrorInterceptor` the logger records the mapped `AppException` as the error plus the original Dio error type and message (and the server response body when there was one).
+A call that never goes through Dio is not listed. That includes every mock data source.
 
-To redact other names, construct the interceptor directly:
+### Open the log
 
-```dart
-import 'package:request_logger/interceptor/dio_log_interceptor.dart';
-
-dio.interceptors.add(
-  DioLogInterceptor(
-    hiddenHeaders: const ['x-api-key'],
-    hiddenFields: const ['password'],
-  ),
-);
-```
-
-Header names are matched exactly (case-sensitive, which is why both `authorization` spellings are listed). Field names are matched at any depth of a `Map` body, in query parameters and inside lists of maps; a body that is not a `Map` (a string, a `FormData`) is stored as is.
-
-### Open the log from the UI
-
-`RequestLoggerButton` renders outside the routed content (the app stacks it above the router in an environment banner), so it has no `Navigator` ancestor and pushes through the app's `navigatorKey`:
+The dev menu has a `Request log` row and a `Floating log pill` switch. From your own code:
 
 ```dart
+import 'package:request_logger/controller/request_logger.dart';
 import 'package:request_logger/widget/request_logger_button.dart';
 
-RequestLoggerButton(
-  label: env.name,
-  color: env.useMock ? theme.info : theme.warning,   // optional; defaults to theme.warning
-  navigatorKey: navigatorKey,
-)
+// A pill for a banner. It sits outside the router, so it needs the navigator key.
+RequestLoggerButton(label: env.name, navigatorKey: navigatorKey);
+
+// A draggable pill above every route, with a count of failed calls.
+RequestLogger.instance.overlay.show(context, navigatorKey: navigatorKey);
+RequestLogger.instance.overlay.dismiss();
 ```
 
-The app shows it only when `env.showBanner` is true; see `EnvironmentBannerStack` in `lib/features/application/environment/ui/switcher/widget/`.
+The app puts the button in `EnvironmentBannerStack`, in `lib/core/environment/ui/switcher/widget/`.
 
-### Screens
+### Redaction
 
-- `RequestLogListScreen` (`screen/request_log_list_screen.dart`): rows with method badge, path, host and duration, and a `StatusPill` on the right. The pill is colored by HTTP class (2xx `success`, 4xx `warning`, 5xx and calls with no response `error`, other `info`) and shows the status code, or the error type when there was none. A spinner replaces it while the call is in flight. The trash action clears the log.
-- `RequestLogDetailsScreen` (`screen/request_log_details_screen.dart`): summary header, then `Request` (headers, params, body) and `Response` or `Error` (message, type, status code, data) tabs. The copy action copies the active tab as pretty-printed JSON.
+`LogRedaction.standard()` is the default. It replaces these with `Hidden`:
+
+| What | Hidden |
+|---|---|
+| Headers | `authorization`, `proxy-authorization`, `cookie`, `set-cookie` |
+| Fields | `code`, `smsCode`, `otpCode`, `pinCode`, `confirmationCode`, `verificationCode` |
+| Any name ending in | `token`, `password`, `secret`, `apiKey`, `otp`, `pin` |
+| Inside any text | `Bearer` and `Basic` credentials, JWTs |
+
+Names match without regard to case, `-`, `_` or spaces. Fields are found at any depth, also in JSON text,
+form-encoded text and query parameters.
+
+To hide more, build your own logger and use its interceptor and screens:
+
+```dart
+final logger = RequestLogger(
+  redaction: LogRedaction.standard().withHidden(
+    headers: ['x-device-id'],
+    fields: ['iin'],
+  ),
+);
+
+dio.interceptors.add(logger.interceptor);
+RequestLoggerButton(label: 'log', navigatorKey: navigatorKey, logger: logger);
+```
+
+`LogRedaction.none()` stores everything as is. Use it only in tests of the capture itself.
+
+### Other options
+
+`RequestLogger(...)` also takes:
+
+- `gate` (`RequestLogGate`): asked before every request. `always()`, `never()` or your own; a gate that throws
+  counts as closed.
+- `store` (`RequestLogStore`): default `InMemoryRequestLogStore` with capacity 100.
+- `normalizer` (`RequestLogBodyNormalizer`): text is cut at 512 KB and nesting at 32 levels. `FormData` is
+  shown as fields and file descriptions; binary and stream bodies are described, not stored.
+- `strings` (`RequestLoggerStrings`): the screen texts, English by default.
+- `clipboard` (`RequestLogClipboard`): where copied text goes.
 
 ## Public API
 
 | Class | File | Role |
 |---|---|---|
-| `RequestLogger` | `controller/request_logger.dart` | `dioInterceptor()` — the preconfigured interceptor |
-| `DioLogInterceptor` | `interceptor/dio_log_interceptor.dart` | Dio `Interceptor` taking `hiddenHeaders` / `hiddenFields` |
-| `LogRedactor` | `interceptor/log_redactor.dart` | Replaces hidden names with `Hidden` |
-| `HttpLogManager` | `data/http_log_manager.dart` | Singleton in-memory store (`instance`, `logValues()`, `cleanHTTP()`) |
-| `HttpBean`, `HttpRequestBean`, `HttpResponseBean`, `HttpErrorBean` | `data/` | Captured call records |
-| `RequestStatus` | `data/request_status.dart` | `sending`, `success`, `error`, `noInternet` (from `HttpBean.status`) |
+| `RequestLogger` | `controller/request_logger.dart` | One log: interceptor, store, overlay. `RequestLogger.instance` is the default |
+| `DioLogInterceptor` | `interceptor/dio_log_interceptor.dart` | The Dio `Interceptor`; needs a `store` |
+| `LogRedaction` | `interceptor/log_redaction.dart` | What to hide |
+| `RequestLogGate` | `gate/request_log_gate.dart` | Whether a request is logged |
+| `RequestLogStore`, `InMemoryRequestLogStore` | `store/` | Where entries live |
+| `RequestLogEntry`, `RequestLogStatus` | `data/` | One captured call and its outcome |
 | `RequestLogListScreen`, `RequestLogDetailsScreen` | `screen/` | The two screens |
 | `RequestLoggerButton` | `widget/request_logger_button.dart` | Pill that opens the list |
+| `RequestLoggerOverlay` | `overlay/request_logger_overlay.dart` | The floating pill |
 
 ## Development
-
-### Tests
 
 ```bash
 cd packages/request_logger
 fvm flutter test
 ```
 
-`test/dio_log_interceptor_test.dart` covers capture, timing, redaction, the 50-call cap and the real interceptor chain (with `AppErrorInterceptor`); `test/request_log_ui_test.dart` covers the list/details screens, status pill colors and the button. Requests run against `test/support/fake_adapter.dart`, so no network is needed.
+The tests need no network: they run against the fake Dio adapter from
+[`starter_test_support`](../starter_test_support/lib/fake_http_client_adapter.dart).
 
 ## Related Packages
 
-- **starter_uikit**: Theme tokens, `TitleAppBar`, `StatusPill`, `EmptyInformationBody` and the localization delegate used by the screens
-- **starter_toolkit**: Dev dependency only — tests use `AppErrorInterceptor`
+- **starter_uikit**: theme tokens and widgets used by the screens
+- **starter_toolkit**, **starter_test_support**: dev dependencies, tests only
 
 ## License
 

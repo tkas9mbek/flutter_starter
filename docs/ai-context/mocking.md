@@ -41,6 +41,12 @@ class MockTaskDataSource implements TaskDataSource {
 }
 ```
 
+## Variations
+
+- Progress (upload): one `simulate()`, then `delay()` before each `onProgress` step.
+- Platform picker behind `domain/`: twin via `mockOrProd`, no `simulate()`, canned files served in turn (`MockAttachmentPickerDataSource`).
+- Sentinels: `MockAuthScenarios.wrongOtp`; `MockNoteScenarios.brokenSecondPageQuery` / `unreachableUrl` / `rejectedByServerFileName`.
+
 ## Don't
 
 - ❌ `Future.delayed` inside a twin, or a second source of mock latency (per-feature constants) — tune `MockNetworkBehavior`.

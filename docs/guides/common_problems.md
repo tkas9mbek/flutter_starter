@@ -151,7 +151,24 @@ Notes for field widgets:
 
 - Do not call `setState` straight from a validator. Auto-validation runs validators while the field builds, and Flutter rejects it. `AppTextField.showError` shows how to defer it.
 
-**Where.** `packages/starter_uikit/lib/widgets/form/app_form.dart` (gallery: "Form fields"), used by login, registration and task create. Tests in `packages/starter_uikit/test/widgets/form/app_form_test.dart`.
+**Where.** `packages/starter_uikit/lib/widgets/form/app_form.dart` (gallery: "Form fields"), used by login, registration, task create and the note editor. Tests in `packages/starter_uikit/test/widgets/form/app_form_test.dart`.
+
+### A rule that needs more than one field
+
+**Symptom.** "End is before start" belongs to a field, but no single field validator can decide it, and the rule
+should not live in a widget.
+
+**Fix.** Keep the rule in the domain and show its result on a field. The note editor does it in four steps.
+
+1. The request knows its rules: `NoteCreateRequest.issues` returns values of `NoteIssue`, with no text or field names.
+2. The bloc emits `invalid(issues)` instead of calling the repository. It emits `loading` first, so the same issues
+   twice in a row still reach the listener.
+3. `NoteIssueUiModel.from` maps each issue to a field name and a localized message. The screen stores the messages
+   by field name and calls `saveAndValidate()`; each field's validator reads its own entry.
+4. Any edit clears the messages. An issue for a field the form does not show goes to a snackbar.
+
+**Where.** `lib/features/note/ui/editor/screen/note_editor_screen.dart` (`onIssues`),
+`lib/features/note/ui/editor/model/note_issue_ui_model.dart`.
 
 ---
 

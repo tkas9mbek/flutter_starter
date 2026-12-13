@@ -3,7 +3,7 @@ name: comment-rules
 description: Project rules for code comments and doc comments in flutter_starter.
 ---
 
-- Max 120 characters per line.
+- A `//` comment is one line, at most 120 characters. `///` doc comments stay 1–3 lines, each at most 120.
 - Skip self-explanatory logic. `_onRequestedMore` explains itself.
 - Never restate a variable's value — it goes stale and causes shotgun surgery.
 - Explain WHY and non-obvious behavior: spec references, races, invariants,

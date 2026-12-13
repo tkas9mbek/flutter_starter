@@ -2,6 +2,8 @@
 
 Concise format reference. Full guide: [../rules/git_workflow.md](../rules/git_workflow.md).
 
+**No auto-commit:** an agent commits, pushes or creates a branch only when the user asks. One "commit" request covers that commit, not later ones.
+
 ## Branches
 
 `<category>/[<TICKET-ID>_]<kebab-case-description>`

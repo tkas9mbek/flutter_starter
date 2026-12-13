@@ -18,7 +18,7 @@ the same rule (no `Widget _buildFoo()` helpers — extract to a class).
 1. Read the target file in full. Identify the large private classes (or `build()` subtrees that
    should be classes) — these become the extraction candidates.
 2. For each candidate, create a new file under the sibling `widget/` directory (e.g.
-   `lib/features/task/ui/list/widget/task_status_pill.dart`), named in snake_case matching the
+   `lib/features/task/ui/common/widget/task_status_pill.dart`), named in snake_case matching the
    class name. Make the class top-level and non-private (drop the leading `_`) unless there's a
    clear reason to keep a small helper co-located and private inside its consumer.
 3. Wire constructor params for whatever the moved widget needs that it no longer has direct access

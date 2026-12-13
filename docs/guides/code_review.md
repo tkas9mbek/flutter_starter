@@ -30,10 +30,10 @@
 | ARCH-1 | Severe Violation 🔴 | `package:flutter/*` import in Data or Domain layer `[lint]` | Move Flutter-dependent code to Presentation, or use `package:meta`/`dart:developer` |
 | ARCH-2 | Severe Violation 🔴 | BLoC depends on another BLoC (constructor injection) `[lint]` | Coordinate via `BlocListener` / `MultiBlocListener` in UI, or via route extras |
 | ARCH-3 | Severe Violation 🔴 | Repository depends on a concrete DataSource | Depend on the abstract `*DataSource` interface in `domain/` |
-| ARCH-4 | Severe Violation 🔴 | `GetIt.I` referenced inside Data, Domain, or BLoC | Constructor inject. `GetIt.I`/`getIt` is allowed only in widgets/screens/routes and DI-module registration closures |
-| ARCH-5 | Severe Violation 🔴 | UI calls a DataSource directly, skipping Repository | Route through Repository → AbstractDataSource |
+| ARCH-4 | Severe Violation 🔴 | `GetIt.I` referenced inside Data, Domain, or BLoC `[lint: avoid_getit_outside_ui]` | Constructor inject. `GetIt.I`/`getIt` is allowed only in widgets/screens/routes and DI-module registration closures |
+| ARCH-5 | Severe Violation 🔴 | UI calls a DataSource directly, skipping Repository (`[lint: ui_skips_data_layer]` catches the `data/` import, not a call through the `domain/` interface) | Route through Repository → AbstractDataSource |
 | ARCH-6 | Severe Violation 🔴 | New feature has no `configs/{feature}_module.dart extends AppModule` | Add the GetIt module and register it in the root injector |
-| ARCH-7 | Severe Violation 🔴 | Repository made `abstract` | Repositories are concrete facades. The `abstract` belongs on the DataSource. |
+| ARCH-7 | Severe Violation 🔴 | Repository made `abstract` `[lint: repository_data_source_roles]` | Repositories are concrete facades. The `abstract` belongs on the DataSource. |
 | ARCH-8 | Mild Violation 🟡 | Repository with 20+ methods | Split per entity / aggregate |
 | ARCH-9 | Mild Violation 🟡 | Manual `try/catch` for cross-cutting concerns inside the repo | Use `RawRepositoryExecutor().withErrorHandling().withRetry()` decorators |
 
@@ -46,7 +46,7 @@
 | BLOC-1 | Severe Violation 🔴 | Mutable instance variables in BLoC `[lint]`. Exempt: lifecycle infra (`StreamSubscription`, `StreamController`, `Timer`, `CancelToken`) and `RefreshableBloc.refreshing` | Put all mutable data in the Freezed state |
 | BLOC-2 | Bug 🔴 | Handler missing `catch` for `AppException` | Add `on AppException catch (e) { return emit(MyState.failure(e)); }` |
 | BLOC-3 | Bug 🔴 | `failure` factory missing the `AppException` field | Failure must carry the exception so UI can render via `FailureWidget.large` |
-| BLOC-4 | Severe Violation 🔴 | Hand-rolled sealed event/state classes | Use `@freezed sealed class` with factory constructors |
+| BLOC-4 | Severe Violation 🔴 | Hand-rolled sealed event/state classes `[lint: no_manual_bloc_hierarchy]` | Use `@freezed sealed class` with factory constructors |
 | BLOC-5 | Severe Violation 🔴 | UI consumes a UI-model from BLoC state | BLoC stores domain models / `AppException`. Convert to UI model in the widget. |
 | BLOC-6 | Mild Violation 🟡 | `BlocListener` uses legacy Freezed 2 matching (`maybeMap`/`mapOrNull`) `[lint]`¹ | Use `if-case` / `is` checks on the sealed state |
 | BLOC-7 | Mild Violation 🟡 | `BlocBuilder` with non-exhaustive state handling (may return nullable Widget) `[lint]`¹ | Use an exhaustive `switch` over the sealed state |
@@ -78,7 +78,7 @@
 
 | ID | Type | Description | Suggested Fix |
 |---|---|---|---|
-| UI-1 | Severe Violation 🔴 | Hardcoded user-facing string | `Localizer.of(context).{key}` |
+| UI-1 | Severe Violation 🔴 | Hardcoded user-facing string. Dev-only teaching strings shown only when `AppEnvironment.showBanner` (Why sheets, Patterns, dev menu) are exempt | `Localizer.of(context).{key}` |
 | UI-2 | Mild Violation 🟡 | Hardcoded color or `TextStyle` `[lint: no_hardcoded_colors]` | `ThemeProvider.of(context).theme` / `.textStyles` |
 | UI-3 | Severe Violation 🔴 | Reimplements a widget that exists in `starter_uikit` | Use `FailureWidget.large`, `EmptyInformationBody`, `AppElevatedButton`, `AppTextField`, etc. |
 | UI-4 | Severe Violation 🔴 | `Widget _buildFoo()` builder method | Extract to a `StatelessWidget`/`StatefulWidget` class |
@@ -104,7 +104,7 @@
 | NAME-4 | Mild Violation 🟡 | Verb-based BLoC name | Noun-based: `LoginBloc`, not `SubmitLoginBloc` |
 | NAME-5 | Mild Violation 🟡 | Method missing a verb prefix | `fetchUsers`, not `users` |
 | NAME-6 | Mild Violation 🟡 | Concrete data source name has source suffix | Source prefix first: `ApiUserDataSource`, `LocalUserDataSource`, `MockUserDataSource` |
-| NAME-7 | Mild Violation 🟡 | File name doesn't match class | `user_repository.dart` for `UserRepository` |
+| NAME-7 | Mild Violation 🟡 | File name doesn't match class `[lint: match_file_name_to_class]` | `user_repository.dart` for `UserRepository` |
 
 ---
 
@@ -151,6 +151,8 @@
 | TEST-4 | Mild Violation 🟡 | BLoC test missing failure-path coverage | Cover success, empty, and failure for every event |
 | TEST-5 | Mild Violation 🟡 | Feature-flow (integration) test stubbing the repository or executor | Wire real BLoC → real Repo → real `Mock*DataSource` (built with `MockNetworkBehavior.instant()`); stub nothing. Lock the `ApiClient` contract separately in the API-DS test. |
 | TEST-6 | Mild Violation 🟡 | New DataSource method without a `Mock*DataSource` twin, or a twin using `Future.delayed` / UI strings / `UnimplementedError` instead of `MockNetworkBehavior` + a backend-shaped `AppException` | Add the twin method per [mocking.md](./mocking.md) (`M1`–`M10`) |
+| TEST-7 | Mild Violation 🟡 | A `droppable()` handler that starts work has no double-dispatch test (`T9`) | Add the event twice while the first call is held; assert one call ([testing.md](./testing.md)) |
+| TEST-8 | Severe Violation 🔴 | A layer, boundary or twin violation is added to a shrink-only allowlist in `test/architecture/` | Fix the code. The allowlist only gets shorter |
 
 ---
 
@@ -165,6 +167,19 @@
 | STYLE-5 | Formatting 🟢 | Double quotes for a string `[lint]` | Single quotes |
 | STYLE-6 | Formatting 🟢 | Relative import inside `lib/` `[lint]` | `package:` import |
 | STYLE-7 | Formatting 🟢 | Rule re-derived from raw fields at call sites | Named getter/method on the owning type ("tell, don't ask", `code_preferences.md` § 15) |
+
+---
+
+## Lints without a rule ID
+
+The analyzer also reports these, so skip them in review. Details are in
+[starter_lints](../../packages/starter_lints/README.md).
+
+- `no_manual_copy_with`: a hand-written `copyWith` on a non-Freezed state.
+- `avoid_abstract_name_prefix`: an `I` or `Abstract` prefix on a type.
+- `bloc_inline_event_handler`: logic written inside `on<Event>(...)`.
+- `prefer_named_parameters`: 5 or more positional parameters.
+- `no_raw_http_calls`: a request made on a raw `Dio` instead of `ApiClient`.
 
 ---
 

@@ -20,10 +20,10 @@ Rules tagged `[lint]` are auto-enforced — skip in manual review.
 | ARCH-1 | 🔴 `[lint]` | No Flutter / `dart:ui` in data or domain |
 | ARCH-2 | 🔴 `[lint]` | No BLoC depends on another BLoC |
 | ARCH-3 | 🔴 | Repository depends on **abstract** DataSource |
-| ARCH-4 | 🔴 | `getIt`/`GetIt.I` only in widgets / screens / routes / DI-module registration closures |
-| ARCH-5 | 🔴 | UI never calls DataSource directly |
+| ARCH-4 | 🔴 `[lint]` | `getIt`/`GetIt.I` only in widgets / screens / routes / DI-module registration closures (`avoid_getit_outside_ui`) |
+| ARCH-5 | 🔴 `[lint]` | UI never calls DataSource directly (`ui_skips_data_layer` flags `data/` imports; a `domain/` DataSource call is still on the reviewer) |
 | ARCH-6 | 🔴 | New feature has `configs/{feature}_module.dart extends AppModule` |
-| ARCH-7 | 🔴 | Repositories are concrete; the abstract is the DataSource |
+| ARCH-7 | 🔴 `[lint]` | Repositories are concrete; the abstract is the DataSource (`repository_data_source_roles`) |
 | ARCH-8 | 🟡 | Repository with 20+ methods → split per entity |
 | ARCH-9 | 🟡 | Manual try/catch instead of `RawRepositoryExecutor` decorators |
 
@@ -34,7 +34,7 @@ Rules tagged `[lint]` are auto-enforced — skip in manual review.
 | BLOC-1 | 🔴 `[lint]` | No mutable instance fields on Bloc/Cubit. Exempt: lifecycle infra (`StreamSubscription`, `StreamController`, `Timer`, `CancelToken`) and the `RefreshableBloc.refreshing` flag |
 | BLOC-2 | 🔴 | Handler catches `AppException` |
 | BLOC-3 | 🔴 | Failure factory carries `AppException` |
-| BLOC-4 | 🔴 | Events + states are `@freezed sealed class` |
+| BLOC-4 | 🔴 `[lint]` | Events + states are `@freezed sealed class` (`no_manual_bloc_hierarchy` flags hand-written subclass trees) |
 | BLOC-5 | 🔴 | BLoC stores domain models / `AppException`, not UI models |
 | BLOC-6 | 🟡 `[lint]` | `BlocListener` uses `if-case` / `is` checks (lint fires only on legacy Freezed 2 `maybeMap`/`mapOrNull` code) |
 | BLOC-7 | 🟡 | `BlocBuilder` uses an exhaustive `switch` over the sealed state (always returns Widget) |
@@ -60,7 +60,7 @@ Rules tagged `[lint]` are auto-enforced — skip in manual review.
 
 | ID | Severity | Rule |
 |---|---|---|
-| UI-1 | 🔴 | All user-facing strings via `Localizer.of(context)` |
+| UI-1 | 🔴 | All user-facing strings via `Localizer.of(context)`. Exempt: dev-only teaching strings shown only when `AppEnvironment.showBanner` (Why sheets, Patterns, dev menu) |
 | UI-2 | 🟡 `[lint]` | No hardcoded `Color()` / `Colors.X` outside theme/constants/tokens/converters; no raw palette `AppColors.*` outside `starter_uikit/lib/theme/` (except `transparent`) |
 | UI-3 | 🔴 | Reuse `starter_uikit` widgets before writing your own — rows/cards/status labels compose `AppCard`, `GroupedRowsCard`, `AppListTile`, `StatusPill`, not a feature-local card or tile |
 | UI-4 | 🔴 `[lint]` | No `Widget _buildFoo()` — extract to a class |
@@ -84,7 +84,7 @@ Rules tagged `[lint]` are auto-enforced — skip in manual review.
 | NAME-4 | 🟡 | BLoCs are nouns (`LoginBloc`, not `SubmitLoginBloc`) |
 | NAME-5 | 🟡 | Methods start with a verb |
 | NAME-6 | 🟡 | Source prefix first: `ApiUserDataSource` |
-| NAME-7 | 🟡 | File name == class name |
+| NAME-7 | 🟡 `[lint]` | File name == class name (`match_file_name_to_class`) |
 
 ## FILE
 
@@ -131,7 +131,9 @@ Rules tagged `[lint]` are auto-enforced — skip in manual review.
 | TEST-3 | 🟡 | `blocTest` never sits through retry backoff — immediately-throwing repo/DS; `wait:` only for debounce (`T3`, `T6`) |
 | TEST-4 | 🟡 | Cover success / empty / failure per event |
 | TEST-5 | 🟡 | Feature-flow test (mandatory per feature, `T2`) wires real BLoC → real Repo → real `Mock*DataSource`, stubbing nothing; `ApiClient` contract locked separately in the API-DS test |
-| TEST-6 | 🟡 | New DataSource method without a `Mock*DataSource` twin, or a twin using `Future.delayed` / UI strings / `UnimplementedError` instead of `MockNetworkBehavior` + backend-shaped `AppException` ([mocking.md](mocking.md) `M1`–`M7`) |
+| TEST-6 | 🟡 | New DataSource method without a `Mock*DataSource` twin, or a twin using `Future.delayed` / UI strings / `UnimplementedError` instead of `MockNetworkBehavior` + backend-shaped `AppException` ([mocking.md](mocking.md) `M1`–`M10`) |
+| TEST-7 | 🟡 | `droppable()` handler that starts work has no double-dispatch test (`T9`) |
+| TEST-8 | 🔴 | Layer, boundary or twin violation added to a shrink-only allowlist in `test/architecture/` instead of fixed |
 
 ## STYLE
 
@@ -144,6 +146,10 @@ Rules tagged `[lint]` are auto-enforced — skip in manual review.
 | STYLE-5 | 🟢 `[lint]` | Single quotes |
 | STYLE-6 | 🟢 `[lint]` | Package imports inside `lib/` |
 | STYLE-7 | 🟢 | Tell, don't ask (`S8`) — rule in a named getter/method, not re-derived from raw fields at call sites |
+
+## Lints without a rule ID `[lint]`
+
+`no_manual_copy_with`, `avoid_abstract_name_prefix`, `bloc_inline_event_handler`, `prefer_named_parameters`, `no_raw_http_calls` — see [starter_lints](../../packages/starter_lints/README.md).
 
 ## Workflow
 

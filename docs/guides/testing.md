@@ -15,7 +15,7 @@
 | 5 | **Widget smoke** *(data-driven)* | rendering | a table of `(widget, state)` pairs builds without throwing; l10n keys exist; nullable branches render | exact pixels, deep behaviour | S |
 | 6 | **DI graph smoke** | wiring | every registered type resolves from GetIt | logic, UI | XS |
 
-**Do NOT write per-repository unit tests.** A repository is a thin facade (`getX() => _executor.execute(_ds.getX)`); a unit test only re-asserts delegation. Delegation is proven *transitively* by the feature-flow test (#4), and the only real repo-layer logic, the executor decorators, is tested **once, centrally (#3)**. Add a repository test only when a repo gains real logic (coordinates several data sources, merges/transforms results, owns cache keys).
+**Do NOT write per-repository unit tests.** A repository is a thin facade (`getX() => _executor.execute(_ds.getX)`); a unit test only re-asserts delegation. Delegation is proven *transitively* by the feature-flow test (#4), and the only real repo-layer logic, the executor decorators, is tested **once, centrally (#3)**. Add a repository test only when a repo gains real logic (coordinates several data sources, merges/transforms results, owns cache keys), as `NoteRepository` does (`test/features/note/data/note_repository_test.dart`).
 
 ## 2. What each feature must have (the policy)
 
@@ -39,8 +39,9 @@ test/features/{feature}/
 ├── model/         # *MockModels fixture builder (rawX + built X via fromJson)
 ├── data/          # Api*DataSource contract tests (api_<feature>_data_source_test.dart)
 ├── bloc/          # bloc unit tests
-├── widget/        # bespoke-finder screen tests (only settings today)
+├── widget/        # bespoke-finder screen tests (only where content matters)
 └── integration/   # feature-flow tests (mandatory per feature)
+test/architecture/                        # layer and feature-boundary specs (§5.7)
 test/core/di_graph_test.dart              # DI smoke (app-wide)
 test/uikit/uikit_widgets_smoke_test.dart  # data-driven widget smoke table (app-wide)
 test/support/
@@ -50,7 +51,7 @@ test/support/
 └── assets/        # shared cross-feature fixtures (create when a fixture is used by 2+ features)
 ```
 
-Widget smokes live in the app-wide table; a per-feature `widget/` directory exists only for bespoke-finder tests (today `test/features/settings/widget/settings_screen_test.dart`, which asserts the rendered content of the settings menu). Shared `starter_uikit` widgets and the `request_logger` UI have behavior tests inside their own packages (`packages/starter_uikit/test/widgets/<category>/`, `packages/request_logger/test/`), run with `flutter test` from the package.
+Widget smokes live in the app-wide table; a per-feature `widget/` directory exists only for bespoke-finder tests (today under `account`, `note` and `task`, e.g. `test/features/account/widget/settings_screen_test.dart`, which asserts the rendered content of the settings menu). Helpers shared with the packages (`MockJsonApi`, `settle`, `FieldEditor`, `dispatchTwiceWhileHeld`) live in `packages/starter_test_support`. Shared `starter_uikit` widgets and the `request_logger` UI have behavior tests inside their own packages (`packages/starter_uikit/test/widgets/<category>/`, `packages/request_logger/test/`), run with `flutter test` from the package.
 
 **Fixtures have two homes:** a fixture used by **one** feature lives in `test/features/<feature>/assets/` (load via `fixtureMap('<feature>', 'x.json')`); a fixture used by **several** features lives in `test/support/assets/` (load via `sharedFixtureMap('x.json')` — no feature, so there's no cross-feature path coupling). Never hand-roll a `File(...).readAsStringSync()` loader — use `test/support/fixtures.dart`.
 
@@ -73,10 +74,10 @@ A standalone `fromJson`/`toJson` round-trip tests the **generator** (already tes
 Keep the raw JSON and the built models in one place, so every test (DS, bloc, integration) shares a single source of truth:
 
 ```dart
-// test/features/profile/model/profile_mock_models.dart
+// test/features/account/model/profile_mock_models.dart
 class ProfileMockModels {
   static dynamic _json(String f) =>
-      jsonDecode(File('test/features/profile/assets/$f').readAsStringSync());
+      jsonDecode(File('test/features/account/assets/$f').readAsStringSync());
 
   static final Map<String, dynamic> _rawUser = _json('user.json') as Map<String, dynamic>;
 
@@ -162,6 +163,24 @@ test('PUTs the User serialized via the real toJson, then deserializes the reply'
   });
   ```
 
+#### `MockJsonApi`: the same proof without captures
+
+`MockJsonApi` (`package:starter_test_support/mock_json_api.dart`) is a real `DioApiClient` whose adapter answers
+with raw JSON, so `fromJson` and `toJson` run untouched. Use it or the captured callbacks; both satisfy `T4b`.
+
+```dart
+final api = MockJsonApi(mapErrors: true);
+final dataSource = ApiProfileDataSource(api.apiClient);
+
+api.reply('/profile', ProfileMockModels.rawUser);
+
+expect(await dataSource.getUserProfile(), ProfileMockModels.user);
+expect(api.requests.single.path, '/profile');
+```
+
+`fail(path)` answers with an error status, `replyInTurn` gives successive answers and `hold(path)` keeps a call
+open until you complete it. See `test/features/account/data/api_profile_data_source_test.dart`.
+
 #### The only standalone #1 test left
 
 Write a separate model test **only** when a non-obvious mapping is reached by *no* DS test — an enum fallback or `@JsonKey(defaultValue:)`:
@@ -197,6 +216,31 @@ blocTest<TasksListBloc, TasksListState>(
 
 - **Nested-status blocs** (e.g. `CalendarBloc`): drive the bloc and assert against the state's persistent data plus the nested status (`state.selectedDate`, `state.status`) — that's the contract the UI consumes. **Debounced blocs** (e.g. `TasksSearchBloc`) are the one legitimate `wait:` use.
 - **Failure path:** make the mocked repo **throw immediately** and assert the bloc reaches its failure state — `expect` it directly, no `wait:`. Retry *behaviour* (that the executor retries N times with backoff) is **not** the bloc's concern; it is proven once in the executor test (#3). Never pay an `8s` `wait:` to sit through real backoff in a bloc test.
+- **Double submit (`T9`):** for a `droppable()` handler that starts work, add the event twice while the first call is
+  held, then assert one call and one success. `dispatchTwiceWhileHeld(bloc, event, release)` from
+  `starter_test_support` does the steps:
+
+```dart
+final held = Completer<void>();
+// in build: when(() => dataSource.deleteNote(id)).thenAnswer((_) => held.future);
+
+act: (bloc) => dispatchTwiceWhileHeld(bloc, NoteDetailsEvent.deleted(id), held.complete),
+verify: (_) => verify(() => dataSource.deleteNote(id)).called(1),
+```
+
+#### Real blocs inside `testWidgets`
+
+Widget tests in `test/` give widgets a `MockBloc` (stubbed with `whenListen`). Real blocs run in `blocTest` or plain
+`test()`, where `addTearDown(bloc.close)` is fine. Keep it that way if you can: under the fake clock of
+`testWidgets`, closing a bloc can hang the whole test.
+
+| Bloc created in the test body | `addTearDown(bloc.close)` | `await bloc.close()` in the body |
+|---|---|---|
+| handler uses `droppable()` | hangs | works |
+| default transformer | works | hangs |
+
+If a widget test needs a real `droppable()` bloc, release every held call, pump, and end the body with
+`await bloc.close()`.
 
 
 ### 5.3 Repository executor (#3) — central, in `starter_toolkit` *(leave as-is)*
@@ -266,7 +310,7 @@ void main() {
 }
 ```
 
-> **API contract path:** keep each `api_<feature>_data_source_test.dart` separate from the flow tests: wire `Api*DataSource` + a mocked `ApiClient` to lock method/path/body shape, then run the captured `fromJson`/`toJson` on fixtures (see `test/features/profile/data/api_profile_data_source_test.dart`).
+> **API contract path:** keep each `api_<feature>_data_source_test.dart` separate from the flow tests: wire `Api*DataSource` + a mocked `ApiClient` to lock method/path/body shape, then run the captured `fromJson`/`toJson` on fixtures (see `test/features/task/data/api_task_data_source_test.dart`), or use `MockJsonApi` (§5.1).
 
 ### 5.5 Widget smoke (#5) — data-driven
 
@@ -345,6 +389,19 @@ void main() {
 
 > Core/Data modules touch platform plugins (shared_preferences, secure storage). Stub those channels in `setUp` (as above). The goal is only "the graph resolves," so the stubs can be empty.
 
+### 5.7 Table tests and architecture specs
+
+**Table tests** suit models, rules and UI models: one `Map` of input to expected value, one `test` per row. The
+Notebook tests in `test/features/note/model/` follow it.
+
+**Architecture specs** check a rule over the whole source tree: cross-feature imports, `ui/` reaching `data/`,
+repository or bloc dependencies, a missing mock twin, a routed screen without a "Why" button. Each uses
+`expectShrinkOnly`: a violation outside the allowlist fails, and so does an allowlist entry that is no longer a
+violation. Fix the code instead of adding an entry.
+
+`test/architecture/note_kinds_test.dart` is the spec for the note kinds. It lists the only files that may branch on a
+kind, rejects a `_` or `default:` arm there, and checks each kind has its ARB keys.
+
 ---
 
 ## 6. Running & coverage
@@ -355,19 +412,12 @@ fvm flutter test --coverage --concurrency 4   # with coverage
 fvm flutter test test/features/task           # one feature
 ```
 
-**Use a coverage *filter*, not a coverage *target*.** Exclude generated and wiring-only files so the number means **logic coverage** — otherwise you're tempted to write a vanity test to fill a generated line, and the "map of gaps" is unreadable. Two equivalent ways:
+**Use a coverage *filter*, not a coverage *target*.** Run **`utils/coverage.sh`**. It runs the suite, counts files no
+test imports, drops the globs in [`utils/coverage_exclude.txt`](../../utils/coverage_exclude.txt) (generated code,
+mock twins, DI, `main.dart`, the uikit gallery), prints a per-layer breakdown and writes `coverage/html/index.html`.
+Each glob there says why. Never exclude a file because it is hard to test.
 
-- Annotate generated/entry files with `// coverage:ignore-file` (top of `main.dart`, DI registration files), or
-- Filter the lcov report before reading it:
-
-```bash
-fvm flutter test --coverage --concurrency 4
-lcov --remove coverage/lcov.info \
-  '*.g.dart' '*.freezed.dart' '*/main.dart' '*/configs/*_module.dart' '*/di/*' \
-  -o coverage/lcov.cleaned.info
-```
-
-Or just run **`utils/coverage.sh`** — it runs the suite, applies the filter, prints a per-layer breakdown (BLoC / data / domain / executor vs UI), and writes `coverage/html/index.html`.
+To see where the time of that run went: `fvm dart run utils/slowest_tests.dart build/test_report.json`.
 
 Coverage is a *map of gaps*, not a target — read the **filtered** report to find untested *logic* branches; don't chase a number. No target coverage figures are tracked; expect the logic layers to sit well above the all-in filtered number, which the untested UI-screen surface drags down — that's expected, since full bloc-driven screens aren't pumped (§5.5).
 
@@ -388,6 +438,7 @@ Coverage is a *map of gaps*, not a target — read the **filtered** report to fi
 | Chase 100% coverage everywhere | Follow the per-feature policy (§2); read the **filtered** coverage report |
 | `sleep()` / real delays | `blocTest` `wait:` (debounce only) or `fakeAsync` |
 | Construct domain models inline in tests | Build from JSON fixtures via `fromJson` |
+| `addTearDown(bloc.close)` on a `droppable()` bloc inside `testWidgets` | A `MockBloc`, or `await bloc.close()` in the body (§5.2) |
 
 ---
 

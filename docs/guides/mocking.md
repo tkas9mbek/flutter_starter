@@ -79,6 +79,26 @@ Only the third kind needs code in the twin.
    flow's error branch. Don't unit-test the twin itself. The DI graph test must still resolve.
 5. Walk the flow on the `mock` environment — no request may reach the network.
 
+### A call with progress
+
+For an upload, call `simulate()` once, then `delay()` before each progress step, so the bar moves and only the call as
+a whole can fail. `MockNoteDataSource.uploadAttachment` steps through `MockNoteScenarios.uploadProgressSteps`.
+
+### A platform picker
+
+A device API behind a `domain/` interface gets a twin too, picked with `mockOrProd`.
+`MockAttachmentPickerDataSource` does no I/O, so it skips `simulate()`. It serves the canned files of a kind in turn,
+so repeated picks walk through success, too large and rejected by the server.
+
+### Sentinels you can try
+
+| Do this in the mock build | What happens | Constant |
+|---|---|---|
+| Enter OTP `0000` | Code refused | `MockAuthScenarios.wrongOtp` |
+| Search notes for `broken page`, scroll down | Page 2 fails | `MockNoteScenarios.brokenSecondPageQuery` |
+| Create a link to `https://unreachable.example.com` | Preview fails | `MockNoteScenarios.unreachableUrl` |
+| Attach `server_rejects_me.jpg` to a memory | Server refuses the upload (413) | `MockNoteScenarios.rejectedByServerFileName` |
+
 ## 4. Rules
 
 - A failure is always an `AppException` subtype with the **backend's** text — never `UnimplementedError`, never a

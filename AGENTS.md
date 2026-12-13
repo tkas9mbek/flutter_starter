@@ -12,7 +12,7 @@
 
 Flutter starter template: **Flutter 3.44.5** (`.fvmrc`, via FVM) · **State**: BLoC · **Navigation**: auto_route · **DI**: GetIt · three-layer architecture (Presentation → Domain → Data), strict dependency rules.
 
-**Local packages** (`packages/`): `starter_toolkit` (utilities, exceptions, API client, executors, `MockNetworkBehavior`, `CrashReporter`), `starter_uikit` (widgets, flat theme), `starter_lints` (custom lint rules), `request_logger` (in-app HTTP request logger: `RequestLogger.dioInterceptor()` is added to Dio and `RequestLoggerButton` opens the log from the environment banner, both only when `AppEnvironment.showBanner`).
+**Local packages** (`packages/`): `starter_toolkit` (utilities, exceptions, API client, executors, `MockNetworkBehavior`, `CrashReporter`), `starter_uikit` (widgets, flat theme), `starter_lints` (custom lint rules), `starter_test_support` (shared test helpers: `MockJsonApi`, double-dispatch, fake HTTP adapter), `request_logger` (in-app HTTP request logger: `RequestLogger.dioInterceptor()` is added to Dio and `RequestLoggerButton` opens the log from the environment banner, both only when `AppEnvironment.showBanner`).
 
 ---
 
@@ -26,6 +26,8 @@ fvm dart run custom_lint --no-fatal-infos --no-fatal-warnings         # Custom l
 fvm dart run custom_lint                                              # Custom lints (fatal warnings/infos)
 fvm flutter test --concurrency 4                                      # Tests
 fvm flutter test --coverage --concurrency 4                           # Tests + coverage
+utils/coverage.sh                                                     # Filtered logic coverage
+fvm dart run utils/lint_report.dart                                   # custom_lint + analyze, grouped by rule
 fvm flutter pub run build_runner build --delete-conflicting-outputs   # Routes / JSON / Freezed
 dart run utils/generators/generate_exception_mapper.dart              # Exception mapper
 fvm flutter --no-color pub global run intl_utils:generate             # Localization
@@ -34,7 +36,7 @@ cd packages/starter_uikit && spider build                             # Asset re
 
 **Codegen triggers**: build_runner after router/JSON/Freezed changes (incl. BLoC events/states) · exception mapper after `AppException` changes · intl_utils after ARB edits · spider after assets change in `packages/starter_uikit` (config `packages/starter_uikit/spider.json`; NEVER hand-edit `packages/starter_uikit/lib/resources/`). Never hand-edit generated files.
 
-**Localization**: `intl_utils`, English base (`intl_en.arb`), optional `intl_ru.arb`. Classes: `Localizer` (app), `ToolkitLocalizer`, `UikitLocalizer`. All user-facing strings via `Localizer.of(context)` (`A7`).
+**Localization**: `intl_utils`, English base (`intl_en.arb`), optional `intl_ru.arb`. Classes: `Localizer` (app), `ToolkitLocalizer`, `UikitLocalizer`. All user-facing strings via `Localizer.of(context)` (`A7`); exempt: dev-only teaching strings shown only when `AppEnvironment.showBanner` (Why sheets, Patterns, dev menu).
 
 ---
 
@@ -55,7 +57,7 @@ Presentation (Flutter, BLoC) → Domain (Repo, AbstractDS, Model) ← Data (DS i
 | A7 | User-facing strings via `Localizer.of(context)`. |
 | A8 | Colors/typography via `ThemeProvider.of(context)`. |
 
-Feature folder: `lib/features/{feature}/{data (+ mock/ twins), domain, model, configs, ui}`; `ui/` holds subfeature folders ONLY (`ui/{subfeature}/{bloc,screen,widget}`, ≥2 files) — layout detail in `architecture.md`. Example: `lib/features/task/ui/{list,details,calendar,search,create}/`.
+Feature folder: `lib/features/{feature}/{data (+ mock/ twins), domain, model, configs, ui}`; `ui/` holds subfeature folders ONLY (`ui/{subfeature}/{bloc,screen,widget}`, ≥2 files) — layout detail in `architecture.md`. Code shared by subfeatures goes to `ui/common/`. Example: `lib/features/task/ui/{list,details,calendar,search,create,common}/`. No feature imports another feature's `data/` or `ui/` (`application`, the composition root, excepted; `test/architecture/`).
 
 Repo cross-cutting concerns (error handling, retry, cache): executors composed only in the DI module; caching is the `RepositoryCache` collaborator — see [repository_executor.md](docs/ai-context/repository_executor.md). Mock twins and `mockOrProd`: [mocking.md](docs/ai-context/mocking.md) (`M1`–`M10`). Screens that show the same data reload from a repository `changes` stream (singleton repo; no stream → pop with `true`), and sign-out clears local state without waiting for the server: [common_problems.md](docs/guides/common_problems.md). Paged lists: [pagination.md](docs/ai-context/pagination.md). Repeated enum switches: [polymorphism.md](docs/ai-context/polymorphism.md).
 
@@ -90,9 +92,10 @@ Mock-first: test the `Mock*DataSource` path that ships. Optimize coverage-per-ef
 | T5 | `registerFallbackValue` in `setUpAll` for every custom type used in `any(named:)` (incl. `HttpMethod`, the `fromJson` function type). |
 | T6 | `blocTest` `wait:` is for debounce only — assert failures with an immediately-throwing repo/DS; never sit through retry backoff (`T3`). |
 | T7 | Widget smoke: `(widget, state)` table → loop, not N hand-written `testWidgets`. |
-| T8 | Coverage excludes `*.g.dart`, `*.freezed.dart`, `main.dart`, DI module files. |
+| T8 | Coverage excludes the globs in `utils/coverage_exclude.txt` (generated code, mock twins, DI, `main.dart`, …), applied by `utils/coverage.sh`. |
+| T9 | A `droppable()` handler that starts work has a double-dispatch test: two events while the first call is held, one call asserted. |
 
-Layout: `test/features/{feature}/{assets,model,data,bloc,integration}/`, helpers in `test/support/`.
+Layout: `test/features/{feature}/{assets,model,data,bloc,integration,widget}/`, layer and boundary specs in `test/architecture/`, helpers in `test/support/` and `packages/starter_test_support`.
 
 ---
 
@@ -110,7 +113,7 @@ Layout: `test/features/{feature}/{assets,model,data,bloc,integration}/`, helpers
 | S8 | Tell, don't ask — rule in a named getter/method on the model/state/enum (`task.isOverdue(now)`), not re-derived from raw fields at each call site. |
 | S9 | A serialized (`fromJson`) enum has an `unknown` member + `@JsonKey(unknownEnumValue: X.unknown)` so new backend values don't throw. |
 
-Class size: target <100 lines, split at >200. Never `Widget _buildFoo()` — extract a class. Comments: none unless the *why* is non-obvious; `///` only for public APIs in `starter_*` packages (1–3 lines). Naming: no `Impl`/`Model`/`Helper`/`Manager`/`Data`/`Info`/`Util` suffixes (`*UiModel` allowed); BLoCs are nouns; file name == class name.
+Class size: target <100 lines, split at >200. Never `Widget _buildFoo()` — extract a class. Comments: none unless the *why* is non-obvious; a `//` comment is one line, at most 120 chars; `///` only for public APIs in `starter_*` packages (1–3 lines). Naming: no `Impl`/`Model`/`Helper`/`Manager`/`Data`/`Info`/`Util` suffixes (`*UiModel` allowed); BLoCs are nouns; file name == class name.
 
 ---
 
@@ -126,6 +129,8 @@ Check before writing anything new; never re-implement.
 - **Forms**: never bare `FormBuilder*` fields. Multi-field screens → `AppForm` (quiet until the first submit, then validates on edit) + `AppTextField`/`App*PickerField`; single-field (search) → `ControllerTextField` + `ValidatableTextEditingController`.
 
 **Reference implementations**: `lib/features/task/` is the canonical end-to-end example (BLoC states, exceptions, forms, executor wiring, pagination, mock twins). `packages/starter_uikit/lib/example/` is the live widget gallery — in a debug build tap the hidden `DevModeActivator` (7 taps) → "UI Kit Examples". Read both before writing a new feature or widget.
+
+`lib/features/note/` is the second reference: sealed models, UI models and strategies instead of repeated switches, repository cache, upload with progress. `lib/core/teaching/` catalogs the patterns: open "Patterns" from Settings → About (dev builds) or the dev menu → "Learn", or "All patterns" in any "Why" sheet. A new `@RoutePage` screen needs a `TeachingButton` or an allowlist entry (`test/architecture/teaching_button_coverage_test.dart`).
 
 ---
 
@@ -174,6 +179,8 @@ Commits: `TICKET-ID: Capitalized imperative` or `type: Capitalized imperative` (
 | [docs/ai-context/estimation.md](docs/ai-context/estimation.md) | Story-point model |
 | [docs/guides/deployment.md](docs/guides/deployment.md) | CI/CD: TestFlight + Firebase App Distribution, secrets, fastlane |
 | [docs/guides/common_problems.md](docs/guides/common_problems.md) | Recipes: sign-out, stale data across screens (repo stream / pop result), form errors |
+| [docs/guides/networking.md](docs/guides/networking.md) | Dio clients, interceptor order, token refresh, cleartext, debug proxy |
+| [docs/guides/quick_regression.md](docs/guides/quick_regression.md) | Manual smoke checklist on the mock build |
 | [docs/rules/bloc.md](docs/rules/bloc.md) | BLoC rules: Freezed shapes, handler rules, UI integration |
 | [docs/rules/uikit.md](docs/rules/uikit.md) | `starter_uikit` rules: token-only theming, folder layout, gallery + test per widget |
 

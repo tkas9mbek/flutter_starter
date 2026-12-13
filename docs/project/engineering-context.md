@@ -37,19 +37,22 @@ Rules that matter most:
 
 | Feature | Key code | Current data posture |
 | --- | --- | --- |
-| Application/root/shell | `features/application`, `core/router` | <!-- AutoRoute shell, auth wrappers --> |
+| Application/root/shell | `features/application` (`shell/`: app wrappers, root tabs), `core/router` | <!-- AutoRoute shell, auth wrappers --> |
 | Auth | `features/auth` | <!-- mock/API, token storage --> |
 | Task | `features/task` | <!-- calendar/list/details; mock or API --> |
-| Profile | `features/profile` | <!-- --> |
-| Settings | `features/settings` | <!-- local language/theme --> |
+| Notebook | `features/note` | <!-- mock/API; example feature --> |
+| Account | `features/account` (profile, settings menu) | <!-- mock/API --> |
+| Preferences | `core/preferences` | <!-- local language/theme --> |
+| Environment, dev menu | `core/environment`, `core/dev_tools` | <!-- local --> |
 <!-- Add a row per new feature; keep "data posture" honest (mock, API, partial). -->
 
 ## Routing Map
 
 <!-- Root routes and shell tabs. Starter baseline:
-     - `/` login (initial), `/register`, `/otp`.
-     - `/authenticated` with RootRoute tabs: calendar (initial), tasks, settings, profile.
-     - Child flows above the shell: `task/create`, `task/:taskId`, `search`. -->
+     - `/` login (initial), `/register`, `/otp`, `/patterns`.
+     - `/authenticated` with RootRoute tabs: calendar (initial), tasks, notebook, settings, profile.
+     - Child flows above the shell: `task/create`, `task/:taskId`, `search`, `note/details`,
+       `note/create`, `patterns`. -->
 
 When adding a route, update `app_router.dart`, run build_runner, and keep generated files in sync.
 

@@ -65,6 +65,30 @@ analyzer:
 fvm dart run custom_lint
 ```
 
+## Suppressing a rule
+
+Fix the code first. If the code is right as it is, ignore the rule for the whole file and say why:
+
+```dart
+// ignore_for_file: class_size_warning — one screen's layout reads best in one place
+```
+
+- Every starter lint reads this form. Several codes go comma-separated, then the reason. `type=lint` silences them all.
+- custom_lint on its own would read `rule — reason` as one unknown code; the shared `StarterLintRule` base fixes that.
+- A line-level `// ignore: <rule>` is custom_lint's own handling and takes no `—` reason on the same line. Put the
+  reason on the line above.
+
+## Testing the rules
+
+`lint_fixtures/` is a standalone package with one folder per covered rule. A bad case carries
+`// expect_lint: <rule>`, so a rule that stops firing, or starts firing on a clean case, fails the run.
+
+```bash
+cd packages/starter_lints/lint_fixtures && fvm dart pub get && fvm dart run custom_lint
+```
+
+Add a folder there when you add or change a rule.
+
 ## Lint Details
 
 ### avoid_widget_functions

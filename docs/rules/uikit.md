@@ -38,6 +38,7 @@ test/widgets/<category>/  # behavior tests, mirrors lib/widgets
 - Nesting stays flat. Allowed sub-folders are category helpers such as `form/decoration/` or `form/country/`. `external/` holds vendored third-party widget copies, not new first-party widgets.
 - No feature-specific widgets (`payment/`, `profile/`) and no implementation folders (`material/`, `cupertino/`). A widget used by one feature lives in that feature's `ui/{subfeature}/widget/`.
 - **Compose, don't re-skin:** list/settings/info rows are built from the shared `misc/` surfaces — `AppCard` (bordered surface, optional tap/`selected`), `GroupedRowsCard` (card with dividers between rows), `AppListTile` (icon + title/subtitle + value/chevron row), `StatusPill` (solid status label) — never a feature-local card or tile that repeats their border/radius/padding. Need a variation? Add a parameter to the shared widget.
+- **Assets:** icons are SVG (`assets/icons/`, drawn with `SvgIcon`). A raster image ships three densities: the 1x file plus same-named files in `2.0x/` and `3.0x/` beside it. Run `spider build` after adding one.
 - Before adding anything, check whether an existing widget can take a parameter instead (AGENTS.md: "New shared widget/util → check `starter_uikit` first").
 
 ## 3. Public API

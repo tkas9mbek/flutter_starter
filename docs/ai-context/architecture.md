@@ -4,7 +4,7 @@ Concise rules. Full reasoning: [../guides/architecture.md](../guides/architectur
 
 ## Packages
 
-`lib/features/{feature}/` holds features; app-wide wiring (DI, router, remote config, notifications, globals) lives in `lib/core/`. Workspace packages under `packages/`: `starter_toolkit` (exceptions, `ApiClient`, executors, `MockNetworkBehavior`, `CrashReporter`), `starter_uikit` (widgets, flat theme), `starter_lints`, `request_logger` (in-app HTTP log: Dio interceptor + screen, shown from the environment banner).
+`lib/features/{feature}/` holds features (`account`, `application`, `auth`, `note`, `task`). App-wide code lives in `lib/core/`: DI, router, globals, `environment`, `dev_tools`, `preferences` (theme, language), `connectivity`, `notifications`, `remote_config`, `teaching` (pattern catalog, "Why" sheet). Workspace packages under `packages/`: `starter_toolkit` (exceptions, `ApiClient`, executors, `MockNetworkBehavior`, `CrashReporter`), `starter_uikit` (widgets, flat theme), `starter_lints`, `request_logger` (in-app HTTP log: Dio interceptor + screen, shown from the environment banner), `starter_test_support` (shared test helpers).
 
 ## Layers
 
@@ -18,7 +18,7 @@ Presentation (Flutter, BLoC) → Domain (Repo, AbstractDS, Model) ← Data (DS i
 
 ## Decisions
 
-- Cross-cutting concerns on a repo call → compose in the DI module from a single local `base = const RawRepositoryExecutor().withErrorHandling()`, inject via constructor params. Baseline is `.withErrorHandling()`; append `.withRetry(maxAttempts: 3, retryDelay: ...)` only for idempotent reads (today `ProfileRepository`, `PushTokenRepository`, `RemoteConfigRepository`). Caching is the `RepositoryCache` collaborator (`InMemoryRepositoryCache` in `starter_toolkit`, no consumer yet). See [repository_executor.md](repository_executor.md).
+- Cross-cutting concerns on a repo call → compose in the DI module from a single local `base = const RawRepositoryExecutor().withErrorHandling()`, inject via constructor params. Baseline is `.withErrorHandling()`; append `.withRetry(maxAttempts: 3, retryDelay: ...)` only for idempotent reads (today `ProfileRepository`, `PushTokenRepository`, `RemoteConfigRepository`, `NoteRepository`). Caching is the `RepositoryCache` collaborator (`InMemoryRepositoryCache` in `starter_toolkit`; consumer: `NoteRepository` link previews). See [repository_executor.md](repository_executor.md).
 - Offline twin for a DataSource → `Mock*DataSource` + `Mock*Scenarios` in `data/mock/`, takes `MockNetworkBehavior`; chosen with `mockOrProd(mock:, prod:)` ([mocking.md](mocking.md)).
 - Crash reporting → `crashReporter` (`CrashReporter` in `starter_toolkit`, swapped to `FirebaseCrashReporter` in `main.dart` only when `FirebaseConfig.enabled`); never import Crashlytics elsewhere.
 - New exception type → `final class` subtype of `AppException` with `@ExceptionUiConfig` → run generator ([exception.md](exception.md)).
@@ -26,6 +26,9 @@ Presentation (Flutter, BLoC) → Domain (Repo, AbstractDS, Model) ← Data (DS i
 - Sign-out → clear local state first, call the server in parallel and ignore its failure ([../guides/common_problems.md](../guides/common_problems.md)).
 - Forms → `AppForm` from `starter_uikit`, never a bare `FormBuilder`.
 - Shared widget/util → check `starter_uikit` / `starter_toolkit` first.
+- `application` is the composition root: exempt from the layer shape; no feature imports it. Direction: `application` → `account`, `auth`, `core`; `account` → `auth`, `core`; `auth`, `task`, `note` → `core`.
+- A feature imports another's `domain/` / `model/`, never its `data/` / `ui/`. Documented exceptions: the allowlist in `test/architecture/feature_boundaries_test.dart`.
+- Dio clients and interceptor order → [../guides/networking.md](../guides/networking.md).
 
 ## Code generation
 
@@ -46,7 +49,7 @@ lib/features/{feature}/
 ├── domain/      # AbstractDS + Repository
 ├── model/       # domain models
 ├── configs/     # GetIt module
-└── ui/          # subfeature folders ONLY, e.g. list/, details/
+└── ui/          # subfeature folders ONLY, e.g. list/, details/, common/
 ```
 
-`ui/` never holds a flat `bloc/`/`screen/`/`widget/` or loose files: each screen lives in a logic-separated subfeature folder (`list/`, `details/`, `create/`) with `bloc/`, `screen/`, `widget/` (+ `model/`), ≥2 files (bloc + screen, or a complex screen with widgets). Cross-subfeature widgets go to `starter_uikit` or the owning subfeature.
+`ui/` never holds a flat `bloc/`/`screen/`/`widget/` or loose files: each screen lives in a logic-separated subfeature folder (`list/`, `details/`, `create/`) with `bloc/`, `screen/`, `widget/` (+ `model/`), ≥2 files (bloc + screen, or a complex screen with widgets); `common/` and BLoC-only folders (`auth/ui/session/`) need no screen. Widgets/BLoCs shared by subfeatures go to `ui/common/` (app-agnostic ones to `starter_uikit`).
