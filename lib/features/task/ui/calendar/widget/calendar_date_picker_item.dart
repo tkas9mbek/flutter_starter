@@ -3,7 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:starter_toolkit/utils/date/date_time_extension.dart';
 import 'package:starter_uikit/theme/app_radii.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
-import 'package:starter_uikit/widgets/misc/app_tap_area.dart';
+import 'package:starter_uikit/widgets/misc/tap_area.dart';
 
 class CalendarDatePickerItem extends StatelessWidget {
   const CalendarDatePickerItem({
@@ -30,7 +30,7 @@ class CalendarDatePickerItem extends StatelessWidget {
       _ => theme.textSecondary,
     };
 
-    return AppTapArea(
+    return TapArea(
       onTap: onTap,
       selected: isSelected,
       child: Container(

@@ -4,7 +4,7 @@ import 'package:starter_uikit/theme/theme_provider.dart';
 import 'package:starter_uikit/utils/form/option_label_builders.dart';
 import 'package:starter_uikit/widgets/dialogs/bottom_sheet_screen.dart';
 import 'package:starter_uikit/widgets/media/svg_icon.dart';
-import 'package:starter_uikit/widgets/misc/app_card.dart';
+import 'package:starter_uikit/widgets/misc/bordered_card.dart';
 
 /// Sentinel type for dropdown options, letting a "no selection" entry be
 /// distinguished from a `null` result caused by dismissing the sheet.
@@ -70,7 +70,7 @@ class _OptionCard extends StatelessWidget {
     final theme = ThemeProvider.of(context).theme;
     final textStyles = ThemeProvider.of(context).textStyles;
 
-    return AppCard(
+    return BorderedCard(
       selected: selected,
       onTap: onTap,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),

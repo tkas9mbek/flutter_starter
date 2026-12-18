@@ -7,7 +7,7 @@ import 'package:starter_uikit/l10n/generated/l10n.dart';
 import 'package:starter_uikit/theme/app_colors.dart';
 import 'package:starter_uikit/theme/app_radii.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
-import 'package:starter_uikit/widgets/misc/app_tap_area.dart';
+import 'package:starter_uikit/widgets/misc/tap_area.dart';
 
 const _topRadius = BorderRadius.vertical(top: Radius.circular(AppRadii.xl));
 
@@ -156,7 +156,7 @@ class _CloseButton extends StatelessWidget {
     final theme = ThemeProvider.of(context).theme;
     final textStyles = ThemeProvider.of(context).textStyles;
 
-    return AppTapArea(
+    return TapArea(
       onTap: onPressed ?? () => Navigator.pop(context),
       child: Text(
         text ?? UikitLocalizer.of(context).back,

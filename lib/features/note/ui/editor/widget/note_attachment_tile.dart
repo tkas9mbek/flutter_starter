@@ -7,8 +7,8 @@ import 'package:starter_uikit/resources/resources.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
 import 'package:starter_uikit/utils/mappers/exception_ui_mapper.dart';
 import 'package:starter_uikit/widgets/media/svg_icon.dart';
-import 'package:starter_uikit/widgets/misc/app_list_tile.dart';
-import 'package:starter_uikit/widgets/misc/app_tap_area.dart';
+import 'package:starter_uikit/widgets/misc/grouped_row.dart';
+import 'package:starter_uikit/widgets/misc/tap_area.dart';
 
 // The only switch on the upload status.
 class NoteAttachmentTile extends StatelessWidget {
@@ -30,7 +30,7 @@ class NoteAttachmentTile extends StatelessWidget {
     final file = upload.file;
     final kindUi = NoteAttachmentKindUiModel.from(file.kind, localizer);
     final summary = kindUi.formatSummary(file.sizeBytes, localizer);
-    final removeButton = AppTapArea(
+    final removeButton = TapArea(
       onTap: onRemove,
       semanticLabel: localizer.noteAttachmentRemove(file.name),
       child: Padding(
@@ -44,20 +44,20 @@ class NoteAttachmentTile extends StatelessWidget {
     );
 
     return switch (upload.status) {
-      UploadingNoteAttachmentStatus(:final progress) => AppListTile(
+      UploadingNoteAttachmentStatus(:final progress) => GroupedRow(
         icon: kindUi.icon,
         title: file.name,
         subtitle: summary,
         value: localizer.noteAttachmentUploading((progress * 100).round()),
         loading: true,
       ),
-      SuccessNoteAttachmentStatus() => AppListTile(
+      SuccessNoteAttachmentStatus() => GroupedRow(
         icon: kindUi.icon,
         title: file.name,
         subtitle: summary,
         trailing: removeButton,
       ),
-      FailureNoteAttachmentStatus(:final exception) => AppListTile(
+      FailureNoteAttachmentStatus(:final exception) => GroupedRow(
         icon: kindUi.icon,
         title: file.name,
         subtitle: ExceptionUiMapper(context).map(exception).snackbarDescription,
@@ -66,7 +66,7 @@ class NoteAttachmentTile extends StatelessWidget {
         danger: true,
         onTap: onRetry,
       ),
-      RejectedNoteAttachmentStatus(:final issue) => AppListTile(
+      RejectedNoteAttachmentStatus(:final issue) => GroupedRow(
         icon: kindUi.icon,
         title: file.name,
         subtitle: NoteIssueUiModel.from(issue, localizer).message,

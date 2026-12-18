@@ -6,7 +6,7 @@ import 'package:starter/core/router/app_router.dart';
 import 'package:starter/core/teaching/model/teaching.dart';
 import 'package:starter/core/teaching/ui/sheet/widget/teaching_card.dart';
 import 'package:starter_uikit/widgets/dialogs/bottom_sheet_screen.dart';
-import 'package:starter_uikit/widgets/misc/app_list_tile.dart';
+import 'package:starter_uikit/widgets/misc/grouped_row.dart';
 import 'package:starter_uikit/widgets/misc/grouped_rows_card.dart';
 
 // Explains why a screen is built the way it is; shown only in dev builds.
@@ -53,7 +53,7 @@ class TeachingSheet extends StatelessWidget {
             const SizedBox(height: 16),
             GroupedRowsCard(
               children: [
-                AppListTile(
+                GroupedRow(
                   title: 'All patterns',
                   onTap: () => openPatterns(context),
                 ),

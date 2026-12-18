@@ -1,6 +1,6 @@
 # Architecture — AI Context
 
-Concise rules. Full reasoning: [../guides/architecture.md](../guides/architecture.md). Hard rules `A1`–`A8` (concrete repos over abstract DataSources, no BLoC→BLoC / repo→repo deps, GetIt modules, `AppException`, `Localizer`, `ThemeProvider`) live in the [AGENTS.md](../../AGENTS.md) Architecture table.
+Concise rules. Full reasoning: [../guides/architecture.md](../guides/architecture.md). Hard rules `A1`–`A8` (concrete repos over abstract DataSources, no BLoC→BLoC / repo→repo deps, DI modules, `AppException`, `Localizer`, `ThemeProvider`) live in the [AGENTS.md](../../AGENTS.md) Architecture table.
 
 ## Packages
 
@@ -48,7 +48,7 @@ lib/features/{feature}/
 ├── data/        # DS impl (api/local); mock/ = Mock*DataSource + scenarios
 ├── domain/      # AbstractDS + Repository
 ├── model/       # domain models
-├── configs/     # GetIt module
+├── configs/     # DI module
 └── ui/          # subfeature folders ONLY, e.g. list/, details/, common/
 ```
 

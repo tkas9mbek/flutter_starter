@@ -3,8 +3,8 @@ import 'package:request_logger/data/request_log_entry.dart';
 import 'package:starter_uikit/theme/app_radii.dart';
 import 'package:starter_uikit/theme/app_theme.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
-import 'package:starter_uikit/widgets/misc/app_tap_area.dart';
 import 'package:starter_uikit/widgets/misc/status_pill.dart';
+import 'package:starter_uikit/widgets/misc/tap_area.dart';
 import 'package:starter_uikit/widgets/status/custom_circular_progress_indicator.dart';
 
 /// Single row of the request log list: method, path, status and duration.
@@ -31,7 +31,7 @@ class RequestLogListItem extends StatelessWidget {
       if (duration != null) ...['$duration ms'],
     ].join(' · ');
 
-    return AppTapArea(
+    return TapArea(
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),

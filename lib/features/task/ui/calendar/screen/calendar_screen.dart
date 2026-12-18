@@ -19,8 +19,7 @@ class CalendarScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) =>
-          getIt<CalendarBloc>()
-            ..add(CalendarEvent.dateSelected(DateTime.now())),
+          sl<CalendarBloc>()..add(CalendarEvent.dateSelected(DateTime.now())),
       child: const _CalendarView(),
     );
   }

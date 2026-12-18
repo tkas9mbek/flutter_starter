@@ -46,7 +46,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return BlocProvider<LoginBloc>(
-      create: (context) => getIt<LoginBloc>(),
+      create: (context) => sl<LoginBloc>(),
       child: BlocConsumer<LoginBloc, LoginState>(
         listener: (context, state) {
           if (state case FailureLoginState(:final exception)) {

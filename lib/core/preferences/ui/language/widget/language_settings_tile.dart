@@ -6,7 +6,7 @@ import 'package:starter/l10n/generated/l10n.dart';
 import 'package:starter_uikit/resources/resources.dart';
 import 'package:starter_uikit/widgets/dialogs/bottom_sheet_screen.dart';
 import 'package:starter_uikit/widgets/dialogs/dropdown_bottom_sheet.dart';
-import 'package:starter_uikit/widgets/misc/app_list_tile.dart';
+import 'package:starter_uikit/widgets/misc/grouped_row.dart';
 
 class LanguageSettingsTile extends StatelessWidget {
   const LanguageSettingsTile({super.key});
@@ -35,7 +35,7 @@ class LanguageSettingsTile extends StatelessWidget {
     final localizer = Localizer.of(context);
 
     return BlocBuilder<LanguageCubit, LanguageOption>(
-      builder: (context, currentLanguage) => AppListTile(
+      builder: (context, currentLanguage) => GroupedRow(
         icon: UiSvgIcons.globeLanguage,
         title: localizer.language,
         value: currentLanguage.name,

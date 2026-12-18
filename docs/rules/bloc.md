@@ -7,7 +7,7 @@ File layout, state shapes, handler rules and UI integration — the single sourc
 1. Freezed `sealed` unions for immutable states and events.
 2. Standard state names `initial` / `loading` / `success` / `failure` (`submitting` for operations); past-tense event names `requested` / `submitted` / `refreshed`.
 3. State case classes are public (`SuccessFeatureState`) so UI can pattern-match; event case classes stay private (`_RequestedFeatureEvent`).
-4. Larger BLoCs split into two files joined via `part` / `part of` (below); a small BLoC may keep events and states in the bloc file (`tasks_list_bloc.dart`).
+4. Every BLoC is two files joined via `part` / `part of` (below): `feature_bloc.dart` + `feature_event_state.dart`. Events and states never live in the bloc file, however small the BLoC (Cubits keep their single state in the cubit file).
 5. Don't call the generated `when` / `map` extensions — use `switch` / `if-case` / `is` on the sealed classes.
 
 ---

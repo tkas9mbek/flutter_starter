@@ -24,7 +24,7 @@ class NoteDetailsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) =>
-          getIt<NoteDetailsBloc>()..add(NoteDetailsEvent.opened(note)),
+          sl<NoteDetailsBloc>()..add(NoteDetailsEvent.opened(note)),
       child: _NoteDetailsView(openedNote: note),
     );
   }

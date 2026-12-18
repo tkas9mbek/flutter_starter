@@ -8,7 +8,7 @@ import 'package:starter/core/global/global_variables.dart';
 import 'package:starter/core/router/app_router.dart';
 import 'package:starter/l10n/generated/l10n.dart';
 import 'package:starter_uikit/resources/resources.dart';
-import 'package:starter_uikit/widgets/misc/app_list_tile.dart';
+import 'package:starter_uikit/widgets/misc/grouped_row.dart';
 import 'package:starter_uikit/widgets/misc/grouped_rows_card.dart';
 import 'package:starter_uikit/widgets/status/notification_snack_bar.dart';
 
@@ -21,12 +21,12 @@ class AboutSettingsSection extends StatelessWidget {
 
     return GroupedRowsCard(
       children: [
-        AppListTile(
+        GroupedRow(
           icon: UiSvgIcons.infoCircle,
           title: localizer.version,
           value: CoreConsts.appVersion,
         ),
-        AppListTile(
+        GroupedRow(
           icon: UiSvgIcons.documentGlyph,
           title: localizer.termsAndConditions,
           onTap: () => NotificationSnackBar.show(
@@ -34,7 +34,7 @@ class AboutSettingsSection extends StatelessWidget {
             NotificationSnackBar.information(text: localizer.termsComingSoon),
           ),
         ),
-        AppListTile(
+        GroupedRow(
           icon: UiSvgIcons.shieldDone,
           title: localizer.privacyPolicy,
           onTap: () => NotificationSnackBar.show(
@@ -45,8 +45,8 @@ class AboutSettingsSection extends StatelessWidget {
           ),
         ),
         // Dev-only, so the label stays English like the dev menu.
-        if (getIt<AppEnvironment>().showBanner) ...[
-          AppListTile(
+        if (sl<AppEnvironment>().showBanner) ...[
+          GroupedRow(
             icon: UiSvgIcons.documentGlyph,
             title: 'Patterns',
             onTap: () => unawaited(context.router.push(const PatternsRoute())),

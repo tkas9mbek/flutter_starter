@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:starter/features/note/ui/editor/bloc/link_preview_bloc.dart';
 import 'package:starter/l10n/generated/l10n.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
-import 'package:starter_uikit/widgets/misc/app_card.dart';
+import 'package:starter_uikit/widgets/misc/bordered_card.dart';
 import 'package:starter_uikit/widgets/status/custom_circular_progress_indicator.dart';
 import 'package:starter_uikit/widgets/status/failure_widget.dart';
 
@@ -20,7 +20,7 @@ class LinkPreviewCard extends StatelessWidget {
 
     final Widget? content = switch (state) {
       IdleLinkPreviewState() => null,
-      LoadingLinkPreviewState() => AppCard(
+      LoadingLinkPreviewState() => BorderedCard(
         padding: const EdgeInsets.all(16),
         child: Row(
           children: [
@@ -37,7 +37,7 @@ class LinkPreviewCard extends StatelessWidget {
           ],
         ),
       ),
-      SuccessLinkPreviewState(:final preview) => AppCard(
+      SuccessLinkPreviewState(:final preview) => BorderedCard(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

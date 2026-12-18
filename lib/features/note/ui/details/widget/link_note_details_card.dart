@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:starter/features/note/model/note.dart';
 import 'package:starter/l10n/generated/l10n.dart';
 import 'package:starter_uikit/resources/resources.dart';
-import 'package:starter_uikit/widgets/misc/app_list_tile.dart';
+import 'package:starter_uikit/widgets/misc/grouped_row.dart';
 import 'package:starter_uikit/widgets/misc/grouped_rows_card.dart';
 
 class LinkNoteDetailsCard extends StatelessWidget {
@@ -16,15 +16,15 @@ class LinkNoteDetailsCard extends StatelessWidget {
 
     return GroupedRowsCard(
       children: [
-        AppListTile(icon: UiSvgIcons.globeLanguage, title: note.url),
+        GroupedRow(icon: UiSvgIcons.globeLanguage, title: note.url),
         switch (note.preview) {
-          final preview? => AppListTile(
+          final preview? => GroupedRow(
             icon: UiSvgIcons.documentGlyph,
             title: preview.title,
             subtitle: preview.description,
             value: preview.host,
           ),
-          null => AppListTile(
+          null => GroupedRow(
             icon: UiSvgIcons.documentGlyph,
             title: localizer.noteNoPreview,
           ),

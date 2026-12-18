@@ -16,7 +16,7 @@ import 'package:starter/core/preferences/ui/theme/bloc/theme_cubit.dart';
 import 'package:starter/core/router/app_router.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
 import 'package:starter_uikit/widgets/dialogs/dropdown_bottom_sheet.dart';
-import 'package:starter_uikit/widgets/misc/app_list_tile.dart';
+import 'package:starter_uikit/widgets/misc/grouped_row.dart';
 
 import '../../../support/pump.dart';
 import '../support/dev_menu_providers.dart';
@@ -64,7 +64,7 @@ void main() {
     return tester.element(find.byType(DevMenuSheet));
   }
 
-  Finder row(String title) => find.widgetWithText(AppListTile, title);
+  Finder row(String title) => find.widgetWithText(GroupedRow, title);
 
   testWidgets('environment row opens the environment picker', (tester) async {
     await pumpSheet(tester);

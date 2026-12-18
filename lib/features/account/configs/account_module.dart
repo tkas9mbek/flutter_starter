@@ -17,29 +17,31 @@ class AccountModule extends AppModule {
 
   @override
   List<Unregister> get unregisterCallbacks => [
-    unregisterIfRegistered<UserBloc>,
-    unregisterIfRegistered<ProfileRepository>,
-    unregisterIfRegistered<ProfileDataSource>,
+    sl.unregisterIfRegistered<UserBloc>,
+    sl.unregisterIfRegistered<ProfileRepository>,
+    sl.unregisterIfRegistered<ProfileDataSource>,
   ];
 
   @override
   void register() {
-    getIt
-      ..registerLazySingleton<ProfileDataSource>(
+    sl
+      ..registerSingleton<ProfileDataSource>(
         mockOrProd(
-          mock: () => MockProfileDataSource(getIt<MockNetworkBehavior>()),
-          prod: () => ApiProfileDataSource(getIt<ApiClient>()),
+          mock: () => MockProfileDataSource(sl<MockNetworkBehavior>()),
+          prod: () => ApiProfileDataSource(sl<ApiClient>()),
         ),
+        lazy: true,
       )
-      ..registerLazySingleton<ProfileRepository>(
+      ..registerSingleton<ProfileRepository>(
         () => ProfileRepository(
           const RawRepositoryExecutor().withErrorHandling().withRetry(
             maxAttempts: 3,
             retryDelay: const Duration(seconds: 2),
           ),
-          getIt<ProfileDataSource>(),
+          sl<ProfileDataSource>(),
         ),
+        lazy: true,
       )
-      ..registerFactory(() => UserBloc(getIt<ProfileRepository>()));
+      ..registerFactory(() => UserBloc(sl<ProfileRepository>()));
   }
 }

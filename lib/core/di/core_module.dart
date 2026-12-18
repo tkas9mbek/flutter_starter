@@ -11,8 +11,8 @@ class CoreModule extends AppModule {
     final prefs = await SharedPreferences.getInstance();
     const secureStorage = FlutterSecureStorage();
 
-    getIt
-      ..registerSingleton<SharedPreferences>(prefs)
-      ..registerSingleton<FlutterSecureStorage>(secureStorage);
+    sl
+      ..registerSingleton<SharedPreferences>(() => prefs)
+      ..registerSingleton<FlutterSecureStorage>(() => secureStorage);
   }
 }

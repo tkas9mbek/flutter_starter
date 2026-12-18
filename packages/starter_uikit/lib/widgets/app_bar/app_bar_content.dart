@@ -3,7 +3,7 @@ import 'package:starter_uikit/l10n/generated/l10n.dart';
 import 'package:starter_uikit/resources/resources.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
 import 'package:starter_uikit/widgets/media/svg_icon.dart';
-import 'package:starter_uikit/widgets/misc/app_tap_area.dart';
+import 'package:starter_uikit/widgets/misc/tap_area.dart';
 
 // Width of the back chevron's tap area (12 + 24 + 16).
 const _sideInset = 52.0;
@@ -44,7 +44,7 @@ class AppBarContent extends StatelessWidget {
             (ModalRoute.canPopOf(context) ?? false)) ...[
           Align(
             alignment: Alignment.topLeft,
-            child: AppTapArea(
+            child: TapArea(
               onTap: () => Navigator.pop(context),
               semanticLabel: UikitLocalizer.of(context).back,
               child: Padding(

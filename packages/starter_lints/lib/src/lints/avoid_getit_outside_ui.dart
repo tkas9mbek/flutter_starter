@@ -5,7 +5,7 @@ import 'package:custom_lint_builder/custom_lint_builder.dart';
 import 'package:starter_lints/src/layer_paths.dart';
 import 'package:starter_lints/src/starter_lint_rule.dart';
 
-/// Forbids the service locator (`getIt`, `GetIt.I`, `GetIt.instance`) in `data/`, `domain/`, `model/` and in BLoCs:
+/// Forbids the service locator (`sl`, `getIt`, `GetIt.I`, `GetIt.instance`) in `data/`, `domain/`, `model/` and in BLoCs:
 /// those take dependencies through the constructor. `configs/` and `di/` register the graph and are exempt.
 class AvoidGetitOutsideUi extends StarterLintRule {
   const AvoidGetitOutsideUi() : super(code: _code);
@@ -15,7 +15,7 @@ class AvoidGetitOutsideUi extends StarterLintRule {
     problemMessage:
         'GetIt is not allowed in data/domain/model layers or in a BLoC.',
     correctionMessage:
-        'Inject the dependency through the constructor; resolve it with getIt '
+        'Inject the dependency through the constructor; resolve it with sl '
         'only in widgets, screens, routes and configs/ modules.',
     errorSeverity: DiagnosticSeverity.ERROR,
   );
@@ -23,6 +23,7 @@ class AvoidGetitOutsideUi extends StarterLintRule {
   static const _layerFolders = {'data', 'domain', 'model'};
   static const _exemptFolders = {'configs', 'di'};
   static const _locatorMembers = {'I', 'instance'};
+  static const _locatorVariables = {'sl', 'getIt'};
 
   @override
   void runRule(
@@ -49,14 +50,14 @@ class AvoidGetitOutsideUi extends StarterLintRule {
   }
 
   bool _isLocatorLookup(SimpleIdentifier node) {
-    // A `show getIt` combinator or a `[getIt]` doc reference is not a lookup.
+    // A `show sl` combinator or a `[sl]` doc reference is not a lookup.
     if (node.parent is Combinator ||
         node.thisOrAncestorOfType<Comment>() != null) {
       return false;
     }
 
     if (!_locatorMembers.contains(node.name)) {
-      return node.name == 'getIt';
+      return _locatorVariables.contains(node.name);
     }
 
     // `GetIt.I` parses as a prefixed identifier, `GetIt.I<T>()` as a method call on `GetIt`.

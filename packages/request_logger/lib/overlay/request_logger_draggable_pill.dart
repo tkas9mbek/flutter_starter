@@ -8,7 +8,7 @@ import 'package:starter_uikit/resources/resources.dart';
 import 'package:starter_uikit/theme/app_radii.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
 import 'package:starter_uikit/widgets/media/svg_icon.dart';
-import 'package:starter_uikit/widgets/misc/app_tap_area.dart';
+import 'package:starter_uikit/widgets/misc/tap_area.dart';
 
 /// The overlay's pill: drag it anywhere inside the safe area, tap toggles the log, a badge counts failed calls.
 /// Only the pill hit-tests, so the rest of the screen under the overlay keeps getting its touches.
@@ -163,7 +163,7 @@ class _PillButton extends StatelessWidget {
       builder: (context, entries, face) {
         final failed = entries.where(RequestLogFilter.failed.accepts).length;
 
-        return AppTapArea(
+        return TapArea(
           onTap: onTap,
           semanticLabel: failed == 0
               ? action

@@ -231,10 +231,10 @@ class ApiTaskDataSource implements TaskDataSource { ... }   // REST
 class MockTaskDataSource implements TaskDataSource { ... }  // offline twin (data/mock/)
 
 // Chosen in the feature's DI module (lib/core/di/mock_or_prod.dart)
-getIt.registerFactory<TaskDataSource>(
+sl.registerFactory<TaskDataSource>(
   mockOrProd(
-    mock: () => MockTaskDataSource(getIt<MockNetworkBehavior>()),
-    prod: () => ApiTaskDataSource(getIt<ApiClient>()),
+    mock: () => MockTaskDataSource(sl<MockNetworkBehavior>()),
+    prod: () => ApiTaskDataSource(sl<ApiClient>()),
   ),
 );
 ```

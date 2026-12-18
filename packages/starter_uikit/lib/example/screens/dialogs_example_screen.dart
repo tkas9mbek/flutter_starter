@@ -10,7 +10,7 @@ import 'package:starter_uikit/widgets/dialogs/date_range_picker_bottom_sheet.dar
 import 'package:starter_uikit/widgets/dialogs/date_time_picker_bottom_sheet.dart';
 import 'package:starter_uikit/widgets/dialogs/dropdown_bottom_sheet.dart';
 import 'package:starter_uikit/widgets/dialogs/time_picker_bottom_sheet.dart';
-import 'package:starter_uikit/widgets/misc/app_list_tile.dart';
+import 'package:starter_uikit/widgets/misc/grouped_row.dart';
 import 'package:starter_uikit/widgets/misc/grouped_rows_card.dart';
 import 'package:starter_uikit/widgets/status/notification_snack_bar.dart';
 
@@ -79,7 +79,7 @@ class _DateTimePickerTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppListTile(
+    return GroupedRow(
       icon: UiSvgIcons.calendarDates,
       title: UikitLocalizer.of(context).dateTimePicker,
       onTap: () => _show(context),
@@ -109,7 +109,7 @@ class _DateRangePickerTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppListTile(
+    return GroupedRow(
       icon: UiSvgIcons.calendarDates,
       title: UikitLocalizer.of(context).dateRangePicker,
       onTap: () => _show(context),
@@ -139,7 +139,7 @@ class _TimePickerTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppListTile(
+    return GroupedRow(
       icon: UiSvgIcons.clockTime,
       title: _title,
       onTap: () => _show(context),
@@ -167,7 +167,7 @@ class _ConfirmationTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppListTile(
+    return GroupedRow(
       icon: UiSvgIcons.infoCircle,
       title: UikitLocalizer.of(context).confirmationDialog,
       onTap: () => _show(context),
@@ -202,7 +202,7 @@ class _DropdownTileState extends State<_DropdownTile> {
 
   @override
   Widget build(BuildContext context) {
-    return AppListTile(
+    return GroupedRow(
       icon: UiSvgIcons.menuBars,
       title: UikitLocalizer.of(context).dropdownBottomSheet,
       value: _selected,

@@ -10,7 +10,7 @@ import 'package:starter/features/account/ui/profile/widget/profile_user_section.
 import 'package:starter/features/auth/ui/session/bloc/auth_bloc.dart';
 import 'package:starter/l10n/generated/l10n.dart';
 import 'package:starter_uikit/widgets/app_bar/title_app_bar.dart';
-import 'package:starter_uikit/widgets/misc/app_list_tile.dart';
+import 'package:starter_uikit/widgets/misc/grouped_row.dart';
 import 'package:starter_uikit/widgets/misc/grouped_rows_card.dart';
 import 'package:starter_uikit/widgets/text/section_label.dart';
 
@@ -49,7 +49,7 @@ class ProfileScreen extends StatelessWidget {
           const SizedBox(height: 24),
           GroupedRowsCard(
             children: [
-              AppListTile(
+              GroupedRow(
                 title: localizer.toLogout,
                 danger: true,
                 onTap: () => context.read<AuthBloc>().add(

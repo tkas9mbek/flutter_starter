@@ -37,7 +37,7 @@ No `Impl`/`Model`/`Helper`/`Manager`/`Data`/`Info`/`Util` suffixes (lint exempts
 - ❌ `FormBuilder*` field widgets directly — use `starter_uikit` form widgets.
 - ❌ `ControllerTextField` on multi-field screens — `AppForm` + `App*Field` there; `ControllerTextField` + `ValidatableTextEditingController` only for single-field screens (search, chat, OTP).
 - ❌ Raw string keys in forms — form UI model in `ui/{subfeature}/model/` with static field constants and `fromForm(...)` (`name: LoginForm.phoneField`, `LoginForm.fromForm(formKey.currentState!.value)`).
-- ❌ Feature-local cards/tiles/pills — compose `AppCard`, `GroupedRowsCard`, `AppListTile`, `StatusPill`.
+- ❌ Feature-local cards/tiles/pills — compose `BorderedCard`, `GroupedRowsCard`, `GroupedRow`, `StatusPill`.
 - ❌ Re-implementing widgets in `starter_uikit` (status, snackbars, app bars, buttons, fields) or helpers in `starter_toolkit` (`DateTimeHelpers`, validators, `AppException`).
 
 ## Pubspec dependencies

@@ -4,7 +4,7 @@ import 'package:starter/core/router/app_router.dart';
 import 'package:starter/features/note/model/note_kind.dart';
 import 'package:starter/features/note/ui/common/model/note_kind_ui_model.dart';
 import 'package:starter/l10n/generated/l10n.dart';
-import 'package:starter_uikit/widgets/button/app_add_button.dart';
+import 'package:starter_uikit/widgets/button/add_button.dart';
 import 'package:starter_uikit/widgets/dialogs/bottom_sheet_screen.dart';
 import 'package:starter_uikit/widgets/dialogs/dropdown_bottom_sheet.dart';
 
@@ -33,7 +33,7 @@ class NoteCreateButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppAddButton(
+    return AddButton(
       tooltip: Localizer.of(context).newNote,
       onPressed: () => pickKind(context),
     );

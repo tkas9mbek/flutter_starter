@@ -9,7 +9,7 @@
 
 - Flutter app, package `<name>`, version `<x.y.z+n>`. <!-- from pubspec.yaml -->
 - Flutter via FVM (version pinned in `.fvmrc`); state: BLoC + Freezed sealed unions.
-- Routing: `auto_route`; DI: GetIt modules extending `AppModule`.
+- Routing: `auto_route`; DI: `ServiceLocator` (`sl`, GetIt-backed) modules extending `AppModule`.
 - Networking: `DioApiClient` from `starter_toolkit`.
 - Localization: `intl_utils`, generated `Localizer`, ARB files in `lib/l10n/`.
 - Local packages: `starter_toolkit` (API client, exceptions, executors, validators),

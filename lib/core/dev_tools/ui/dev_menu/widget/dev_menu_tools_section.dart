@@ -7,7 +7,7 @@ import 'package:starter/core/dev_tools/ui/dev_menu/widget/dev_menu_section.dart'
 import 'package:starter/core/environment/model/app_environment.dart';
 import 'package:starter/core/environment/ui/switcher/bloc/environment_cubit.dart';
 import 'package:starter_uikit/example/screens/application.dart';
-import 'package:starter_uikit/widgets/misc/app_list_tile.dart';
+import 'package:starter_uikit/widgets/misc/grouped_row.dart';
 
 class DevMenuToolsSection extends StatelessWidget {
   const DevMenuToolsSection({super.key});
@@ -36,12 +36,12 @@ class DevMenuToolsSection extends StatelessWidget {
         children: [
           // Requests are captured only where the banner shows.
           if (env.showBanner) ...[
-            AppListTile(
+            GroupedRow(
               title: 'Request log',
               onTap: () => openRequestLog(context),
             ),
           ],
-          AppListTile(
+          GroupedRow(
             title: 'UI Kit Examples',
             onTap: () => openUikitExamples(context),
           ),

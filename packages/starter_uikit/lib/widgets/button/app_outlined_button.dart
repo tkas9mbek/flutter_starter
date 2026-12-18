@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:starter_uikit/theme/app_colors.dart';
 import 'package:starter_uikit/theme/app_radii.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
-import 'package:starter_uikit/widgets/button/app_base_button.dart';
+import 'package:starter_uikit/widgets/button/base_button.dart';
 
 /// Flat 1px-outlined button in the `accent` color with loading and icon
 /// support; disabled it falls back to a `border` outline and `textTertiary`.
@@ -115,7 +115,7 @@ class AppOutlinedButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = ThemeProvider.of(context).theme;
 
-    return AppBaseButton(
+    return BaseButton(
       disabledBackgroundColor: AppColors.transparent,
       disabledTextColor: theme.textTertiary,
       disabledBorderColor: theme.border,

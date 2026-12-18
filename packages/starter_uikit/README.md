@@ -7,11 +7,11 @@ Reusable UI components and theme system for Flutter applications, built on a fla
 This package provides:
 
 - **Theme System**: Light/dark `AppTheme` role tokens over the `AppColors` palette, `AppTextStyles`, `AppRadii`, `ThemeProvider` and `themeDataFromTheme`
-- **Surfaces**: `AppCard`, `GroupedRowsCard` + `AppListTile`, `StatusPill`, and `SectionLabel` above them
-- **Tap targets**: `AppTapArea` — an `InkWell` with button semantics for anything tappable (never a bare `GestureDetector`)
-- **Status Widgets**: Loading indicators, empty states, failure widgets, full-screen `AppStatusScreen`, shimmer skeletons
-- **App Bars & Navigation**: Title, base and transparent app bars, back button, `AppBottomNavBar` + `BottomNavItem`
-- **Buttons**: Elevated and outlined buttons (`big`/`medium`/`small`) over `AppBaseButton`, with loading states, and the floating `AppAddButton`
+- **Surfaces**: `BorderedCard`, `GroupedRowsCard` + `GroupedRow`, `StatusPill`, and `SectionLabel` above them
+- **Tap targets**: `TapArea` — an `InkWell` with button semantics for anything tappable (never a bare `GestureDetector`)
+- **Status Widgets**: Loading indicators, empty states, failure widgets, full-screen `StatusScreen`, shimmer skeletons
+- **App Bars & Navigation**: Title, base and transparent app bars, back button, `BottomNavBar` + `BottomNavItem`
+- **Buttons**: Elevated and outlined buttons (`big`/`medium`/`small`) over `BaseButton`, with loading states, and the floating `AddButton`
 - **Form Components**: Text, dropdown, checkbox, radio/checkbox groups, date/time pickers, OTP and country-code fields
 - **Dialogs**: Bottom sheets (confirmation, dropdown, date, date range, time)
 - **Screen helpers**: Paginated lists, multi-BLoC pull-to-refresh, animated switcher, keyboard and layout helpers
@@ -117,14 +117,14 @@ The look is flat: no shadows, elevation, ripple or surface tint. `theme.backgrou
 ### Surfaces
 
 ```dart
-import 'package:starter_uikit/widgets/misc/app_card.dart';
-import 'package:starter_uikit/widgets/misc/app_list_tile.dart';
-import 'package:starter_uikit/widgets/misc/app_tap_area.dart';
+import 'package:starter_uikit/widgets/misc/bordered_card.dart';
+import 'package:starter_uikit/widgets/misc/grouped_row.dart';
+import 'package:starter_uikit/widgets/misc/tap_area.dart';
 import 'package:starter_uikit/widgets/misc/grouped_rows_card.dart';
 import 'package:starter_uikit/widgets/misc/status_pill.dart';
 
 // Bordered flat card; `selected` tints it and outlines it in accent
-AppCard(
+BorderedCard(
   padding: const EdgeInsets.all(16),
   onTap: _open,
   child: Text('Card content'),
@@ -133,14 +133,14 @@ AppCard(
 // Settings-style rows separated by thin dividers
 GroupedRowsCard(
   children: [
-    AppListTile(
+    GroupedRow(
       icon: UiSvgIcons.personProfile,
       title: 'Profile',
       subtitle: 'Name and photo',
       onTap: _openProfile,
     ),
-    AppListTile(title: 'Version', value: '3.1.0'),
-    AppListTile(title: 'Delete account', danger: true, onTap: _delete),
+    GroupedRow(title: 'Version', value: '3.1.0'),
+    GroupedRow(title: 'Delete account', danger: true, onTap: _delete),
   ],
 )
 
@@ -151,12 +151,12 @@ StatusPill(label: 'Paid', color: theme.success)
 SectionLabel('Account')
 ```
 
-A tappable `AppListTile` shows a chevron unless it has a `trailing` widget or is `danger`; `loading` shows a spinner and ignores taps. `UiSvgIcons` lives in `package:starter_uikit/resources/resources.dart`.
+A tappable `GroupedRow` shows a chevron unless it has a `trailing` widget or is `danger`; `loading` shows a spinner and ignores taps. `UiSvgIcons` lives in `package:starter_uikit/resources/resources.dart`.
 
-`AppTapArea` makes any child tappable the accessible way (keyboard focus, button semantics, no splash). Pass `semanticLabel` for an icon with no text, `selected` for a chosen item of a group, and `onTap: null` to disable:
+`TapArea` makes any child tappable the accessible way (keyboard focus, button semantics, no splash). Pass `semanticLabel` for an icon with no text, `selected` for a chosen item of a group, and `onTap: null` to disable:
 
 ```dart
-AppTapArea(
+TapArea(
   onTap: _clear,
   semanticLabel: UikitLocalizer.of(context).clearField,
   child: SvgIcon(UiSvgIcons.closeMark, size: 20, color: theme.textTertiary),
@@ -169,8 +169,8 @@ AppTapArea(
 import 'package:starter_uikit/widgets/status/custom_circular_progress_indicator.dart';
 import 'package:starter_uikit/widgets/status/empty_information_body.dart';
 import 'package:starter_uikit/widgets/status/failure_widget.dart';
-import 'package:starter_uikit/widgets/status/app_status_screen.dart';
-import 'package:starter_uikit/widgets/status/app_shimmer.dart';
+import 'package:starter_uikit/widgets/status/status_screen.dart';
+import 'package:starter_uikit/widgets/status/skeleton_loader.dart';
 
 // Loading (accent-colored; `.adaptive()` is Cupertino on iOS/macOS)
 const CustomCircularProgressIndicator()
@@ -191,19 +191,19 @@ FailureWidget.small(
 )
 
 // Shimmer skeleton
-const AppShimmer(
+const SkeletonLoader(
   child: Column(
     children: [
-      AppShimmerCircle(size: 48),
-      AppShimmerText(width: 120),
-      AppShimmerBox(height: 80),
+      SkeletonCircle(size: 48),
+      SkeletonText(width: 120),
+      SkeletonBox(height: 80),
     ],
   ),
 )
 
 // Full-screen outcome: bordered icon circle, title/subtitle, actions.
 // All copy is injected; the widget never reads a Localizer.
-AppStatusScreen(
+StatusScreen(
   icon: SvgIcon(UiSvgIcons.checkMark, size: 56, color: theme.successText),
   title: 'All done',
   subtitle: 'Your changes were saved.',
@@ -241,7 +241,7 @@ Both use `AppRadii.control` and medium-weight labels; `.big`/`.medium` stretch t
 
 A loading or disabled button ignores `onPressed`, and long labels wrap (the height is a minimum).
 
-`AppAddButton(tooltip: ..., onPressed: ...)` (`widgets/button/app_add_button.dart`) is the flat floating "+" for a `Scaffold.floatingActionButton`; pass a localized `tooltip`.
+`AddButton(tooltip: ..., onPressed: ...)` (`widgets/button/add_button.dart`) is the flat floating "+" for a `Scaffold.floatingActionButton`; pass a localized `tooltip`.
 
 ### App Bars
 
@@ -286,9 +286,9 @@ Scaffold(
 ```dart
 import 'package:starter_uikit/widgets/form/app_form.dart';
 import 'package:starter_uikit/widgets/form/app_text_field.dart';
-import 'package:starter_uikit/widgets/form/app_dropdown_field.dart';
-import 'package:starter_uikit/widgets/form/app_checkbox_field.dart';
-import 'package:starter_uikit/widgets/form/app_date_picker_field.dart';
+import 'package:starter_uikit/widgets/form/dropdown_field.dart';
+import 'package:starter_uikit/widgets/form/checkbox_field.dart';
+import 'package:starter_uikit/widgets/form/date_picker_field.dart';
 
 // Form: quiet until the first submit, then re-validates fields as the user edits
 final formKey = GlobalKey<AppFormState>();
@@ -306,7 +306,7 @@ AppTextField(
 )
 
 // Dropdown field (opens a DropdownBottomSheet of selectable cards)
-AppDropdownField<String>(
+DropdownField<String>(
   name: 'country',
   label: 'Country',
   options: ['USA', 'Canada', 'UK'],
@@ -314,13 +314,13 @@ AppDropdownField<String>(
 )
 
 // Checkbox
-AppCheckboxField(
+CheckboxField(
   name: 'agree',
   label: 'I agree to terms',
 )
 
 // Date picker
-AppDatePickerField(
+DatePickerField(
   name: 'birthday',
   label: 'Birthday',
   minDate: DateTime(1900),
@@ -330,7 +330,7 @@ AppDatePickerField(
 
 Form fields register by `name`; `required: true` adds the shared required-field validator to the text, dropdown, date and time fields. Inside an `AppForm` subtree, `AppForm.maybeOf(context)` returns its state.
 
-Every field paints one shared `TextFieldVisualState` (`idle`, `focused`, `error`, `disabled`) through its `TextFieldDecoration`; custom decorations implement `buildWithState`. Inline validation text is `FieldErrorText`. With the default `FilledTextFieldDecoration` a single-line field is 52 px tall at text scale 1; more lines or larger text grow it. Other form widgets: `AppCheckboxGroup`, `AppRadioGroup`, `AppTimePickerField`, `ControllerTextField`, `OtpCodeField`, `CountryCodeField`.
+Every field paints one shared `TextFieldVisualState` (`idle`, `focused`, `error`, `disabled`) through its `TextFieldDecoration`; custom decorations implement `buildWithState`. Inline validation text is `FieldErrorText`. With the default `FilledTextFieldDecoration` a single-line field is 52 px tall at text scale 1; more lines or larger text grow it. Other form widgets: `CheckboxGroupField`, `RadioGroupField`, `TimePickerField`, `ControllerTextField`, `OtpCodeField`, `CountryCodeField`.
 
 `ControllerTextField` takes two kinds of leading content: `prefixIcon` is always shown, centred before the input with an 8 px gap (a search glyph); `prefix` appears once the field is focused or filled, on the text baseline (a dial code).
 
@@ -356,7 +356,7 @@ MultiBlocRefreshIndicator(
     data: state.items, // PaginatedData<Item> from starter_toolkit
     status: state.status, // BlocLoadState
     exception: state.exception, // failed load-more shows a retry row
-    itemBuilder: (context, item, index) => AppListTile(title: item.title),
+    itemBuilder: (context, item, index) => GroupedRow(title: item.title),
     onLoadMore: () => context.read<ItemsBloc>().add(const ItemsEvent.loadMore()),
   ),
 )
@@ -489,14 +489,14 @@ fvm flutter run
 
 The host app opens the same gallery (`TestingApplication` from `package:starter_uikit/example/screens/application.dart`) from its dev menu.
 
-The menu is a `GroupedRowsCard` of `AppListTile`s (light/dark toggle in the app bar); each screen is built from `ExampleSection`s. Example screens in `lib/example/screens/`:
+The menu is a `GroupedRowsCard` of `GroupedRow`s (light/dark toggle in the app bar); each screen is built from `ExampleSection`s. Example screens in `lib/example/screens/`:
 - **Buttons** - Elevated, outlined, disabled, loading, destructive states
 - **Form Fields** - Text fields, dropdowns, checkboxes, radio/checkbox groups, date pickers
-- **Status Widgets** - Loading, empty, failure states, snackbars, `AppStatusScreen`
+- **Status Widgets** - Loading, empty, failure states, snackbars, `StatusScreen`
 - **App Bars** - Title, base, and transparent app bars
 - **Dialogs** - Date, date range and time pickers, confirmation and dropdown sheets
 - **Text Widgets** - Title/subtitle, `SectionLabel`, auto-formatted text, bulleted lists
-- **Misc Widgets** - `AppCard`, `AppTapArea`, `GroupedRowsCard`/`AppListTile`, `StatusPill`, avatars, dividers, progress indicators
+- **Misc Widgets** - `BorderedCard`, `TapArea`, `GroupedRowsCard`/`GroupedRow`, `StatusPill`, avatars, dividers, progress indicators
 - **Pagination** - Paginated list with pull-to-refresh
 - **Layout Widgets** - Bottom nav bar, animated switcher, multi-bloc refresh, sliver list, safe-area box, keyboard helpers
 

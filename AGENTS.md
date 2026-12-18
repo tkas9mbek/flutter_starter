@@ -10,7 +10,7 @@
 
 ## Project Overview
 
-Flutter starter template: **Flutter 3.44.5** (`.fvmrc`, via FVM) · **State**: BLoC · **Navigation**: auto_route · **DI**: GetIt · three-layer architecture (Presentation → Domain → Data), strict dependency rules.
+Flutter starter template: **Flutter 3.44.5** (`.fvmrc`, via FVM) · **State**: BLoC · **Navigation**: auto_route · **DI**: `ServiceLocator` (`sl`) over GetIt · three-layer architecture (Presentation → Domain → Data), strict dependency rules.
 
 **Local packages** (`packages/`): `starter_toolkit` (utilities, exceptions, API client, executors, `MockNetworkBehavior`, `CrashReporter`), `starter_uikit` (widgets, flat theme), `starter_lints` (custom lint rules), `starter_test_support` (shared test helpers: `MockJsonApi`, double-dispatch, fake HTTP adapter), `request_logger` (in-app HTTP request logger: `RequestLogger.dioInterceptor()` is added to Dio, the `RequestLoggerButton` environment pill toggles the log, and `RequestLogger.instance.onSettings` opens the dev menu from it, all only when `AppEnvironment.showBanner`).
 
@@ -52,7 +52,7 @@ Presentation (Flutter, BLoC) → Domain (Repo, AbstractDS, Model) ← Data (DS i
 | A2 | Abstract DataSource in `domain/`; implementations (api/local/mock) in `data/`. |
 | A3 | BLoCs never depend on other BLoCs — coordinate at UI layer (`BlocListener`, route extras). |
 | A4 | Repositories never depend on other repositories. |
-| A5 | All deps wired via GetIt modules (`extends AppModule`) under `configs/` (app-wide ones in `lib/core/di/`). |
+| A5 | All deps wired via DI modules (`extends AppModule`) under `configs/` (app-wide ones in `lib/core/di/`). |
 | A6 | Errors crossing data → presentation are `AppException` (sealed class hierarchy). |
 | A7 | User-facing strings via `Localizer.of(context)`. |
 | A8 | Colors/typography via `ThemeProvider.of(context)`. |
@@ -122,10 +122,10 @@ Class size: target <100 lines, split at >200. Never `Widget _buildFoo()` — ext
 Check before writing anything new; never re-implement.
 
 - **starter_toolkit**: `DateTimeHelpers`, date formatting (`getLocalizedDateLabel`, `getFormattedTimeRange`), validators, `AppException` hierarchy, `MockNetworkBehavior` (mock twins), `CrashReporter`.
-- **starter_uikit**: status (`EmptyInformationBody`, `FailureWidget.large/.small`, `CustomCircularProgressIndicator.adaptive`, `AppStatusScreen`), `NotificationSnackBar`, theme (`AppTheme`, `AppTextStyles`, `AppRadii`, `ThemeProvider`), app bars (`TitleAppBar`, `BaseAppBar`, `TransparentAppBar`), forms (`AppForm`, `AppTextField`, `AppDropdownField`, `AppCheckbox`, `AppDatePickerField`), buttons (`AppElevatedButton`, `AppOutlinedButton`, `AppAddButton`), surfaces (`AppCard`, `GroupedRowsCard` + `AppListTile` for settings-style rows, `StatusPill`, `SectionLabel`), taps (`AppTapArea`). Shared-widget rules: `docs/rules/uikit.md`.
-- **Flat design**: no shadows, elevation, ripples or surface tint — surfaces are separated by a 1px `theme.border` (`borderStrong` for emphasis) and an `AppRadii` step; app bar and scaffold both use `theme.background`. Colors only via `AppTheme` role tokens (`primary`/`onPrimary`, `accent` for brand-colored text/icons, `surface`, `error`/`errorText`, `success`/`successText`, …), never raw `Color(...)`/`Colors.*` or palette `AppColors.*` (only `AppColors.transparent`). Compose `AppCard`/`AppListTile` in features instead of writing feature-local card/tile widgets.
+- **starter_uikit**: status (`EmptyInformationBody`, `FailureWidget.large/.small`, `CustomCircularProgressIndicator.adaptive`, `StatusScreen`), `NotificationSnackBar`, theme (`AppTheme`, `AppTextStyles`, `AppRadii`, `ThemeProvider`), app bars (`TitleAppBar`, `BaseAppBar`, `TransparentAppBar`), forms (`AppForm`, `AppTextField`, `DropdownField`, `LabeledCheckbox`, `DatePickerField`), buttons (`AppElevatedButton`, `AppOutlinedButton`, `AddButton`), surfaces (`BorderedCard`, `GroupedRowsCard` + `GroupedRow` for settings-style rows, `StatusPill`, `SectionLabel`), taps (`TapArea`). Shared-widget rules: `docs/rules/uikit.md`.
+- **Flat design**: no shadows, elevation, ripples or surface tint — surfaces are separated by a 1px `theme.border` (`borderStrong` for emphasis) and an `AppRadii` step; app bar and scaffold both use `theme.background`. Colors only via `AppTheme` role tokens (`primary`/`onPrimary`, `accent` for brand-colored text/icons, `surface`, `error`/`errorText`, `success`/`successText`, …), never raw `Color(...)`/`Colors.*` or palette `AppColors.*` (only `AppColors.transparent`). Compose `BorderedCard`/`GroupedRow` in features instead of writing feature-local card/tile widgets.
 - **Imports**: the specific file (`package:starter_uikit/widgets/app_bar/title_app_bar.dart`) — no barrel exports.
-- **Taps**: `AppTapArea` / `InkWell` / Material buttons, never a bare `GestureDetector` (not reachable by screen readers or keyboard); icon-only taps get a localized `semanticLabel`, disabled → `onTap: null` (`UI-13`).
+- **Taps**: `TapArea` / `InkWell` / Material buttons, never a bare `GestureDetector` (not reachable by screen readers or keyboard); icon-only taps get a localized `semanticLabel`, disabled → `onTap: null` (`UI-13`).
 - **Forms**: never bare `FormBuilder*` fields. Multi-field screens → `AppForm` (quiet until the first submit, then validates on edit) + `AppTextField`/`App*PickerField`; single-field (search) → `ControllerTextField` + `ValidatableTextEditingController`.
 
 **Reference implementations**: `lib/features/task/` is the canonical end-to-end example (BLoC states, exceptions, forms, executor wiring, pagination, mock twins). `packages/starter_uikit/lib/example/` is the live widget gallery — on the login or registration screen tap the hidden `DevModeActivator` 7 times → dev menu → "Tools" → "UI Kit Examples". Read both before writing a new feature or widget.

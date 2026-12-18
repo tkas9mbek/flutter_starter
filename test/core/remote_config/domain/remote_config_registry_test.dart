@@ -44,12 +44,12 @@ void main() {
 
     setUp(() async {
       TestWidgetsFlutterBinding.ensureInitialized();
-      await getIt.reset();
+      await sl.reset();
       await RemoteConfigModule().register();
-      registry = getIt<RemoteConfigRegistry>();
+      registry = sl<RemoteConfigRegistry>();
     });
 
-    tearDown(() async => getIt.reset());
+    tearDown(() async => sl.reset());
 
     test('parses the general.json object default', () {
       final descriptor = registry.descriptorFor<RemoteGeneralSettings>();

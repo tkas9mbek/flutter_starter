@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:starter_uikit/theme/app_radii.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
-import 'package:starter_uikit/widgets/status/app_shimmer.dart';
+import 'package:starter_uikit/widgets/status/skeleton_loader.dart';
 
 // Mirrors TasksTimelineList: time column, dot-and-rail and content card.
 class CalendarLoadingSkeleton extends StatelessWidget {
@@ -11,7 +11,7 @@ class CalendarLoadingSkeleton extends StatelessWidget {
   Widget build(BuildContext context) {
     final textStyles = ThemeProvider.of(context).textStyles;
 
-    return AppShimmer(
+    return SkeletonLoader(
       child: ListView.builder(
         physics: const NeverScrollableScrollPhysics(),
         padding: const EdgeInsets.all(16),
@@ -26,21 +26,21 @@ class CalendarLoadingSkeleton extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    AppShimmerText(width: 36, style: textStyles.mediumBody13),
+                    SkeletonText(width: 36, style: textStyles.mediumBody13),
                     const SizedBox(height: 2),
-                    AppShimmerText(width: 28, style: textStyles.regularBody12),
+                    SkeletonText(width: 28, style: textStyles.regularBody12),
                   ],
                 ),
               ),
               const Column(
                 children: [
-                  AppShimmerCircle(size: 12),
-                  AppShimmerBox(width: 1, height: 60),
+                  SkeletonCircle(size: 12),
+                  SkeletonBox(width: 1, height: 60),
                 ],
               ),
               const SizedBox(width: 16),
               const Expanded(
-                child: AppShimmerBox(height: 72, radius: AppRadii.md),
+                child: SkeletonBox(height: 72, radius: AppRadii.md),
               ),
             ],
           ),

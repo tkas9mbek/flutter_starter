@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:starter_uikit/resources/resources.dart';
 import 'package:starter_uikit/widgets/dialogs/dropdown_bottom_sheet.dart';
 import 'package:starter_uikit/widgets/media/svg_icon.dart';
-import 'package:starter_uikit/widgets/misc/app_card.dart';
+import 'package:starter_uikit/widgets/misc/bordered_card.dart';
 
 import 'show_sheet.dart';
 
@@ -23,8 +23,11 @@ void main() {
         ),
       );
 
-      final pearCard = tester.widget<AppCard>(
-        find.ancestor(of: find.text('Pear'), matching: find.byType(AppCard)),
+      final pearCard = tester.widget<BorderedCard>(
+        find.ancestor(
+          of: find.text('Pear'),
+          matching: find.byType(BorderedCard),
+        ),
       );
 
       expect(find.text('Pick one'), findsOneWidget);

@@ -8,8 +8,8 @@ import 'package:starter_uikit/resources/resources.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
 import 'package:starter_uikit/widgets/app_bar/title_app_bar.dart';
 import 'package:starter_uikit/widgets/media/svg_icon.dart';
-import 'package:starter_uikit/widgets/misc/app_card.dart';
-import 'package:starter_uikit/widgets/misc/app_list_tile.dart';
+import 'package:starter_uikit/widgets/misc/bordered_card.dart';
+import 'package:starter_uikit/widgets/misc/grouped_row.dart';
 import 'package:starter_uikit/widgets/misc/grouped_rows_card.dart';
 
 /// **INTERNAL USE ONLY**: This screen is for UIKit testing and demonstration.
@@ -41,60 +41,60 @@ class UikitMenuScreen extends StatelessWidget {
           children: [
             GroupedRowsCard(
               children: [
-                AppListTile(
+                GroupedRow(
                   icon: UiSvgIcons.plusSign,
                   title: localizer.buttons,
                   subtitle: localizer.buttonsDescription,
                   onTap: () => context.router.push(const ButtonsExampleRoute()),
                 ),
-                AppListTile(
+                GroupedRow(
                   icon: UiSvgIcons.tickMark,
                   title: localizer.formFields,
                   subtitle: localizer.formFieldsDescription,
                   onTap: () =>
                       context.router.push(const FormFieldsExampleRoute()),
                 ),
-                AppListTile(
+                GroupedRow(
                   icon: UiSvgIcons.infoCircle,
                   title: localizer.statusWidgets,
                   subtitle: localizer.statusWidgetsDescription,
                   onTap: () =>
                       context.router.push(const StatusWidgetsExampleRoute()),
                 ),
-                AppListTile(
+                GroupedRow(
                   icon: UiSvgIcons.chevronLeft,
                   title: localizer.appBars,
                   subtitle: localizer.appBarsDescription,
                   onTap: () => context.router.push(const AppBarsExampleRoute()),
                 ),
-                AppListTile(
+                GroupedRow(
                   icon: UiSvgIcons.notificationBell,
                   title: localizer.dialogs,
                   subtitle: localizer.dialogsDescription,
                   onTap: () => context.router.push(const DialogsExampleRoute()),
                 ),
-                AppListTile(
+                GroupedRow(
                   icon: UiSvgIcons.documentGlyph,
                   title: localizer.textWidgets,
                   subtitle: localizer.textWidgetsDescription,
                   onTap: () =>
                       context.router.push(const TextWidgetsExampleRoute()),
                 ),
-                AppListTile(
+                GroupedRow(
                   icon: UiSvgIcons.inboxTray,
                   title: localizer.miscWidgets,
                   subtitle: localizer.miscWidgetsDescription,
                   onTap: () =>
                       context.router.push(const MiscWidgetsExampleRoute()),
                 ),
-                AppListTile(
+                GroupedRow(
                   icon: UiSvgIcons.menuBars,
                   title: localizer.paginationWidgets,
                   subtitle: localizer.paginationWidgetsDescription,
                   onTap: () =>
                       context.router.push(const PaginationExampleRoute()),
                 ),
-                AppListTile(
+                GroupedRow(
                   icon: UiSvgIcons.documentGlyph,
                   title: localizer.layoutWidgets,
                   subtitle: localizer.layoutWidgetsDescription,
@@ -111,7 +111,7 @@ class UikitMenuScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
-            AppCard(
+            BorderedCard(
               padding: const EdgeInsets.all(16),
               child: Text(
                 localizer.uiKitDescription,

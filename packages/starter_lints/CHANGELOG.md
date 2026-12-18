@@ -2,6 +2,11 @@
 
 All notable changes to starter_lints will be documented in this file.
 
+## [3.4.0] - 2026-12-18
+
+### Changed
+- `avoid_getit_outside_ui` also reports the `sl` service locator, besides `getIt`, `GetIt.I` and `GetIt.instance`; the rule name is unchanged
+
 ## [3.3.0] - 2026-12-14
 
 New architecture and style lints, and stricter versions of several existing ones. No rule was removed or renamed; code that passed 3.0.0 can now be reported.

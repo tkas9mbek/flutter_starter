@@ -62,14 +62,14 @@ Only the third kind needs code in the twin.
    }
    ```
 
-3. **Module** — register with `mockOrProd`, passing `getIt<MockNetworkBehavior>()` to the twin:
+3. **Module** — register with `mockOrProd`, passing `sl<MockNetworkBehavior>()` to the twin:
 
    ```dart
    ..registerLazySingleton<AuthUnauthorizedDataSource>(
      mockOrProd(
-       mock: () => MockAuthUnauthorizedDataSource(getIt<MockNetworkBehavior>()),
+       mock: () => MockAuthUnauthorizedDataSource(sl<MockNetworkBehavior>()),
        prod: () => ApiAuthUnauthorizedDataSource(
-         getIt<ApiClient>(instanceName: InstanceNames.unauthorized),
+         sl<ApiClient>(instanceName: InstanceNames.unauthorized),
        ),
      ),
    )

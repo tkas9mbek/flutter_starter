@@ -9,30 +9,7 @@ import 'package:starter/features/auth/model/auth_status.dart';
 import 'package:starter_toolkit/data/exceptions/app_exception.dart';
 
 part 'auth_bloc.freezed.dart';
-
-@freezed
-sealed class AuthEvent with _$AuthEvent {
-  const factory AuthEvent.initialized() = _InitializedAuthEvent;
-
-  const factory AuthEvent.logoutRequested() = _LogoutRequestedAuthEvent;
-
-  const factory AuthEvent.loggedOut() = _LoggedOutAuthEvent;
-
-  const factory AuthEvent.signedIn() = _SignedInAuthEvent;
-}
-
-@freezed
-sealed class AuthState with _$AuthState {
-  const factory AuthState.unknown() = UnknownAuthState;
-
-  const factory AuthState.newUser() = NewUserAuthState;
-
-  const factory AuthState.unauthenticated() = UnauthenticatedAuthState;
-
-  const factory AuthState.authenticated() = AuthenticatedAuthState;
-
-  const AuthState._();
-}
+part 'auth_event_state.dart';
 
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
   AuthBloc(this._authRepository) : super(const AuthState.unknown()) {

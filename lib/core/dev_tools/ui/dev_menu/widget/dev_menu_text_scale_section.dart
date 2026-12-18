@@ -4,7 +4,7 @@ import 'package:starter/core/dev_tools/ui/dev_menu/bloc/dev_text_scale_cubit.dar
 import 'package:starter/core/dev_tools/ui/dev_menu/widget/dev_menu_section.dart';
 import 'package:starter_uikit/theme/app_colors.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
-import 'package:starter_uikit/widgets/misc/app_list_tile.dart';
+import 'package:starter_uikit/widgets/misc/grouped_row.dart';
 
 // Scales the app's text on top of the system size, to check layouts at accessibility sizes.
 class DevMenuTextScaleSection extends StatefulWidget {
@@ -56,7 +56,7 @@ class _DevMenuTextScaleSectionState extends State<DevMenuTextScaleSection> {
           children: [
             Column(
               children: [
-                AppListTile(
+                GroupedRow(
                   title: 'Factor',
                   value: formatPercent(_factors[shownStop]),
                 ),

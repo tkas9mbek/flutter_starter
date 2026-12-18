@@ -20,14 +20,14 @@ void main() {
 
   setUp(() {
     bloc = _MockRegistrationBloc();
-    getIt
-      ..registerSingleton<AppEnvironment>(AppEnvironment.prod())
+    sl
+      ..registerSingleton<AppEnvironment>(AppEnvironment.prod)
       ..registerFactory<RegistrationBloc>(() => bloc);
   });
 
   tearDown(() async {
-    await getIt.unregister<AppEnvironment>();
-    await getIt.unregister<RegistrationBloc>();
+    await sl.unregister<AppEnvironment>();
+    await sl.unregister<RegistrationBloc>();
   });
 
   // The loading spinner never settles, so frames are pumped by hand.

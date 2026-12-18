@@ -6,7 +6,7 @@ import 'package:starter_uikit/theme/theme_provider.dart';
 import 'package:starter_uikit/utils/mappers/exception_ui_mapper.dart';
 import 'package:starter_uikit/widgets/button/app_outlined_button.dart';
 import 'package:starter_uikit/widgets/media/svg_icon.dart';
-import 'package:starter_uikit/widgets/misc/app_tap_area.dart';
+import 'package:starter_uikit/widgets/misc/tap_area.dart';
 
 /// Localized failure message for an [AppException] with an optional retry:
 /// [FailureWidget.large] for a full-screen state, [FailureWidget.small] for a
@@ -122,7 +122,7 @@ class _FailureWidgetSmall extends FailureWidget {
             ),
             if (uiModel.canRetry && onRetry != null) ...[
               const SizedBox(width: 4),
-              AppTapArea(
+              TapArea(
                 onTap: onRetry,
                 semanticLabel: UikitLocalizer.of(context).retry,
                 child: Padding(

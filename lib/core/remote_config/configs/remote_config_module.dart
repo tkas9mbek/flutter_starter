@@ -22,11 +22,11 @@ class RemoteConfigModule extends AppModule {
 
   @override
   List<Unregister> get unregisterCallbacks => [
-    unregisterIfRegistered<RemoteConfigsBloc<RemoteGeneralSettings>>,
-    unregisterIfRegistered<RemoteConfigsBloc<RemotePhoneCodes>>,
-    unregisterIfRegistered<RemoteConfigRepository>,
-    unregisterIfRegistered<RemoteConfigDataSource>,
-    unregisterIfRegistered<RemoteConfigRegistry>,
+    sl.unregisterIfRegistered<RemoteConfigsBloc<RemoteGeneralSettings>>,
+    sl.unregisterIfRegistered<RemoteConfigsBloc<RemotePhoneCodes>>,
+    sl.unregisterIfRegistered<RemoteConfigRepository>,
+    sl.unregisterIfRegistered<RemoteConfigDataSource>,
+    sl.unregisterIfRegistered<RemoteConfigRegistry>,
   ];
 
   @override
@@ -40,8 +40,8 @@ class RemoteConfigModule extends AppModule {
       RemotePhoneCodes.fromJson,
     );
 
-    getIt
-      ..registerLazySingleton<RemoteConfigRegistry>(
+    sl
+      ..registerSingleton<RemoteConfigRegistry>(
         () => RemoteConfigRegistry([
           RemoteConfigDescriptor<RemoteGeneralSettings>(
             key: 'general',
@@ -54,39 +54,39 @@ class RemoteConfigModule extends AppModule {
             defaultValue: phoneCodesDefault,
           ),
         ]),
+        lazy: true,
       )
-      ..registerLazySingleton<RemoteConfigDataSource>(() {
+      ..registerSingleton<RemoteConfigDataSource>(() {
         // Firebase path is an example — see FirebaseConfig.
         if (useMock || !FirebaseConfig.enabled) {
           return MockRemoteConfigDataSource(
-            getIt<RemoteConfigRegistry>(),
-            getIt<MockNetworkBehavior>(),
+            sl<RemoteConfigRegistry>(),
+            sl<MockNetworkBehavior>(),
           );
         }
 
         return FirebaseRemoteConfigDataSource(
           FirebaseRemoteConfig.instance,
-          getIt<RemoteConfigRegistry>(),
+          sl<RemoteConfigRegistry>(),
         );
-      })
-      ..registerLazySingleton<RemoteConfigRepository>(
+      }, lazy: true)
+      ..registerSingleton<RemoteConfigRepository>(
         () => RemoteConfigRepository(
           const RawRepositoryExecutor().withErrorHandling().withRetry(
             maxAttempts: 3,
             retryDelay: const Duration(seconds: 2),
           ),
-          getIt<RemoteConfigDataSource>(),
+          sl<RemoteConfigDataSource>(),
         ),
+        lazy: true,
       )
       ..registerFactory<RemoteConfigsBloc<RemoteGeneralSettings>>(
         () => RemoteConfigsBloc<RemoteGeneralSettings>(
-          getIt<RemoteConfigRepository>(),
+          sl<RemoteConfigRepository>(),
         ),
       )
       ..registerFactory<RemoteConfigsBloc<RemotePhoneCodes>>(
-        () => RemoteConfigsBloc<RemotePhoneCodes>(
-          getIt<RemoteConfigRepository>(),
-        ),
+        () => RemoteConfigsBloc<RemotePhoneCodes>(sl<RemoteConfigRepository>()),
       );
   }
 

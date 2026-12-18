@@ -3,8 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:starter_uikit/theme/app_colors.dart';
 import 'package:starter_uikit/theme/app_text_styles.dart';
 import 'package:starter_uikit/theme/app_theme.dart';
-import 'package:starter_uikit/widgets/button/app_base_button.dart';
 import 'package:starter_uikit/widgets/button/app_outlined_button.dart';
+import 'package:starter_uikit/widgets/button/base_button.dart';
 import 'package:starter_uikit/widgets/status/custom_circular_progress_indicator.dart';
 
 import '../../support/pump_app.dart';
@@ -93,7 +93,7 @@ void main() {
           ),
         );
 
-        final base = tester.widget<AppBaseButton>(find.byType(AppBaseButton));
+        final base = tester.widget<BaseButton>(find.byType(BaseButton));
 
         expect(base.height, height, reason: name);
         expect(base.width, width, reason: name);
@@ -108,7 +108,7 @@ void main() {
 
       await tester.pumpApp(buildButton(onPressed: () {}));
 
-      final base = tester.widget<AppBaseButton>(find.byType(AppBaseButton));
+      final base = tester.widget<BaseButton>(find.byType(BaseButton));
 
       expect(base.backgroundColor, AppColors.transparent);
       expect(base.borderColor, theme.accent);
@@ -132,7 +132,7 @@ void main() {
         ),
       );
 
-      final base = tester.widget<AppBaseButton>(find.byType(AppBaseButton));
+      final base = tester.widget<BaseButton>(find.byType(BaseButton));
       final label = tester.widget<Text>(find.text('Delete'));
 
       expect(base.borderColor, theme.errorText);

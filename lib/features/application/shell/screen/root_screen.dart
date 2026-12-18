@@ -4,7 +4,7 @@ import 'package:starter/core/router/app_router.dart';
 import 'package:starter/l10n/generated/l10n.dart';
 import 'package:starter_uikit/configs/ui_consts.dart';
 import 'package:starter_uikit/resources/resources.dart';
-import 'package:starter_uikit/widgets/bottom/app_bottom_nav_bar.dart';
+import 'package:starter_uikit/widgets/bottom/bottom_nav_bar.dart';
 import 'package:starter_uikit/widgets/bottom/bottom_nav_item.dart';
 
 @RoutePage()
@@ -41,7 +41,7 @@ class RootScreen extends StatelessWidget {
       routes: [
         for (final tab in tabs) ...[tab.route],
       ],
-      bottomNavigationBuilder: (context, tabsRouter) => AppBottomNavBar(
+      bottomNavigationBuilder: (context, tabsRouter) => BottomNavBar(
         children: [
           for (final (index, tab) in tabs.indexed) ...[
             BottomNavItem(

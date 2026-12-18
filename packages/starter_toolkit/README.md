@@ -134,7 +134,7 @@ class TaskRepository {
       maxAttempts: 5,
       retryDelay: const Duration(seconds: 1),
     ),
-    dataSource: getIt<TaskDataSource>(),
+    dataSource: sl<TaskDataSource>(),
   );
 })
 ```
@@ -239,7 +239,7 @@ class MockTaskDataSource implements TaskDataSource {
 }
 
 // Register once (defaults: 500 ms wait, 5% failure rate)
-getIt.registerSingleton<MockNetworkBehavior>(const MockNetworkBehavior());
+sl.registerSingleton<MockNetworkBehavior>(() => const MockNetworkBehavior());
 
 // Tests: no wait, never fails
 const MockNetworkBehavior.instant();
@@ -442,7 +442,7 @@ final granted = await PermissionDialogHelper.requestCameraPermissionWithDialog(
 ### Debouncer and Semantic Version
 
 ```dart
-import 'package:starter_toolkit/utils/debouncer.dart';
+import 'package:starter_toolkit/utils/form/debouncer.dart';
 import 'package:starter_toolkit/utils/version/semantic_version.dart';
 
 final debouncer = Debouncer(); // delay: 300 ms

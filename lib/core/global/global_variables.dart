@@ -1,7 +1,9 @@
-import 'package:get_it/get_it.dart';
+import 'package:starter/core/di/get_it_service_locator.dart';
+import 'package:starter/core/di/service_locator.dart';
 import 'package:starter/core/environment/model/app_environment.dart';
 
-final getIt = GetIt.instance;
+// Not final: a test may swap in a fake `ServiceLocator`; app code never reassigns it.
+ServiceLocator sl = GetItServiceLocator();
 
 // For DI modules choosing mock or remote sources; elsewhere inject AppEnvironment explicitly.
-bool get useMock => getIt<AppEnvironment>().useMock;
+bool get useMock => sl<AppEnvironment>().useMock;

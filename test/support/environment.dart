@@ -3,9 +3,9 @@ import 'package:starter/core/global/global_variables.dart';
 
 // Replaces an AppEnvironment a previous test left.
 Future<void> useEnvironment(AppEnvironment environment) async {
-  if (getIt.isRegistered<AppEnvironment>()) {
-    await getIt.unregister<AppEnvironment>();
+  if (sl.isRegistered<AppEnvironment>()) {
+    await sl.unregister<AppEnvironment>();
   }
 
-  getIt.registerSingleton<AppEnvironment>(environment);
+  sl.registerSingleton<AppEnvironment>(() => environment);
 }

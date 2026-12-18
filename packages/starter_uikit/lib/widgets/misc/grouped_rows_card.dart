@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:starter_uikit/widgets/misc/app_card.dart';
+import 'package:starter_uikit/widgets/misc/bordered_card.dart';
 import 'package:starter_uikit/widgets/misc/thin_horizontal_divider.dart';
 
-/// An [AppCard] stacking rows with thin dividers between them.
+/// An [BorderedCard] stacking rows with thin dividers between them.
 class GroupedRowsCard extends StatelessWidget {
   const GroupedRowsCard({required this.children, super.key});
 
@@ -10,7 +10,7 @@ class GroupedRowsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppCard(
+    return BorderedCard(
       child: Column(
         children: [
           for (var i = 0; i < children.length; i++) ...[

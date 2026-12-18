@@ -5,8 +5,8 @@ import 'package:starter/features/task/ui/common/widget/task_status_pill.dart';
 import 'package:starter/l10n/generated/l10n.dart';
 import 'package:starter_uikit/resources/resources.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
-import 'package:starter_uikit/widgets/misc/app_card.dart';
-import 'package:starter_uikit/widgets/misc/app_list_tile.dart';
+import 'package:starter_uikit/widgets/misc/bordered_card.dart';
+import 'package:starter_uikit/widgets/misc/grouped_row.dart';
 import 'package:starter_uikit/widgets/misc/grouped_rows_card.dart';
 import 'package:starter_uikit/widgets/text/section_label.dart';
 
@@ -27,22 +27,22 @@ class TaskDetailsContent extends StatelessWidget {
         const SizedBox(height: 24),
         GroupedRowsCard(
           children: [
-            AppListTile(
+            GroupedRow(
               icon: UiSvgIcons.calendarDates,
               title: localizer.calendar,
               value: DateFormat('dd MMMM yyyy').format(task.date),
             ),
-            AppListTile(
+            GroupedRow(
               icon: UiSvgIcons.clockTime,
               title: localizer.startTime,
               value: DateFormat.Hm().format(task.startTime),
             ),
-            AppListTile(
+            GroupedRow(
               icon: UiSvgIcons.clockTime,
               title: localizer.endTime,
               value: DateFormat.Hm().format(task.endTime),
             ),
-            AppListTile(
+            GroupedRow(
               icon: UiSvgIcons.checkMark,
               title: localizer.status,
               trailing: TaskStatusPill(isCompleted: task.isCompleted),
@@ -52,7 +52,7 @@ class TaskDetailsContent extends StatelessWidget {
         if (task.description.isNotEmpty) ...[
           const SizedBox(height: 24),
           SectionLabel(localizer.description),
-          AppCard(
+          BorderedCard(
             padding: const EdgeInsets.all(16),
             child: Text(task.description, style: textStyles.regularBody14),
           ),

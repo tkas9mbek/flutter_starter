@@ -13,21 +13,23 @@ class ConnectivityModule extends AppModule {
 
   @override
   List<Unregister> get unregisterCallbacks => [
-    unregisterIfRegistered<ConnectivityRepository>,
-    unregisterIfRegistered<ConnectivityDataSource>,
+    sl.unregisterIfRegistered<ConnectivityRepository>,
+    sl.unregisterIfRegistered<ConnectivityDataSource>,
   ];
 
   @override
   void register() {
-    getIt
-      ..registerLazySingleton<ConnectivityDataSource>(
+    sl
+      ..registerSingleton<ConnectivityDataSource>(
         mockOrProd(
           mock: () => const MockConnectivityDataSource(),
           prod: () => PlusConnectivityDataSource(Connectivity()),
         ),
+        lazy: true,
       )
-      ..registerLazySingleton<ConnectivityRepository>(
-        () => ConnectivityRepository(getIt<ConnectivityDataSource>()),
+      ..registerSingleton<ConnectivityRepository>(
+        () => ConnectivityRepository(sl<ConnectivityDataSource>()),
+        lazy: true,
       );
   }
 }

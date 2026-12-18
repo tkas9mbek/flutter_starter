@@ -21,36 +21,37 @@ class TaskModule extends AppModule {
 
   @override
   List<Unregister> get unregisterCallbacks => [
-    unregisterIfRegistered<TaskDeleteBloc>,
-    unregisterIfRegistered<TaskCreationBloc>,
-    unregisterIfRegistered<TasksSearchBloc>,
-    unregisterIfRegistered<TasksListBloc>,
-    unregisterIfRegistered<CalendarBloc>,
-    () => unregisterIfRegistered<TaskRepository>(
-      disposingFunction: (repository) => repository.dispose(),
-    ),
-    unregisterIfRegistered<TaskDataSource>,
+    sl.unregisterIfRegistered<TaskDeleteBloc>,
+    sl.unregisterIfRegistered<TaskCreationBloc>,
+    sl.unregisterIfRegistered<TasksSearchBloc>,
+    sl.unregisterIfRegistered<TasksListBloc>,
+    sl.unregisterIfRegistered<CalendarBloc>,
+    sl.unregisterIfRegistered<TaskRepository>,
+    sl.unregisterIfRegistered<TaskDataSource>,
   ];
 
   @override
   void register() {
-    getIt
-      ..registerLazySingleton<TaskDataSource>(
+    sl
+      ..registerSingleton<TaskDataSource>(
         mockOrProd(
-          mock: () => MockTaskDataSource(getIt<MockNetworkBehavior>()),
-          prod: () => ApiTaskDataSource(getIt<ApiClient>()),
+          mock: () => MockTaskDataSource(sl<MockNetworkBehavior>()),
+          prod: () => ApiTaskDataSource(sl<ApiClient>()),
         ),
+        lazy: true,
       )
-      ..registerLazySingleton(
+      ..registerSingleton(
         () => TaskRepository(
           const RawRepositoryExecutor().withErrorHandling(),
-          getIt<TaskDataSource>(),
+          sl<TaskDataSource>(),
         ),
+        lazy: true,
+        dispose: (repository) => repository.dispose(),
       )
-      ..registerFactory(() => CalendarBloc(getIt<TaskRepository>()))
-      ..registerFactory(() => TasksListBloc(getIt<TaskRepository>()))
-      ..registerFactory(() => TasksSearchBloc(getIt<TaskRepository>()))
-      ..registerFactory(() => TaskCreationBloc(getIt<TaskRepository>()))
-      ..registerFactory(() => TaskDeleteBloc(getIt<TaskRepository>()));
+      ..registerFactory(() => CalendarBloc(sl<TaskRepository>()))
+      ..registerFactory(() => TasksListBloc(sl<TaskRepository>()))
+      ..registerFactory(() => TasksSearchBloc(sl<TaskRepository>()))
+      ..registerFactory(() => TaskCreationBloc(sl<TaskRepository>()))
+      ..registerFactory(() => TaskDeleteBloc(sl<TaskRepository>()));
   }
 }

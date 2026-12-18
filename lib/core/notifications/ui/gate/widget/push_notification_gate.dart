@@ -29,12 +29,12 @@ class _PushNotificationGateState extends State<PushNotificationGate> {
   @override
   void initState() {
     super.initState();
-    _pushRepository = getIt<PushNotificationRepository>();
-    _tokenRepository = getIt<PushTokenRepository>();
+    _pushRepository = sl<PushNotificationRepository>();
+    _tokenRepository = sl<PushTokenRepository>();
 
     unawaited(requestPermission());
 
-    getIt<PushNavigationResolver>().onOpened = navigate;
+    sl<PushNavigationResolver>().onOpened = navigate;
 
     _messageSubscription = _pushRepository.messages
         .where((message) => message.wasOpened)
@@ -72,7 +72,7 @@ class _PushNotificationGateState extends State<PushNotificationGate> {
   @override
   void dispose() {
     unawaited(_messageSubscription?.cancel());
-    getIt<PushNavigationResolver>().onOpened = null;
+    sl<PushNavigationResolver>().onOpened = null;
     super.dispose();
   }
 

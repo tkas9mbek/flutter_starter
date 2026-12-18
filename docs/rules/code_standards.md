@@ -49,9 +49,13 @@ class UserRepository {
 }
 ```
 
-### GetIt.I access rules
+### Service locator (`sl`) access rules
 
-`GetIt.I` (or the project alias `getIt`) is allowed only in widgets, screens, routes, and DI-module registration closures (`configs/*_module.dart`). **Never** in data, domain, or BLoC code — those layers receive dependencies via constructor injection.
+Resolve and register through `sl`, the app's `ServiceLocator` (`lib/core/di/service_locator.dart`); `GetItServiceLocator` is its only implementation and the only file that imports `get_it`. `sl` is allowed only in widgets, screens, routes, and DI-module registration closures (`configs/*_module.dart`). **Never** in data, domain, or BLoC code — those layers receive dependencies via constructor injection.
+
+- Register with `registerSingleton` (`lazy: true` builds it on the first read), `registerSingletonAsync` (read it with `getAsync` or wait with `allReady`) or `registerFactory`.
+- Pass `dispose:` at registration to close what the instance owns (streams, clients, controllers); `unregister`, `unregisterIfRegistered` and `reset` run it. Do not pass a disposer when unregistering.
+- A module's `unregisterCallbacks` are plain tear-offs: `sl.unregisterIfRegistered<TaskRepository>`.
 
 ### Per-feature DI module
 
@@ -80,7 +84,7 @@ Classes follow `Feature + [Description] + Type` (description dropped for single 
 
 ### One public class per file
 
-**Exceptions:** a larger BLoC is **two files** forming one library via `part` / `part of` — `{feature}_bloc.dart` (Bloc class) + `{feature}_event_state.dart` (`@freezed` events + states), see [bloc.md](./bloc.md); private helpers prefixed `_`; tightly-coupled models <5 fields.
+**Exceptions:** every BLoC is **two files** forming one library via `part` / `part of` — `{feature}_bloc.dart` (Bloc class) + `{feature}_event_state.dart` (`@freezed` events + states), see [bloc.md](./bloc.md); private helpers prefixed `_`; tightly-coupled models <5 fields.
 
 ### Package imports only
 
@@ -93,7 +97,7 @@ lib/features/{feature}/
 ├── data/        # DataSource implementations (Api*/Local*); mock/ holds Mock* twins + scenarios
 ├── domain/      # AbstractDataSource + Repository
 ├── model/       # Domain models
-├── configs/     # GetIt module
+├── configs/     # DI module
 └── ui/          # subfeature folders only
     └── {subfeature}/   # bloc/, screen/, widget/
 ```
@@ -255,11 +259,11 @@ Bottom sheets and dialogs are `StatelessWidget` classes that expose a static `sh
 
 ### Tappable means accessible
 
-Use `AppTapArea`, `InkWell` or a Material button for anything tappable — not a bare `GestureDetector`. Icon-only taps pass a localized `semanticLabel`; a disabled control passes `onTap: null`. Details: [uikit.md § 1](./uikit.md#1-tokens-only).
+Use `TapArea`, `InkWell` or a Material button for anything tappable — not a bare `GestureDetector`. Icon-only taps pass a localized `semanticLabel`; a disabled control passes `onTap: null`. Details: [uikit.md § 1](./uikit.md#1-tokens-only).
 
 ### Reuse starter_uikit and starter_toolkit
 
-Before writing new UI, check `starter_uikit` (the component list is in `AGENTS.md` § Reusing Toolkit & UIKit). Rows, cards and status labels are composed from `AppCard`, `GroupedRowsCard`, `AppListTile` and `StatusPill` — a feature never keeps its own card/tile that repeats their border, radius and padding. Before hand-writing a date/time computation, check `starter_toolkit`:
+Before writing new UI, check `starter_uikit` (the component list is in `AGENTS.md` § Reusing Toolkit & UIKit). Rows, cards and status labels are composed from `BorderedCard`, `GroupedRowsCard`, `GroupedRow` and `StatusPill` — a feature never keeps its own card/tile that repeats their border, radius and padding. Before hand-writing a date/time computation, check `starter_toolkit`:
 
 ```dart
 // ❌ Bad — manual date comparison
@@ -418,7 +422,7 @@ Five or more parameters → named + `required`: [code_preferences § Required-na
 
 ### Use the typed `ApiClient`
 
-`Api*DataSource` classes receive the typed `ApiClient` via constructor injection (wired in the feature's DI module). Never construct a Dio instance ad-hoc; repositories never call GetIt or touch the `ApiClient` — they see only the abstract data source.
+`Api*DataSource` classes receive the typed `ApiClient` via constructor injection (wired in the feature's DI module). Never construct a Dio instance ad-hoc; repositories never call `sl` or touch the `ApiClient` — they see only the abstract data source.
 
 ### Mock twins
 

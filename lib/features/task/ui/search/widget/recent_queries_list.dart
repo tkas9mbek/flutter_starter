@@ -4,7 +4,7 @@ import 'package:starter/features/task/ui/search/bloc/tasks_search_bloc.dart';
 import 'package:starter/l10n/generated/l10n.dart';
 import 'package:starter_uikit/resources/resources.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
-import 'package:starter_uikit/widgets/misc/app_list_tile.dart';
+import 'package:starter_uikit/widgets/misc/grouped_row.dart';
 import 'package:starter_uikit/widgets/misc/grouped_rows_card.dart';
 import 'package:starter_uikit/widgets/status/empty_information_body.dart';
 import 'package:starter_uikit/widgets/text/section_label.dart';
@@ -57,7 +57,7 @@ class RecentQueriesList extends StatelessWidget {
         GroupedRowsCard(
           children: [
             for (final query in queries) ...[
-              AppListTile(
+              GroupedRow(
                 icon: UiSvgIcons.clockTime,
                 title: query,
                 onTap: () => onSelected(query),

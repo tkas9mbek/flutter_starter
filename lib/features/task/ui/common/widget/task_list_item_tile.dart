@@ -10,7 +10,7 @@ import 'package:starter_toolkit/utils/functions/format_time_range.dart';
 import 'package:starter_uikit/resources/resources.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
 import 'package:starter_uikit/widgets/media/svg_icon.dart';
-import 'package:starter_uikit/widgets/misc/app_list_tile.dart';
+import 'package:starter_uikit/widgets/misc/grouped_row.dart';
 
 class TaskListItemTile extends StatelessWidget {
   const TaskListItemTile({required this.task, super.key});
@@ -35,7 +35,7 @@ class TaskListItemTile extends StatelessWidget {
         ),
       ),
       confirmDismiss: (_) => _confirmAndDelete(context),
-      child: AppListTile(
+      child: GroupedRow(
         title: task.title,
         subtitle: formatTimeRange(task.startTime, task.endTime),
         trailing: TaskStatusPill(isCompleted: task.isCompleted),

@@ -29,7 +29,7 @@ Prompts like these are yours:
 - "In `TaskCreateForm`, which fields are validated, and where?"
 - "Find when and where we call the `/tasks/{id}` endpoint."
 - "Where are `CalendarBloc` and `TasksSearchBloc` used in the UI?"
-- "Where is `AppDatePickerField` used across the codebase?"
+- "Where is `DatePickerField` used across the codebase?"
 - "Verify `AppException` is caught in every BLoC event handler under `task/ui`."
   (checking = reading each handler and reporting facts)
 - "Investigate the `refreshed()` event on `CalendarBloc` — where it's dispatched from"

@@ -11,22 +11,24 @@ import 'package:starter/core/global/global_variables.dart';
 class EnvironmentModule extends AppModule {
   @override
   void register() {
-    getIt
-      ..registerLazySingleton<EnvironmentDataSource>(
+    sl
+      ..registerSingleton<EnvironmentDataSource>(
         () => LocalEnvironmentDataSource(
-          getIt<SharedPreferences>(),
-          getIt<FlutterSecureStorage>(),
+          sl<SharedPreferences>(),
+          sl<FlutterSecureStorage>(),
         ),
+        lazy: true,
       )
-      ..registerLazySingleton(
+      ..registerSingleton(
         () => EnvironmentRepository(
-          getIt<EnvironmentDataSource>(),
+          sl<EnvironmentDataSource>(),
           AppConfigurator.reconfigure,
         ),
+        lazy: true,
       );
 
-    final initialEnvironment = getIt<EnvironmentRepository>().getEnvironment();
+    final initialEnvironment = sl<EnvironmentRepository>().getEnvironment();
 
-    getIt.registerSingleton<AppEnvironment>(initialEnvironment);
+    sl.registerSingleton<AppEnvironment>(() => initialEnvironment);
   }
 }

@@ -12,7 +12,7 @@ import 'package:request_logger/screen/request_log_list_screen.dart';
 import 'package:request_logger/store/in_memory_request_log_store.dart';
 import 'package:starter_uikit/l10n/generated/l10n.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
-import 'package:starter_uikit/widgets/misc/app_tap_area.dart';
+import 'package:starter_uikit/widgets/misc/tap_area.dart';
 
 const _screen = Key('screen');
 const _view = Size(400, 800);
@@ -20,7 +20,7 @@ const _statusBar = 20.0;
 const _homeIndicator = 30.0;
 
 final _pill = find.byType(RequestLoggerDraggablePill);
-final _face = find.descendant(of: _pill, matching: find.byType(AppTapArea));
+final _face = find.descendant(of: _pill, matching: find.byType(TapArea));
 
 RequestLogEntry _failedEntry(int id) => RequestLogEntry(
   id: id,
@@ -262,7 +262,7 @@ void main() {
       expect(screenTaps, 1);
     });
 
-    testWidgets('the pill is an AppTapArea with a semantics label', (
+    testWidgets('the pill is a TapArea with a semantics label', (
       tester,
     ) async {
       final semantics = tester.ensureSemantics();

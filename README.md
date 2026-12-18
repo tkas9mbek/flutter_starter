@@ -23,7 +23,7 @@ This template provides a complete, production-ready foundation with:
 - **Clean three-layer architecture** (Presentation → Domain → Data)
 - **BLoC state management** with Freezed
 - **Repository pattern** with abstract DataSources
-- **Dependency injection** with GetIt (modular configuration)
+- **Dependency injection** through a `ServiceLocator` (`sl`) backed by GetIt (modular configuration)
 - **Repository executors** with decorator pattern (retry, error handling), plus a `RepositoryCache` collaborator
 - **Two-layer exception handling** (domain exceptions + UI models)
 
@@ -262,7 +262,7 @@ tokens, never raw colors:
 final theme = ThemeProvider.of(context).theme;
 final textStyles = ThemeProvider.of(context).textStyles;
 
-AppCard(child: Text('Hello', style: textStyles.mediumBody14.copyWith(color: theme.accent)))
+BorderedCard(child: Text('Hello', style: textStyles.mediumBody14.copyWith(color: theme.accent)))
 ```
 
 ### 5. Localization
@@ -347,11 +347,11 @@ are not dependencies of this template.
 ### Starter UIKit (Flutter Widgets)
 
 **What it provides:**
-- Status widgets (loading, empty, error states, `AppStatusScreen`)
+- Status widgets (loading, empty, error states, `StatusScreen`)
 - App bars (title, base, transparent)
 - Buttons (elevated, outlined with loading)
 - Form components (text fields, dropdowns, date pickers)
-- Surfaces (`AppCard`, `GroupedRowsCard`, `AppListTile`, `StatusPill`) and the accessible tap target `AppTapArea`
+- Surfaces (`BorderedCard`, `GroupedRowsCard`, `GroupedRow`, `StatusPill`) and the accessible tap target `TapArea`
 - Notifications (snackbar)
 - Flat navy theme system (light/dark mode; `AppColors` palette, `AppTheme` role tokens, `AppRadii`)
 - Exception UI mapper

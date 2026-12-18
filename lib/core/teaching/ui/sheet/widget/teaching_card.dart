@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:starter/core/teaching/model/teaching.dart';
 import 'package:starter_uikit/resources/resources.dart';
-import 'package:starter_uikit/widgets/misc/app_list_tile.dart';
+import 'package:starter_uikit/widgets/misc/grouped_row.dart';
 import 'package:starter_uikit/widgets/misc/grouped_rows_card.dart';
 import 'package:starter_uikit/widgets/status/notification_snack_bar.dart';
 
@@ -26,10 +26,10 @@ class TeachingCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return GroupedRowsCard(
       children: [
-        AppListTile(title: teaching.pattern, subtitle: teaching.summary),
-        AppListTile(title: 'Rules', subtitle: teaching.ruleIds.join(' · ')),
+        GroupedRow(title: teaching.pattern, subtitle: teaching.summary),
+        GroupedRow(title: 'Rules', subtitle: teaching.ruleIds.join(' · ')),
         for (final path in teaching.sources) ...[
-          AppListTile(
+          GroupedRow(
             icon: UiSvgIcons.documentGlyph,
             title: path,
             onTap: () => copyPath(context, path),

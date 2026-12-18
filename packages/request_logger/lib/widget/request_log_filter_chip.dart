@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:starter_uikit/theme/app_radii.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
-import 'package:starter_uikit/widgets/misc/app_tap_area.dart';
+import 'package:starter_uikit/widgets/misc/tap_area.dart';
 
 /// One status filter tab of the request list; the selected one is outlined in the accent colour.
 class RequestLogFilterChip extends StatelessWidget {
@@ -24,7 +24,7 @@ class RequestLogFilterChip extends StatelessWidget {
 
     return ClipRRect(
       borderRadius: borderRadius,
-      child: AppTapArea(
+      child: TapArea(
         onTap: onTap,
         selected: isSelected,
         child: DecoratedBox(

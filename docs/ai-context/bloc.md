@@ -11,8 +11,8 @@ Concise rules. Full rules: [../rules/bloc.md](../rules/bloc.md).
 
 ## Creation & DI
 
-- Register every screen bloc in its feature module (`configs/`): `..registerFactory(() => MyBloc(getIt<MyRepository>()))` + a matching `unregisterIfRegistered<MyBloc>` callback.
-- Resolve at the screen, never construct feature blocs in UI: `BlocProvider(create: (context) => getIt<MyBloc>()..add(const MyEvent.requested()))`.
+- Register every screen bloc in its feature module (`configs/`): `..registerFactory(() => MyBloc(sl<MyRepository>()))` + a matching `sl.unregisterIfRegistered<MyBloc>` callback.
+- Resolve at the screen, never construct feature blocs in UI: `BlocProvider(create: (context) => sl<MyBloc>()..add(const MyEvent.requested()))`.
 - Exception: app-shell blocs/cubits in `application.dart` (`AuthBloc`, `EnvironmentCubit`, `LanguageCubit`, `ThemeCubit`, `DevTextScaleCubit`, `ConnectivityCubit`) are built at the composition root — they drive or survive DI reconfiguration and belong to no feature module.
 
 ## State patterns
@@ -111,7 +111,7 @@ Cross-screen refresh (a repository `changes` stream) and the pop-with-result fal
 
 ## Two-file layout
 
-Larger blocs: `{name}_bloc.dart` (class + handlers, `part` directives) + `{name}_event_state.dart` (`part of '{name}_bloc.dart';`). See `otp_bloc.dart`, `tasks_search_bloc.dart`, `remote_configs_bloc.dart`.
+Every BLoC, whatever its size: `{name}_bloc.dart` (imports, `part '{name}_bloc.freezed.dart';` + `part '{name}_event_state.dart';`, class + handlers) + `{name}_event_state.dart` (`part of '{name}_bloc.dart';`, all `@freezed` event/status/state classes). Never keep events/states in the bloc file. See `tasks_list_bloc.dart`, `otp_bloc.dart`, `remote_configs_bloc.dart`.
 
 ## UI consumption
 

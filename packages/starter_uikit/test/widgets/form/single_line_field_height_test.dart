@@ -5,14 +5,14 @@ import 'package:starter_uikit/resources/resources.dart';
 import 'package:starter_uikit/theme/app_text_styles.dart';
 import 'package:starter_uikit/theme/app_theme.dart';
 import 'package:starter_uikit/theme/theme_data_from_theme.dart';
-import 'package:starter_uikit/widgets/form/app_date_picker_field.dart';
-import 'package:starter_uikit/widgets/form/app_dropdown_field.dart';
 import 'package:starter_uikit/widgets/form/app_text_field.dart';
-import 'package:starter_uikit/widgets/form/app_time_picker_field.dart';
 import 'package:starter_uikit/widgets/form/controller_text_field.dart';
 import 'package:starter_uikit/widgets/form/country/country_code.dart';
 import 'package:starter_uikit/widgets/form/country/country_code_field.dart';
+import 'package:starter_uikit/widgets/form/date_picker_field.dart';
+import 'package:starter_uikit/widgets/form/dropdown_field.dart';
 import 'package:starter_uikit/widgets/form/otp_code_field.dart';
+import 'package:starter_uikit/widgets/form/time_picker_field.dart';
 import 'package:starter_uikit/widgets/media/svg_icon.dart';
 
 import '../../support/pump_app.dart';
@@ -92,12 +92,9 @@ final _textFields = <String, Widget Function(TextEditingController)>{
 };
 
 final _pickerFields = <String, Widget>{
-  'AppDatePickerField': const AppDatePickerField(name: 'field', label: 'Due'),
-  'AppTimePickerField': const AppTimePickerField(
-    name: 'field',
-    label: 'Remind at',
-  ),
-  'AppDropdownField': const AppDropdownField<String>(
+  'DatePickerField': const DatePickerField(name: 'field', label: 'Due'),
+  'TimePickerField': const TimePickerField(name: 'field', label: 'Remind at'),
+  'DropdownField': const DropdownField<String>(
     name: 'field',
     label: 'Fruit',
     options: ['apple', 'pear'],
@@ -105,9 +102,9 @@ final _pickerFields = <String, Widget>{
 };
 
 final _pickerValues = <String, Object>{
-  'AppDatePickerField': DateTime(2026, 3, 4),
-  'AppTimePickerField': const TimeOfDay(hour: 9, minute: 30),
-  'AppDropdownField': 'apple',
+  'DatePickerField': DateTime(2026, 3, 4),
+  'TimePickerField': const TimeOfDay(hour: 9, minute: 30),
+  'DropdownField': 'apple',
 };
 
 Finder get _box => find

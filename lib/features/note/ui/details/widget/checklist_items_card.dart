@@ -5,8 +5,8 @@ import 'package:starter/features/note/model/note.dart';
 import 'package:starter/features/note/ui/details/bloc/note_details_bloc.dart';
 import 'package:starter/l10n/generated/l10n.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
-import 'package:starter_uikit/widgets/form/app_checkbox.dart';
-import 'package:starter_uikit/widgets/misc/app_list_tile.dart';
+import 'package:starter_uikit/widgets/form/labeled_checkbox.dart';
+import 'package:starter_uikit/widgets/misc/grouped_row.dart';
 import 'package:starter_uikit/widgets/misc/grouped_rows_card.dart';
 import 'package:starter_uikit/widgets/misc/status_pill.dart';
 
@@ -36,7 +36,7 @@ class ChecklistItemsCard extends StatelessWidget {
 
     return GroupedRowsCard(
       children: [
-        AppListTile(
+        GroupedRow(
           title: localizer.noteKindChecklist,
           trailing: StatusPill(
             label: localizer.noteChecklistProgress(
@@ -47,9 +47,9 @@ class ChecklistItemsCard extends StatelessWidget {
           ),
         ),
         for (final item in note.items) ...[
-          AppListTile(
+          GroupedRow(
             title: item.text,
-            trailing: AppCheckBox(selected: item.isDone, enabled: enabled),
+            trailing: LabeledCheckbox(selected: item.isDone, enabled: enabled),
             onTap: enabled ? () => _toggle(context, item) : null,
           ),
         ],

@@ -24,39 +24,36 @@ class DataModule extends AppModule {
 
   @override
   List<Unregister> get unregisterCallbacks => [
-    unregisterIfRegistered<MockNetworkBehavior>,
-    unregisterIfRegistered<RepositoryCache>,
-    unregisterIfRegistered<ApiClient>,
-    () => unregisterIfRegistered<ApiClient>(
+    sl.unregisterIfRegistered<MockNetworkBehavior>,
+    sl.unregisterIfRegistered<RepositoryCache>,
+    sl.unregisterIfRegistered<ApiClient>,
+    () => sl.unregisterIfRegistered<ApiClient>(
       instanceName: InstanceNames.unauthorized,
     ),
-    () => unregisterIfRegistered<Dio>(
-      disposingFunction: (dio) => dio.close(force: true),
-    ),
-    () => unregisterIfRegistered<Dio>(
+    sl.unregisterIfRegistered<Dio>,
+    () => sl.unregisterIfRegistered<Dio>(
       instanceName: InstanceNames.unauthorized,
-      disposingFunction: (dio) => dio.close(force: true),
     ),
   ];
 
   @override
   void register() {
-    final secureStorage = getIt<FlutterSecureStorage>();
+    final secureStorage = sl<FlutterSecureStorage>();
     final authInterceptor = StoredTokenInterceptor(
       readToken: () => secureStorage.read(key: SecureStorageKeys.jwtTokenKey),
       onMissingToken: () {
-        if (getIt.isRegistered<AuthRepository>()) {
-          unawaited(getIt<AuthRepository>().logout());
+        if (sl.isRegistered<AuthRepository>()) {
+          unawaited(sl<AuthRepository>().logout());
         }
       },
     );
 
     final dioProvider = DioProvider(
       authInterceptor: authInterceptor,
-      logout: () async => getIt.get<AuthRepository>().logout(),
+      logout: () async => sl.get<AuthRepository>().logout(),
     );
 
-    final env = getIt<AppEnvironment>();
+    final env = sl<AppEnvironment>();
 
     final requestLoggerInterceptors = env.showBanner
         ? [RequestLogger.dioInterceptor()]
@@ -74,33 +71,40 @@ class DataModule extends AppModule {
       "the '${env.name}' environment.",
     );
 
-    getIt
+    sl
       // The one place to tune mock latency / failure rate for every twin.
-      ..registerSingleton<MockNetworkBehavior>(const MockNetworkBehavior())
+      ..registerSingleton<MockNetworkBehavior>(
+        () => const MockNetworkBehavior(),
+      )
       // Shared by every repository that caches; emptied on environment switch.
-      ..registerLazySingleton<RepositoryCache>(InMemoryRepositoryCache.new)
+      ..registerSingleton<RepositoryCache>(
+        InMemoryRepositoryCache.new,
+        lazy: true,
+      )
       ..registerSingleton<Dio>(
-        dioProvider.getDio(
+        () => dioProvider.getDio(
           useToken: false,
           extraInterceptors: requestLoggerInterceptors,
         ),
         instanceName: InstanceNames.unauthorized,
+        dispose: (dio) => dio.close(force: true),
       )
       ..registerSingleton<Dio>(
-        dioProvider.getDio(
+        () => dioProvider.getDio(
           useToken: true,
           extraInterceptors: requestLoggerInterceptors,
         ),
+        dispose: (dio) => dio.close(force: true),
       )
       ..registerFactory<ApiClient>(
         () => DioApiClient(
-          dio: getIt<Dio>(instanceName: InstanceNames.unauthorized),
+          dio: sl<Dio>(instanceName: InstanceNames.unauthorized),
           baseUrl: env.baseApiUrl,
         ),
         instanceName: InstanceNames.unauthorized,
       )
       ..registerFactory<ApiClient>(
-        () => DioApiClient(dio: getIt<Dio>(), baseUrl: env.baseApiUrl),
+        () => DioApiClient(dio: sl<Dio>(), baseUrl: env.baseApiUrl),
       );
   }
 }

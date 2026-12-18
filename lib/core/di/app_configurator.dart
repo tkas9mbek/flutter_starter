@@ -51,17 +51,17 @@ class AppConfigurator {
   static Future<void> _applyReconfiguration(
     AppEnvironment newEnvironment,
   ) async {
-    if (getIt.isRegistered<AppEnvironment>()) {
-      final currentEnvironment = getIt<AppEnvironment>();
+    if (sl.isRegistered<AppEnvironment>()) {
+      final currentEnvironment = sl<AppEnvironment>();
 
       if (currentEnvironment == newEnvironment) {
         return;
       }
 
-      await getIt.unregister<AppEnvironment>();
+      await sl.unregister<AppEnvironment>();
     }
 
-    getIt.registerSingleton<AppEnvironment>(newEnvironment);
+    sl.registerSingleton<AppEnvironment>(() => newEnvironment);
 
     final modulesToReregister = _allModules
         .where((module) => module.requiresReconfiguration)
