@@ -180,15 +180,15 @@ should not live in a widget.
 
 **Fix.** Do not fix sizes; let text grow, and change the layout when it gets big.
 
-- **Fixed heights are minimums.** Give a button `minimumSize`, not a `SizedBox(height:)`. `AppBaseButton` does this. Single-line text fields are at least 52 px (`FilledTextFieldDecoration`) and grow with the text.
-- **Stack side-by-side rows.** When `context.hasLargeText` is true, put the value or badge under the title instead of next to it (`AppListTile`, the calendar card).
+- **Fixed heights are minimums.** Give a button `minimumSize`, not a `SizedBox(height:)`. `BaseButton` does this. Single-line text fields are at least 52 px (`FilledTextFieldDecoration`) and grow with the text.
+- **Stack side-by-side rows.** When `context.hasLargeText` is true, put the value or badge under the title instead of next to it (`GroupedRow`, the calendar card).
 - **Clamp small chrome.** Tab labels, the calendar day chips and the time column stay readable at 1.3x and cannot grow with the page: wrap them in `MediaQuery.withClampedTextScaling(maxScaleFactor: 1.3)`.
 - **Let headers wrap.** Use `Wrap` instead of `Row` for a label plus a count.
 - **Debug banners ignore text scale.** They are tools, not content.
 
 Test it by pumping the widget under `MediaQuery(data: MediaQueryData(textScaler: TextScaler.linear(3)), ...)` and checking `tester.takeException()` is null. On a simulator: `xcrun simctl ui booted content_size accessibility-extra-extra-extra-large`, and reset with `large`.
 
-**Where.** `packages/starter_uikit/lib/utils/text/text_scale_context.dart`, `AppListTile`, `BottomNavItem`, `TaskTimelineContentCard`.
+**Where.** `packages/starter_uikit/lib/utils/text/text_scale_context.dart`, `GroupedRow`, `BottomNavItem`, `TaskTimelineContentCard`.
 
 ---
 

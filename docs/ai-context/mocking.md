@@ -12,7 +12,7 @@ Every REST/platform `DataSource` has an offline `Mock*DataSource` twin; `useMock
 | M2 | Layout: `data/mock/mock_<feature>_data_source.dart` + `data/mock/mock_<feature>_scenarios.dart`. Scenarios = canned payloads, sentinel constants, backend-shaped errors — pure data, no DI. |
 | M3 | Every twin method that models a network call starts with `await _network.simulate()`. Never `Future.delayed` in a twin. |
 | M4 | A twin that also serves **non-mock builds** (`MockRemoteConfigDataSource` when Firebase is off) uses `_network.delay()` — wait, never fail at random. |
-| M5 | `MockNetworkBehavior` is a constructor argument, resolved in the module via `getIt<MockNetworkBehavior>()` (registered once in `DataModule` — the single place to tune wait / failure rate). Tests pass `MockNetworkBehavior.instant()`. |
+| M5 | `MockNetworkBehavior` is a constructor argument, resolved in the module via `sl<MockNetworkBehavior>()` (registered once in `DataModule` — the single place to tune wait / failure rate). Tests pass `MockNetworkBehavior.instant()`. |
 | M6 | A failure is an `AppException` subtype carrying the **backend's** text (`ServerException(statusCode: 404, message: 'Task not found')`). Never `UnimplementedError`, never a localized/UI string — the UI decides the copy. |
 | M7 | Sentinel inputs select outcomes (`MockAuthScenarios.wrongOtp`); name them in the scenarios file, no magic literals in the twin. |
 | M8 | Platform twins with no I/O (`MockMessagingDataSource`, `MockPushTokenDataSource`, `MockConnectivityDataSource`, `MockAttachmentPickerDataSource`) skip `simulate()`. |

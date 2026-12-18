@@ -236,7 +236,7 @@ and `FormValidators.*`.
 
 **A naming trap.** Other codebases call every variation point a `*Strategy`, let it take a `BuildContext` and have
 it return widgets. Port the idea, not that shape: here a model returns data or an event, the widget draws it, and
-`getIt` stays out of it (`POLY-6`, `ARCH-4`).
+`sl` stays out of it (`POLY-6`, `ARCH-4`).
 
 ---
 
@@ -247,7 +247,7 @@ most uses); (2) a **static factory from an open input to a closed set** (`AppExc
 `AppEnvironment.fromName`); (3) **environment-dependent creation** — the DI module is the factory,
 `mockOrProd` the only place that knows both implementations. An abstract-factory *class* is not
 needed until several collaborating objects vary together; if it ever is, it lives in `configs/` so
-`getIt` never leaks into BLoCs (`ARCH-4`).
+`sl` never leaks into BLoCs (`ARCH-4`).
 
 ---
 

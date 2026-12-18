@@ -30,9 +30,9 @@
 | ARCH-1 | Severe Violation 🔴 | `package:flutter/*` import in Data or Domain layer `[lint]` | Move Flutter-dependent code to Presentation, or use `package:meta`/`dart:developer` |
 | ARCH-2 | Severe Violation 🔴 | BLoC depends on another BLoC (constructor injection) `[lint]` | Coordinate via `BlocListener` / `MultiBlocListener` in UI, or via route extras |
 | ARCH-3 | Severe Violation 🔴 | Repository depends on a concrete DataSource | Depend on the abstract `*DataSource` interface in `domain/` |
-| ARCH-4 | Severe Violation 🔴 | `GetIt.I` referenced inside Data, Domain, or BLoC `[lint: avoid_getit_outside_ui]` | Constructor inject. `GetIt.I`/`getIt` is allowed only in widgets/screens/routes and DI-module registration closures |
+| ARCH-4 | Severe Violation 🔴 | `sl` referenced inside Data, Domain, or BLoC `[lint: avoid_getit_outside_ui]` | Constructor inject. `sl` is allowed only in widgets/screens/routes and DI-module registration closures |
 | ARCH-5 | Severe Violation 🔴 | UI calls a DataSource directly, skipping Repository (`[lint: ui_skips_data_layer]` catches the `data/` import, not a call through the `domain/` interface) | Route through Repository → AbstractDataSource |
-| ARCH-6 | Severe Violation 🔴 | New feature has no `configs/{feature}_module.dart extends AppModule` | Add the GetIt module and register it in the root injector |
+| ARCH-6 | Severe Violation 🔴 | New feature has no `configs/{feature}_module.dart extends AppModule` | Add the DI module and register it in the root injector |
 | ARCH-7 | Severe Violation 🔴 | Repository made `abstract` `[lint: repository_data_source_roles]` | Repositories are concrete facades. The `abstract` belongs on the DataSource. |
 | ARCH-8 | Mild Violation 🟡 | Repository with 20+ methods | Split per entity / aggregate |
 | ARCH-9 | Mild Violation 🟡 | Manual `try/catch` for cross-cutting concerns inside the repo | Use `RawRepositoryExecutor().withErrorHandling().withRetry()` decorators |
@@ -85,12 +85,12 @@
 | UI-5 | Mild Violation 🟡 | Single widget added to a `children:` list as a literal element | Use spread: `if (cond) ...[Widget()]` even for one |
 | UI-6 | Mild Violation 🟡 | Block body where arrow body fits | Use `=>` (except `build()`, nested callbacks, and `if-case` listener bodies) |
 | UI-7 | Mild Violation 🟡 | `BuildContext` used after `await` without `mounted` check | `if (!context.mounted) return;` after the await |
-| UI-8 | Mild Violation 🟡 | `FormBuilder` / `FormBuilder*` used directly | Use `AppForm` and the `starter_uikit` form widgets (`AppTextField`, `AppDropdownField`, …) |
+| UI-8 | Mild Violation 🟡 | `FormBuilder` / `FormBuilder*` used directly | Use `AppForm` and the `starter_uikit` form widgets (`AppTextField`, `DropdownField`, …) |
 | UI-9 | Mild Violation 🟡 | `build()` widget tree is too deeply nested | Extract deep subtrees into their own widget classes |
 | UI-10 | Severe Violation 🔴 | Shared widget uses raw `Color(0x…)`, `Colors.*` (except `AppColors.transparent`) or a hand-built `TextStyle` | Read from `ThemeProvider` tokens — see `docs/rules/uikit.md` |
 | UI-11 | Mild Violation 🟡 | New/changed `starter_uikit` widget lacks a `packages/starter_uikit/lib/example/` gallery section or a behavior test | Add both (`packages/starter_uikit/test/widgets/<category>/`) |
 | UI-12 | Mild Violation 🟡 | `starter_uikit` widget outside a category folder, feature-specific, several public classes per file, missing `///`, or barrel import | Follow `docs/rules/uikit.md` |
-| UI-13 | Mild Violation 🟡 | Bare `GestureDetector` as a tap target, an icon-only tap without `semanticLabel`, or a disabled control with a no-op `onTap` | `AppTapArea` (or `InkWell` / a Material button); localized `semanticLabel` for icons; `onTap: null` when disabled |
+| UI-13 | Mild Violation 🟡 | Bare `GestureDetector` as a tap target, an icon-only tap without `semanticLabel`, or a disabled control with a no-op `onTap` | `TapArea` (or `InkWell` / a Material button); localized `semanticLabel` for icons; `onTap: null` when disabled |
 
 ---
 

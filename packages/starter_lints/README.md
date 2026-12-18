@@ -37,7 +37,7 @@ Custom lint rules for flutter_starter project.
 | `match_file_name_to_class` | INFO | A file under `lib/` is named after one of its public classes, enums or mixins |
 | `prefer_named_parameters` | INFO | 5+ positional parameters → named parameters (`@override` methods skipped) |
 | `ui_skips_data_layer` | ERROR | A `ui/` file never imports or exports a `data/` file (shared `starter_toolkit/data/exceptions/` exempt) |
-| `avoid_getit_outside_ui` | ERROR | No `getIt`/`GetIt.I`/`GetIt.instance` in `data/`, `domain/`, `model/` or inside a BLoC/Cubit (`configs/`, `di/` exempt) |
+| `avoid_getit_outside_ui` | ERROR | No `sl`/`getIt`/`GetIt.I`/`GetIt.instance` in `data/`, `domain/`, `model/` or inside a BLoC/Cubit (`configs/`, `di/` exempt) |
 | `no_raw_http_calls` | ERROR | No request call on a `package:dio` `Dio` outside `starter_toolkit/lib/data/{client,interceptor}/`, `lib/core/data/` and mock twins — use `ApiClient` |
 | `repository_data_source_roles` | ERROR | `*Repository` is concrete; `*DataSource` is abstract in `domain/` and concrete in `data/` (mock twins skipped) |
 
@@ -440,7 +440,7 @@ A file under `ui/` goes through a BLoC and a domain repository. Importing or exp
 
 ### avoid_getit_outside_ui
 
-`getIt`, `GetIt.I` and `GetIt.instance` are reported in `data/`, `domain/` and `model/` folders and inside a class extending `*Bloc`/`*Cubit`: take the dependency through the constructor there. `configs/` and `di/` modules are exempt.
+`sl`, `getIt`, `GetIt.I` and `GetIt.instance` are reported in `data/`, `domain/` and `model/` folders and inside a class extending `*Bloc`/`*Cubit`: take the dependency through the constructor there. `configs/` and `di/` modules are exempt.
 
 ### no_raw_http_calls
 

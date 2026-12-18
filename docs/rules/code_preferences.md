@@ -15,7 +15,7 @@ Section numbers are cited from other docs (`§ 11`, `§ 14`, `§ 15`) — keep t
 7. [Top-level private consts go right after imports](#top-level-private-consts-go-right-after-imports)
 8. [Feature word leads the widget name](#feature-word-leads-the-widget-name)
 9. [Private classes use a full descriptive name](#private-classes-use-a-full-descriptive-name)
-10. [Terminal status screens use `AppStatusScreen`](#terminal-status-screens-use-appstatusscreen)
+10. [Terminal status screens use `StatusScreen`](#terminal-status-screens-use-appstatusscreen)
 11. [Enum methods live in the enum body](#enum-methods-live-in-the-enum-body)
 12. [Nested status for persistent data](#nested-status-for-persistent-data)
 13. [`@JsonKey(fromJson:, toJson:)` over a hand-written `fromJson`](#jsonkeyfromjson-tojson-over-a-hand-written-fromjson)
@@ -190,13 +190,13 @@ class _TaskListItem extends StatelessWidget { ... }
 
 ---
 
-## Terminal status screens use `AppStatusScreen`
+## Terminal status screens use `StatusScreen`
 
 Full-screen outcome screens — task created/deleted, registration success/expired, startup failure, forced update — are all
-[`AppStatusScreen`](../../packages/starter_uikit/lib/widgets/status/app_status_screen.dart), never a hand-rolled `Scaffold` + circle + `Spacer` column. Fixed layout: bordered 120px icon circle, title, subtitle, full-width primary button, optional secondary button.
+[`StatusScreen`](../../packages/starter_uikit/lib/widgets/status/status_screen.dart), never a hand-rolled `Scaffold` + circle + `Spacer` column. Fixed layout: bordered 120px icon circle, title, subtitle, full-width primary button, optional secondary button.
 
 ```dart
-AppStatusScreen(
+StatusScreen(
   icon: SvgIcon(UiSvgIcons.checkMark, size: 48, color: theme.accent),  // built widget
   title: localizer.taskCreatedTitle,                 // already localized
   subtitle: localizer.taskCreatedSubtitle,
@@ -207,7 +207,7 @@ AppStatusScreen(
 );
 ```
 
-The widget reads only `ThemeProvider`; every string, icon and callback is passed in. That is a hard constraint — it must render standalone (e.g. from a DI-failure fallback shell), so no `Localizer`, `getIt`, `AppRouter`, or BLoC lookups inside it.
+The widget reads only `ThemeProvider`; every string, icon and callback is passed in. That is a hard constraint — it must render standalone (e.g. from a DI-failure fallback shell), so no `Localizer`, `sl`, `AppRouter`, or BLoC lookups inside it.
 
 ---
 

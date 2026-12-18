@@ -359,7 +359,7 @@ smokeCases.forEach((name, build) {
 
 **Grow the table from this repo's reused widgets** — each row guards every screen that embeds the widget. Good candidates beyond the uikit table: `TaskDateGroupCard` (task list), `CalendarHorizontalDatePicker` / `CalendarDatePickerItem` (calendar), `ProfileHeader` / `AboutSettingsSection` (profile), `TaskDetailsContent` (task details). Reserve a separate bespoke-finder test only where the *content* (not just absence of a crash) is the contract — e.g. an empty task list rendering the empty state.
 
-> Don't pump **bloc-driven full screens** (they create their bloc via `getIt`); that needs DI setup for little gain. Their child widgets are covered by the table above, their logic by the bloc test. If you must, register a stub bloc in `getIt` for that test.
+> Don't pump **bloc-driven full screens** (they create their bloc via `sl`); that needs DI setup for little gain. Their child widgets are covered by the table above, their logic by the bloc test. If you must, register a stub bloc in `sl` for that test.
 
 ### 5.6 DI graph smoke (#6) — one test, biggest safety/line *(leave as-is)*
 
@@ -372,19 +372,19 @@ void main() {
     TestWidgetsFlutterBinding.ensureInitialized();
     SharedPreferences.setMockInitialValues({});
     // …stub the flutter_secure_storage method channel the same way
-    await getIt.reset();
+    await sl.reset();
     await AppConfigurator.configure();
   });
 
   test('GetIt-registered blocs resolve', () {
-    expect(getIt<CalendarBloc>(), isA<CalendarBloc>());
-    expect(getIt<TasksListBloc>(), isA<TasksListBloc>());
-    expect(getIt<TasksSearchBloc>(), isA<TasksSearchBloc>());
-    expect(getIt<TaskCreationBloc>(), isA<TaskCreationBloc>());
-    expect(getIt<LoginBloc>(), isA<LoginBloc>());
-    expect(getIt<RegistrationBloc>(), isA<RegistrationBloc>());
-    expect(getIt<OtpBloc>(), isA<OtpBloc>());
-    expect(getIt<UserBloc>(), isA<UserBloc>());
+    expect(sl<CalendarBloc>(), isA<CalendarBloc>());
+    expect(sl<TasksListBloc>(), isA<TasksListBloc>());
+    expect(sl<TasksSearchBloc>(), isA<TasksSearchBloc>());
+    expect(sl<TaskCreationBloc>(), isA<TaskCreationBloc>());
+    expect(sl<LoginBloc>(), isA<LoginBloc>());
+    expect(sl<RegistrationBloc>(), isA<RegistrationBloc>());
+    expect(sl<OtpBloc>(), isA<OtpBloc>());
+    expect(sl<UserBloc>(), isA<UserBloc>());
     // …one line per feature bloc
   });
 }

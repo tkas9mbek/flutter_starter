@@ -8,8 +8,8 @@ The app has two Dio clients: one that sends the token and one that does not. Bot
 
 | Registration | Built with | Use it for |
 |---|---|---|
-| `getIt<ApiClient>()` | `getDio(useToken: true)` | Calls that need a signed-in user |
-| `getIt<ApiClient>(instanceName: InstanceNames.unauthorized)` | `getDio(useToken: false)` | Login, registration and other calls made before sign-in |
+| `sl<ApiClient>()` | `getDio(useToken: true)` | Calls that need a signed-in user |
+| `sl<ApiClient>(instanceName: InstanceNames.unauthorized)` | `getDio(useToken: false)` | Login, registration and other calls made before sign-in |
 
 The feature module picks one when it builds the `Api*DataSource`. See `AuthModule` for both.
 

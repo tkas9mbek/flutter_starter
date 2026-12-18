@@ -20,7 +20,7 @@ Rules tagged `[lint]` are auto-enforced — skip in manual review.
 | ARCH-1 | 🔴 `[lint]` | No Flutter / `dart:ui` in data or domain |
 | ARCH-2 | 🔴 `[lint]` | No BLoC depends on another BLoC |
 | ARCH-3 | 🔴 | Repository depends on **abstract** DataSource |
-| ARCH-4 | 🔴 `[lint]` | `getIt`/`GetIt.I` only in widgets / screens / routes / DI-module registration closures (`avoid_getit_outside_ui`) |
+| ARCH-4 | 🔴 `[lint]` | `sl` only in widgets / screens / routes / DI-module registration closures (`avoid_getit_outside_ui`) |
 | ARCH-5 | 🔴 `[lint]` | UI never calls DataSource directly (`ui_skips_data_layer` flags `data/` imports; a `domain/` DataSource call is still on the reviewer) |
 | ARCH-6 | 🔴 | New feature has `configs/{feature}_module.dart extends AppModule` |
 | ARCH-7 | 🔴 `[lint]` | Repositories are concrete; the abstract is the DataSource (`repository_data_source_roles`) |
@@ -62,7 +62,7 @@ Rules tagged `[lint]` are auto-enforced — skip in manual review.
 |---|---|---|
 | UI-1 | 🔴 | All user-facing strings via `Localizer.of(context)`. Exempt: dev-only teaching strings shown only when `AppEnvironment.showBanner` (Why sheets, Patterns, dev menu) |
 | UI-2 | 🟡 `[lint]` | No hardcoded `Color()` / `Colors.X` outside theme/constants/tokens/converters; no raw palette `AppColors.*` outside `starter_uikit/lib/theme/` (except `transparent`) |
-| UI-3 | 🔴 | Reuse `starter_uikit` widgets before writing your own — rows/cards/status labels compose `AppCard`, `GroupedRowsCard`, `AppListTile`, `StatusPill`, not a feature-local card or tile |
+| UI-3 | 🔴 | Reuse `starter_uikit` widgets before writing your own — rows/cards/status labels compose `BorderedCard`, `GroupedRowsCard`, `GroupedRow`, `StatusPill`, not a feature-local card or tile |
 | UI-4 | 🔴 `[lint]` | No `Widget _buildFoo()` — extract to a class |
 | UI-5 | 🟡 `[lint]` | Spread `if (cond) ...[Widget()]` even for one |
 | UI-6 | 🟡 `[lint]` | `=>` except `build()`, nested callbacks, and `if-case` listener bodies |
@@ -72,7 +72,7 @@ Rules tagged `[lint]` are auto-enforced — skip in manual review.
 | UI-10 | 🔴 | Shared widget takes color/typography only from `ThemeProvider` tokens (role tokens used for their role: `accent`, `errorText`/`successText`, `onStatus`) — no `Color(0x…)`, `Colors.*` (except `AppColors.transparent`), hand-built `TextStyle`; flat design: no shadow/elevation/ripple/tint, radii from `AppRadii` ([uikit.md](../rules/uikit.md)) |
 | UI-11 | 🟡 | New/changed `starter_uikit` widget has a gallery section in `lib/example/` and a behavior test in `packages/starter_uikit/test/widgets/<category>/` |
 | UI-12 | 🟡 | `starter_uikit` widget sits in a category folder, is not feature-specific, one public class per file, 1–3 line `///` summary, no barrel import |
-| UI-13 | 🟡 | Tappable area uses `AppTapArea` (or `InkWell` / a Material button), never a bare `GestureDetector`; icon-only taps pass a localized `semanticLabel`; disabled → `onTap: null` |
+| UI-13 | 🟡 | Tappable area uses `TapArea` (or `InkWell` / a Material button), never a bare `GestureDetector`; icon-only taps pass a localized `semanticLabel`; disabled → `onTap: null` |
 
 ## NAME
 

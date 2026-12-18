@@ -177,7 +177,7 @@ First page and refresh share one private method (`_runQuery`): emit `loading`, f
 `results(data: PaginatedData.fromApi(firstPage), query: query)` or `failure(e)`, unless `state.query` has changed
 since the request started. `refreshed()` re-runs it with
 `state.query` — the UI never re-extracts data from state to retry. Register the BLoC like any other
-(`..registerFactory(() => TasksSearchBloc(getIt<TaskRepository>()))` in `task_module.dart`).
+(`..registerFactory(() => TasksSearchBloc(sl<TaskRepository>()))` in `task_module.dart`).
 
 For a Shape A list the handler is the same with `successState.copyWith(...)` instead of `status.copyWith(...)`. Add
 `with RefreshableBloc` for pull-to-refresh and copy `_onRefreshed` / `close()` from `TasksListBloc` (its `close()` also cancels the `TaskRepository.changes` subscription that adds `.refreshed()` after a create or delete; see [common_problems.md](common_problems.md#2-other-screens-show-old-data)):
@@ -259,7 +259,7 @@ return PaginatedListView<Task>(
   status: loadMoreState,
   onLoadMore: () => context.read<TasksSearchBloc>().add(const TasksSearchEvent.loadMoreRequested()),
   exception: loadMoreException,   // the list draws the error and the retry
-  itemBuilder: (context, task, index) => AppCard(child: TaskListItemTile(task: task)),
+  itemBuilder: (context, task, index) => BorderedCard(child: TaskListItemTile(task: task)),
 );
 ```
 

@@ -86,7 +86,7 @@ class ProfileRepository {
       maxAttempts: 3,
       retryDelay: const Duration(seconds: 2),
     ),
-    getIt<ProfileDataSource>(),
+    sl<ProfileDataSource>(),
   ),
 )
 ```
@@ -137,7 +137,7 @@ class NoteRepository {
       retryDelay: const Duration(seconds: 2),
     ),
     writeExecutor: base,
-    dataSource: getIt<NoteDataSource>(),
+    dataSource: sl<NoteDataSource>(),
     // …
   );
 })
@@ -282,16 +282,16 @@ RepositoryExecutor withLogging(Logger logger) {
 }
 ```
 
-Compose it in the module closure — the closure has `getIt` in scope, so the
+Compose it in the module closure — the closure has `sl` in scope, so the
 repository never holds a `Logger` just to build a decorator:
 
 ```dart
 ..registerLazySingleton(() {
   final base = const RawRepositoryExecutor()
       .withErrorHandling()
-      .withLogging(getIt<Logger>());
+      .withLogging(sl<Logger>());
 
-  return TaskRepository(base, getIt<TaskDataSource>());
+  return TaskRepository(base, sl<TaskDataSource>());
 })
 ```
 
@@ -386,9 +386,9 @@ RepositoryExecutor withCircuitBreaker(CircuitBreaker breaker) {
 ..registerLazySingleton(() {
   final base = const RawRepositoryExecutor()
       .withErrorHandling()
-      .withCircuitBreaker(getIt<CircuitBreaker>());
+      .withCircuitBreaker(sl<CircuitBreaker>());
 
-  return ProfileRepository(base, getIt<ProfileDataSource>());
+  return ProfileRepository(base, sl<ProfileDataSource>());
 })
 ```
 
@@ -411,7 +411,7 @@ register it as a singleton, and inject it into the repositories that need it.
 - [ ] No mutable fields on the decorator (state → DI singleton, Bucket B).
 - [ ] Extension method added in `repository_executor_extensions.dart`,
       returning the base `RepositoryExecutor` type.
-- [ ] No new getIt registrations for executors themselves (only for Bucket B
+- [ ] No new sl registrations for executors themselves (only for Bucket B
       state objects and Bucket C collaborators).
 
 ---

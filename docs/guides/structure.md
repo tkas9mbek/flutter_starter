@@ -46,7 +46,7 @@ lib/core/
 ├── dev_tools/            # Hidden dev menu
 ├── di/                   # DI modules, mockOrProd
 ├── environment/          # AppEnvironment (mock/dev/prod), switcher and banner
-├── global/               # Constants, storage keys, getIt
+├── global/               # Constants, storage keys, sl
 ├── notifications/        # Push: setup (configs/), tap resolver (domain/), gate (ui/gate/widget/), data sources
 ├── preferences/          # Theme and language choice
 ├── remote_config/        # Firebase/asset-backed remote config (BLoC in ui/config/bloc/)
@@ -184,7 +184,7 @@ packages/starter_uikit/lib/
 ├── resources/        # Spider-generated asset refs (UiSvgIcons, Images, fonts)
 ├── theme/            # AppColors (palette), AppTheme (role tokens), AppRadii, AppTextStyles, ThemeProvider
 ├── utils/            # ExceptionUiMapper (+ decorator), form/image/text-scale helpers
-└── widgets/          # app_bar/, bottom/, button/, dialogs/, external/, form/, media/, misc/ (AppCard, GroupedRowsCard, AppListTile, StatusPill, …), screen/, size/, status/, text/
+└── widgets/          # app_bar/, bottom/, button/, dialogs/, external/, form/, media/, misc/ (BorderedCard, GroupedRowsCard, GroupedRow, StatusPill, …), screen/, size/, status/, text/
 ```
 
 **Use when**: Used in 3+ features, generic, no feature logic

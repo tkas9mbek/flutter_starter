@@ -62,7 +62,7 @@ smokeCases.forEach((name, build) => testWidgets('$name builds', (t) async {
 }));
 ```
 
-Don't pump bloc-driven full screens (they use `getIt`) — cover child widgets + the bloc test.
+Don't pump bloc-driven full screens (they use `sl`) — cover child widgets + the bloc test.
 
 ## Real blocs inside `testWidgets`
 
@@ -135,9 +135,9 @@ Void endpoints (`logout`): `when(() => client.requestVoid(method: HttpMethod.pos
 
 ```dart
 SharedPreferences.setMockInitialValues({});   // + stub secure-storage channel
-await getIt.reset();
+await sl.reset();
 await AppConfigurator.configure();
-expect(getIt<TasksListBloc>(), isA<TasksListBloc>());   // one line per feature bloc (test/core/di_graph_test.dart)
+expect(sl<TasksListBloc>(), isA<TasksListBloc>());   // one line per feature bloc (test/core/di_graph_test.dart)
 ```
 
 ```bash
