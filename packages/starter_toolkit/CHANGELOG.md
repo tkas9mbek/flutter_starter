@@ -2,6 +2,11 @@
 
 All notable changes to starter_toolkit will be documented in this file.
 
+## [3.4.0] - 2026-12-18
+
+### Changed
+- **Breaking:** `Debouncer` moved from `utils/debouncer.dart` to `utils/form/debouncer.dart`
+
 ## [3.3.0] - 2026-12-14
 
 Data-layer and helper fixes, upload progress and cleartext blocking. Contains breaking changes.

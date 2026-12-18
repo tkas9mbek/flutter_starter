@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.4.0] - 2026-12-18
+
+Dependency lookups go through a `ServiceLocator`, every BLoC is two files, and the `starter_uikit` widgets lose the generic `App` prefix. Contains breaking changes.
+
+### Added
+- `ServiceLocator` (`lib/core/di/service_locator.dart`) and its `GetItServiceLocator`, the only file that imports `get_it`; the global `sl` replaces `getIt`
+  - `registerSingleton(create, {lazy, instanceName, dispose})`, `registerFactory`, `registerSingletonAsync` with `getAsync` and `allReady`, `unregister`, `unregisterIfRegistered` and `reset`
+  - `dispose` is passed where the instance is registered and runs on `unregister` and `reset`, so each owner closes its own streams and clients
+- Tests for `GetItServiceLocator` in `test/core/di/`
+
+### Changed
+- **Breaking:** `getIt` is now `sl` (`sl<Dio>()`, `sl.isRegistered<T>()`); `registerSingleton` takes a builder instead of an instance, and `registerLazySingleton` is `registerSingleton(..., lazy: true)`
+- **Breaking:** `AppModule.unregisterIfRegistered` is removed; module callbacks are tear-offs of `sl.unregisterIfRegistered<T>`, and the `disposingFunction` moved to the registration as `dispose`
+- Every BLoC is two files, `*_bloc.dart` plus `*_event_state.dart`; `UserBloc`, `LoginBloc`, `RegistrationBloc`, `AuthBloc`, `CalendarBloc`, `TaskDeleteBloc` and `TasksListBloc` no longer keep their events and states in the bloc file
+- The app uses the renamed `starter_uikit` widgets and the moved `Debouncer`
+- The service locator and BLoC docs describe `sl`, `dispose` and the two-file rule
+
 ## [3.3.0] - 2026-12-13
 
 ### Added

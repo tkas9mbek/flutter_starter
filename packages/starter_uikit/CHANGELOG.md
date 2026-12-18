@@ -2,6 +2,20 @@
 
 All notable changes to starter_uikit will be documented in this file.
 
+## [3.4.0] - 2026-12-18
+
+Widget names say what they are instead of carrying the generic `App` prefix. Contains breaking changes.
+
+### Changed
+- **Breaking:** widgets are renamed, and so are their files (`app_card.dart` → `bordered_card.dart`), so every import changes:
+  - Buttons: `AppAddButton` → `AddButton`, `AppBaseButton` → `BaseButton`
+  - Fields: `AppDropdownField` → `DropdownField`, `AppDatePickerField` → `DatePickerField`, `AppTimePickerField` → `TimePickerField`, `AppCheckboxField` → `CheckboxField`, `AppCheckboxGroup` → `CheckboxGroupField`, `AppRadioGroup` → `RadioGroupField`
+  - `AppCheckBox` → `LabeledCheckbox`
+  - Surfaces: `AppCard` → `BorderedCard`, `AppListTile` → `GroupedRow`
+  - `AppTapArea` → `TapArea`, `AppStatusScreen` → `StatusScreen`, `AppBottomNavBar` → `BottomNavBar`
+  - Skeletons: `AppShimmer` → `SkeletonLoader`, `AppShimmerBox` → `SkeletonBox`, `AppShimmerCircle` → `SkeletonCircle`, `AppShimmerText` → `SkeletonText`, `AppShimmerMode` → `SkeletonMode` (`shimmer` already exports a `Shimmer`)
+- Kept as they are: `AppElevatedButton`, `AppOutlinedButton`, `AppTextField`, `AppCupertinoDatePicker`, `AppForm`, `AppBarBackButton`, `AppBarContent` and the theme classes `AppTheme`, `AppColors`, `AppTextStyles`, `AppRadii`
+
 ## [3.3.0] - 2026-12-14
 
 Accessibility, large-text and form field fixes on top of 3.2.0. One public method was removed.
