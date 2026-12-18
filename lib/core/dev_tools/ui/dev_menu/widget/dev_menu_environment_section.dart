@@ -8,7 +8,7 @@ import 'package:starter/core/environment/ui/switcher/bloc/environment_cubit.dart
 import 'package:starter_toolkit/data/exceptions/app_exception.dart';
 import 'package:starter_uikit/widgets/dialogs/bottom_sheet_screen.dart';
 import 'package:starter_uikit/widgets/dialogs/dropdown_bottom_sheet.dart';
-import 'package:starter_uikit/widgets/misc/app_list_tile.dart';
+import 'package:starter_uikit/widgets/misc/grouped_row.dart';
 import 'package:starter_uikit/widgets/status/notification_snack_bar.dart';
 
 class DevMenuEnvironmentSection extends StatelessWidget {
@@ -73,7 +73,7 @@ class DevMenuEnvironmentSection extends StatelessWidget {
       builder: (context, env) => DevMenuSection(
         title: 'Environment',
         children: [
-          AppListTile(
+          GroupedRow(
             title: env.name,
             subtitle: env.baseApiUrl,
             onTap: () => openEnvironmentSettings(context),

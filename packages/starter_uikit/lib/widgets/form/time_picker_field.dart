@@ -12,9 +12,9 @@ import 'package:starter_uikit/widgets/form/decoration/filled_text_field_decorati
 import 'package:starter_uikit/widgets/form/decoration/text_field_decoration.dart';
 
 /// FormBuilder field that picks a [TimeOfDay] via [TimePickerBottomSheet];
-/// the time-of-day counterpart to `AppDatePickerField`.
-class AppTimePickerField extends StatefulWidget {
-  const AppTimePickerField({
+/// the time-of-day counterpart to `DatePickerField`.
+class TimePickerField extends StatefulWidget {
+  const TimePickerField({
     required this.name,
     this.decoration = const FilledTextFieldDecoration(),
     this.enabled = true,
@@ -46,10 +46,10 @@ class AppTimePickerField extends StatefulWidget {
   final bool enabled;
 
   @override
-  State<AppTimePickerField> createState() => _AppTimePickerFieldState();
+  State<TimePickerField> createState() => _TimePickerFieldState();
 }
 
-class _AppTimePickerFieldState extends State<AppTimePickerField> {
+class _TimePickerFieldState extends State<TimePickerField> {
   late final childName = '_${widget.name}';
 
   FormBuilderFieldState<FormBuilderField, dynamic>? textController;

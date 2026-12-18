@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:starter/features/task/ui/common/widget/task_tile_skeleton.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
 import 'package:starter_uikit/widgets/misc/grouped_rows_card.dart';
-import 'package:starter_uikit/widgets/status/app_shimmer.dart';
+import 'package:starter_uikit/widgets/status/skeleton_loader.dart';
 
 // Mirrors TaskDateGroupCard: a date header over a grouped card of task rows.
 class TasksListLoadingSkeleton extends StatelessWidget {
@@ -23,18 +23,15 @@ class TasksListLoadingSkeleton extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: AppShimmer(
-                child: AppShimmerText(
-                  width: 120,
-                  style: textStyles.mediumBody13,
-                ),
+              child: SkeletonLoader(
+                child: SkeletonText(width: 120, style: textStyles.mediumBody13),
               ),
             ),
             // Shimmer per row so the card border and dividers stay unmasked.
             const GroupedRowsCard(
               children: [
-                AppShimmer(child: TaskTileSkeleton()),
-                AppShimmer(child: TaskTileSkeleton()),
+                SkeletonLoader(child: TaskTileSkeleton()),
+                SkeletonLoader(child: TaskTileSkeleton()),
               ],
             ),
           ],

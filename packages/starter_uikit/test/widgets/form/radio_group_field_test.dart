@@ -1,19 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:starter_uikit/widgets/form/app_radio_group.dart';
-import 'package:starter_uikit/widgets/misc/app_card.dart';
+import 'package:starter_uikit/widgets/form/radio_group_field.dart';
+import 'package:starter_uikit/widgets/misc/bordered_card.dart';
 
 import '../../support/pump_app.dart';
 
 void main() {
   bool isSelected(WidgetTester tester, String label) => tester
-      .widget<AppCard>(
-        find.ancestor(of: find.text(label), matching: find.byType(AppCard)),
+      .widget<BorderedCard>(
+        find.ancestor(
+          of: find.text(label),
+          matching: find.byType(BorderedCard),
+        ),
       )
       .selected;
 
-  group('AppRadioGroup', () {
+  group('RadioGroupField', () {
     testWidgets('tapping a row selects it and reports onChanged', (
       tester,
     ) async {
@@ -23,7 +26,7 @@ void main() {
       await tester.pumpApp(
         FormBuilder(
           key: formKey,
-          child: AppRadioGroup<String>(
+          child: RadioGroupField<String>(
             name: 'choice',
             options: const ['a', 'b'],
             selected: 'a',
@@ -51,7 +54,7 @@ void main() {
       await tester.pumpApp(
         FormBuilder(
           key: formKey,
-          child: AppRadioGroup<String>(
+          child: RadioGroupField<String>(
             name: 'choice',
             options: const ['a', 'b'],
             validator: (value) => value == null ? 'Pick one' : null,

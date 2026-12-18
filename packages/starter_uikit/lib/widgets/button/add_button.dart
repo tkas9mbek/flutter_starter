@@ -4,12 +4,8 @@ import 'package:starter_uikit/theme/theme_provider.dart';
 import 'package:starter_uikit/widgets/media/svg_icon.dart';
 
 /// Flat floating "+" button on a `primary` fill, with a localized [tooltip] for long press and screen readers.
-class AppAddButton extends StatelessWidget {
-  const AppAddButton({
-    required this.tooltip,
-    required this.onPressed,
-    super.key,
-  });
+class AddButton extends StatelessWidget {
+  const AddButton({required this.tooltip, required this.onPressed, super.key});
 
   final String tooltip;
   final VoidCallback? onPressed;

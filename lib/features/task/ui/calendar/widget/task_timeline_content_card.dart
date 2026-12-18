@@ -5,7 +5,7 @@ import 'package:starter/features/task/model/task.dart';
 import 'package:starter/features/task/ui/common/widget/task_status_pill.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
 import 'package:starter_uikit/utils/text/text_scale_context.dart';
-import 'package:starter_uikit/widgets/misc/app_card.dart';
+import 'package:starter_uikit/widgets/misc/bordered_card.dart';
 
 class TaskTimelineContentCard extends StatelessWidget {
   const TaskTimelineContentCard({required this.task, super.key});
@@ -17,7 +17,7 @@ class TaskTimelineContentCard extends StatelessWidget {
     final theme = ThemeProvider.of(context).theme;
     final textStyles = ThemeProvider.of(context).textStyles;
 
-    return AppCard(
+    return BorderedCard(
       padding: const EdgeInsets.all(16),
       onTap: () => context.router.push(TaskDetailsRoute(task: task)),
       child: Column(

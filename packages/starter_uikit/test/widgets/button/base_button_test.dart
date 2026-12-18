@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:starter_uikit/theme/app_text_styles.dart';
 import 'package:starter_uikit/theme/app_theme.dart';
-import 'package:starter_uikit/widgets/button/app_base_button.dart';
+import 'package:starter_uikit/widgets/button/base_button.dart';
 import 'package:starter_uikit/widgets/status/custom_circular_progress_indicator.dart';
 
 import '../../support/pump_app.dart';
@@ -19,7 +19,7 @@ void main() {
     bool handlesDisabledPress = true,
     Widget? icon,
     TextDirection iconDirection = TextDirection.ltr,
-  }) => AppBaseButton(
+  }) => BaseButton(
     text: 'Pay',
     backgroundColor: theme.primary,
     textColor: theme.onPrimary,
@@ -41,7 +41,7 @@ void main() {
   ElevatedButton materialButton(WidgetTester tester) =>
       tester.widget<ElevatedButton>(find.byType(ElevatedButton));
 
-  group('AppBaseButton', () {
+  group('BaseButton', () {
     testWidgets('fires onPressed and onLongPressed while active', (
       tester,
     ) async {
@@ -66,8 +66,8 @@ void main() {
       tester,
     ) async {
       await tester.pumpApp(buildButton(loading: true), settle: false);
-      await tester.tap(find.byType(AppBaseButton));
-      await tester.longPress(find.byType(AppBaseButton));
+      await tester.tap(find.byType(BaseButton));
+      await tester.longPress(find.byType(BaseButton));
 
       expect(find.text('Pay'), findsNothing);
       expect(find.byType(CustomCircularProgressIndicator), findsOneWidget);
@@ -117,7 +117,7 @@ void main() {
           child: Center(
             child: SizedBox(
               width: 120,
-              child: AppBaseButton(
+              child: BaseButton(
                 text: 'Confirm and continue to payment',
                 backgroundColor: theme.primary,
                 textColor: theme.onPrimary,

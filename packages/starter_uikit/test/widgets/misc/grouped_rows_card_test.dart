@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:starter_uikit/widgets/misc/app_list_tile.dart';
+import 'package:starter_uikit/widgets/misc/grouped_row.dart';
 import 'package:starter_uikit/widgets/misc/grouped_rows_card.dart';
 import 'package:starter_uikit/widgets/misc/thin_horizontal_divider.dart';
 
@@ -10,9 +10,9 @@ void main() => group('GroupedRowsCard', () {
     await tester.pumpApp(
       const GroupedRowsCard(
         children: [
-          AppListTile(title: 'First'),
-          AppListTile(title: 'Second'),
-          AppListTile(title: 'Third'),
+          GroupedRow(title: 'First'),
+          GroupedRow(title: 'Second'),
+          GroupedRow(title: 'Third'),
         ],
       ),
     );
@@ -28,8 +28,8 @@ void main() => group('GroupedRowsCard', () {
     await tester.pumpApp(
       GroupedRowsCard(
         children: [
-          AppListTile(title: 'First', onTap: () => tapped.add('First')),
-          AppListTile(title: 'Second', onTap: () => tapped.add('Second')),
+          GroupedRow(title: 'First', onTap: () => tapped.add('First')),
+          GroupedRow(title: 'Second', onTap: () => tapped.add('Second')),
         ],
       ),
     );

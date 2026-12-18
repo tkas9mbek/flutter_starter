@@ -7,18 +7,18 @@ import 'package:starter_uikit/resources/resources.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
 import 'package:starter_uikit/widgets/app_bar/title_app_bar.dart';
 import 'package:starter_uikit/widgets/button/app_elevated_button.dart';
-import 'package:starter_uikit/widgets/form/app_checkbox_field.dart';
-import 'package:starter_uikit/widgets/form/app_checkbox_group.dart';
-import 'package:starter_uikit/widgets/form/app_date_picker_field.dart';
-import 'package:starter_uikit/widgets/form/app_dropdown_field.dart';
 import 'package:starter_uikit/widgets/form/app_form.dart';
-import 'package:starter_uikit/widgets/form/app_radio_group.dart';
 import 'package:starter_uikit/widgets/form/app_text_field.dart';
-import 'package:starter_uikit/widgets/form/app_time_picker_field.dart';
+import 'package:starter_uikit/widgets/form/checkbox_field.dart';
+import 'package:starter_uikit/widgets/form/checkbox_group_field.dart';
 import 'package:starter_uikit/widgets/form/controller_text_field.dart';
 import 'package:starter_uikit/widgets/form/country/country_code.dart';
 import 'package:starter_uikit/widgets/form/country/country_code_field.dart';
+import 'package:starter_uikit/widgets/form/date_picker_field.dart';
+import 'package:starter_uikit/widgets/form/dropdown_field.dart';
 import 'package:starter_uikit/widgets/form/otp_code_field.dart';
+import 'package:starter_uikit/widgets/form/radio_group_field.dart';
+import 'package:starter_uikit/widgets/form/time_picker_field.dart';
 import 'package:starter_uikit/widgets/media/svg_icon.dart';
 
 const _options = ['option1', 'option2', 'option3'];
@@ -235,7 +235,7 @@ class _PickerFieldsSection extends StatelessWidget {
     return ExampleSection(
       title: '${localizer.dropdownField} / ${localizer.datePickerField}',
       children: [
-        AppDropdownField<String>(
+        DropdownField<String>(
           name: 'dropdown_field',
           label: localizer.dropdownField,
           hint: localizer.selectOption,
@@ -243,7 +243,7 @@ class _PickerFieldsSection extends StatelessWidget {
           required: true,
           optionLabelBuilder: (value) => _optionLabel(context, value),
         ),
-        AppDropdownField<String>(
+        DropdownField<String>(
           name: 'dropdown_disabled',
           label: 'Disabled',
           options: _options,
@@ -251,19 +251,19 @@ class _PickerFieldsSection extends StatelessWidget {
           enabled: false,
           optionLabelBuilder: (value) => _optionLabel(context, value),
         ),
-        AppDatePickerField(
+        DatePickerField(
           name: 'date_field',
           label: localizer.datePickerField,
           minDate: DateTime(1900),
           maxDate: DateTime.now(),
         ),
-        const AppDatePickerField(
+        const DatePickerField(
           name: 'date_disabled',
           label: 'Disabled date',
           enabled: false,
         ),
-        const AppTimePickerField(name: 'time_field', label: 'Time'),
-        const AppTimePickerField(
+        const TimePickerField(name: 'time_field', label: 'Time'),
+        const TimePickerField(
           name: 'time_disabled',
           label: 'Disabled time',
           enabled: false,
@@ -283,29 +283,29 @@ class _SelectionSection extends StatelessWidget {
     return ExampleSection(
       title: localizer.checkboxField,
       children: [
-        AppCheckboxField(
+        CheckboxField(
           name: 'checkbox_field',
           label: localizer.agreeToTerms,
           hideErrorText: false,
           validator: (value) => value == true ? null : 'Required',
         ),
-        const AppCheckboxField(
+        const CheckboxField(
           name: 'checkbox_disabled',
           label: 'Disabled, checked',
           enabled: false,
         ),
-        AppCheckboxGroup<String>(
+        CheckboxGroupField<String>(
           name: 'checkbox_group',
           options: _options.toSet(),
           optionLabelBuilder: (value) => _optionLabel(context, value),
         ),
-        AppCheckboxGroup<String>(
+        CheckboxGroupField<String>(
           name: 'checkbox_group_disabled',
           options: _options.toSet(),
           enabled: false,
           optionLabelBuilder: (value) => _optionLabel(context, value),
         ),
-        AppRadioGroup<String>(
+        RadioGroupField<String>(
           name: 'radio_group',
           options: _options,
           selected: _options.first,

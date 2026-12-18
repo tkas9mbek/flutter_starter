@@ -8,8 +8,8 @@ import 'package:starter_uikit/resources/resources.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
 import 'package:starter_uikit/widgets/app_bar/title_app_bar.dart';
 import 'package:starter_uikit/widgets/media/svg_icon.dart';
-import 'package:starter_uikit/widgets/misc/app_card.dart';
-import 'package:starter_uikit/widgets/misc/app_list_tile.dart';
+import 'package:starter_uikit/widgets/misc/bordered_card.dart';
+import 'package:starter_uikit/widgets/misc/grouped_row.dart';
 import 'package:starter_uikit/widgets/screen/paginated_list_view.dart';
 
 /// **INTERNAL USE ONLY**: Demonstrates [PaginatedListView] driven by
@@ -110,8 +110,8 @@ class _PaginationExampleScreenState extends State<PaginationExampleScreen> {
         padding: const EdgeInsets.all(16),
         separator: const SizedBox(height: 8),
         exception: _loadMoreException,
-        itemBuilder: (context, item, index) => AppCard(
-          child: AppListTile(
+        itemBuilder: (context, item, index) => BorderedCard(
+          child: GroupedRow(
             title: localizer.paginationItem(item),
             subtitle: _data.reachedEnd && index == _data.length - 1
                 ? localizer.endReached

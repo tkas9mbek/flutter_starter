@@ -3,7 +3,7 @@ import 'package:starter_uikit/l10n/generated/l10n.dart';
 import 'package:starter_uikit/resources/resources.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
 import 'package:starter_uikit/widgets/media/svg_icon.dart';
-import 'package:starter_uikit/widgets/misc/app_tap_area.dart';
+import 'package:starter_uikit/widgets/misc/tap_area.dart';
 import 'package:starter_uikit/widgets/status/custom_circular_progress_indicator.dart';
 
 /// Trailing slots of the uikit text fields: one of loading indicator, custom
@@ -47,7 +47,7 @@ class FieldTrailingContent extends StatelessWidget {
           suffix!,
         ] else if (hasClearButton) ...[
           const SizedBox(width: 12),
-          AppTapArea(
+          TapArea(
             onTap: onCleared,
             semanticLabel: UikitLocalizer.of(context).clearField,
             child: SvgIcon(
@@ -58,7 +58,7 @@ class FieldTrailingContent extends StatelessWidget {
           ),
         ] else if (canObscureText) ...[
           const SizedBox(width: 12),
-          AppTapArea(
+          TapArea(
             onTap: onObscureToggled,
             semanticLabel: UikitLocalizer.of(context).togglePasswordVisibility,
             child: SvgIcon(

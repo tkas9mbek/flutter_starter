@@ -9,7 +9,7 @@ import 'package:starter/features/note/ui/details/bloc/note_details_bloc.dart';
 import 'package:starter/features/note/ui/details/widget/checklist_items_card.dart';
 import 'package:starter/features/note/ui/details/widget/note_actions_bar.dart';
 import 'package:starter/features/note/ui/details/widget/note_details_body.dart';
-import 'package:starter_uikit/widgets/misc/app_list_tile.dart';
+import 'package:starter_uikit/widgets/misc/grouped_row.dart';
 
 import '../../../support/pump.dart';
 import '../model/note_mock_models.dart';
@@ -109,7 +109,7 @@ void main() {
 
             expect(
               tester
-                  .widgetList<AppListTile>(find.byType(AppListTile))
+                  .widgetList<GroupedRow>(find.byType(GroupedRow))
                   .map((tile) => tile.title),
               labels,
             );
@@ -193,7 +193,7 @@ void main() {
 
       expect(
         tester
-            .widgetList<AppListTile>(find.byType(AppListTile))
+            .widgetList<GroupedRow>(find.byType(GroupedRow))
             .map((tile) => tile.onTap),
         everyElement(isNull),
       );

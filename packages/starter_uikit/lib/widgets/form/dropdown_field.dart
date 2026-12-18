@@ -15,8 +15,8 @@ import 'package:starter_uikit/widgets/media/svg_icon.dart';
 /// FormBuilder-backed single-select field shown as a read-only [AppTextField]
 /// with a chevron suffix; tapping opens a [DropdownBottomSheet] with
 /// [options] labelled via [optionLabelBuilder].
-class AppDropdownField<T extends Object> extends StatefulWidget {
-  const AppDropdownField({
+class DropdownField<T extends Object> extends StatefulWidget {
+  const DropdownField({
     required this.options,
     required this.name,
     this.decoration = const FilledTextFieldDecoration(),
@@ -52,11 +52,10 @@ class AppDropdownField<T extends Object> extends StatefulWidget {
   final bool colorLabelOnError;
 
   @override
-  State<AppDropdownField<T>> createState() => _AppDropdownFieldState<T>();
+  State<DropdownField<T>> createState() => _DropdownFieldState<T>();
 }
 
-class _AppDropdownFieldState<T extends Object>
-    extends State<AppDropdownField<T>> {
+class _DropdownFieldState<T extends Object> extends State<DropdownField<T>> {
   late final textFieldName = '${widget.name}_text';
 
   FormBuilderFieldState<FormBuilderField, dynamic>? controller;

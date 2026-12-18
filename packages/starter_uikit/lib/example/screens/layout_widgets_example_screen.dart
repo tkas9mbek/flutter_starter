@@ -9,12 +9,12 @@ import 'package:starter_uikit/l10n/generated/l10n.dart';
 import 'package:starter_uikit/resources/resources.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
 import 'package:starter_uikit/widgets/app_bar/title_app_bar.dart';
-import 'package:starter_uikit/widgets/bottom/app_bottom_nav_bar.dart';
+import 'package:starter_uikit/widgets/bottom/bottom_nav_bar.dart';
 import 'package:starter_uikit/widgets/bottom/bottom_nav_item.dart';
 import 'package:starter_uikit/widgets/button/app_outlined_button.dart';
 import 'package:starter_uikit/widgets/form/controller_text_field.dart';
-import 'package:starter_uikit/widgets/misc/app_card.dart';
-import 'package:starter_uikit/widgets/misc/app_list_tile.dart';
+import 'package:starter_uikit/widgets/misc/bordered_card.dart';
+import 'package:starter_uikit/widgets/misc/grouped_row.dart';
 import 'package:starter_uikit/widgets/misc/input_accessory_view_wrapper.dart';
 import 'package:starter_uikit/widgets/misc/unfocus_area.dart';
 import 'package:starter_uikit/widgets/screen/multi_bloc_refresh_indicator.dart';
@@ -40,7 +40,7 @@ class LayoutWidgetsExampleScreen extends StatelessWidget {
             padding: const EdgeInsets.all(16),
             children: const [
               ExampleSection(
-                title: 'AppBottomNavBar · BottomNavItem',
+                title: 'BottomNavBar · BottomNavItem',
                 children: [_NavBarDemo()],
               ),
               ExampleSection(
@@ -58,7 +58,7 @@ class LayoutWidgetsExampleScreen extends StatelessWidget {
               ExampleSection(
                 title: 'SafeVerticalBox',
                 children: [
-                  AppCard(
+                  BorderedCard(
                     child: Column(
                       children: [
                         SafeVerticalBox(height: 8, top: true),
@@ -99,8 +99,8 @@ class _NavBarDemoState extends State<_NavBarDemo> {
 
   @override
   Widget build(BuildContext context) {
-    return AppCard(
-      child: AppBottomNavBar(
+    return BorderedCard(
+      child: BottomNavBar(
         children: [
           for (final (index, (icon, title)) in _destinations.indexed) ...[
             BottomNavItem(
@@ -180,7 +180,7 @@ class _RefreshDemoState extends State<_RefreshDemo> {
 
   @override
   Widget build(BuildContext context) {
-    return AppCard(
+    return BorderedCard(
       child: SizedBox(
         height: 120,
         child: MultiBlocRefreshIndicator(
@@ -219,7 +219,7 @@ class _SliverListDemo extends StatelessWidget {
             status: BlocLoadState.loaded,
             onLoadMore: () {},
             itemBuilder: (context, item, index) =>
-                AppListTile(title: 'Sliver row $item'),
+                GroupedRow(title: 'Sliver row $item'),
           ),
         ],
       ),

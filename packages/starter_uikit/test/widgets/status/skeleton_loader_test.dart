@@ -4,7 +4,7 @@ import 'package:shimmer/shimmer.dart';
 import 'package:starter_uikit/theme/app_radii.dart';
 import 'package:starter_uikit/theme/app_text_styles.dart';
 import 'package:starter_uikit/theme/app_theme.dart';
-import 'package:starter_uikit/widgets/status/app_shimmer.dart';
+import 'package:starter_uikit/widgets/status/skeleton_loader.dart';
 
 import '../../support/pump_app.dart';
 
@@ -22,16 +22,16 @@ void main() {
               .decoration!
           as BoxDecoration;
 
-  group('AppShimmer', () {
+  group('SkeletonLoader', () {
     testWidgets('animated mode runs one themed shimmer for the group', (
       tester,
     ) async {
       await tester.pumpApp(
-        const AppShimmer(
+        const SkeletonLoader(
           child: Column(
             children: [
-              AppShimmerBox(width: 100, height: 20),
-              AppShimmerCircle(size: 40),
+              SkeletonBox(width: 100, height: 20),
+              SkeletonCircle(size: 40),
             ],
           ),
         ),
@@ -50,7 +50,7 @@ void main() {
       tester,
     ) async {
       await tester.pumpApp(
-        const AppShimmer(mode: AppShimmerMode.static, child: AppShimmerText()),
+        const SkeletonLoader(mode: SkeletonMode.static, child: SkeletonText()),
       );
 
       expect(tester.widget<Shimmer>(find.byType(Shimmer)).enabled, isFalse);
@@ -60,7 +60,7 @@ void main() {
       tester,
     ) async {
       await tester.pumpApp(
-        const AppShimmer(mode: AppShimmerMode.disabled, child: Text('real')),
+        const SkeletonLoader(mode: SkeletonMode.disabled, child: Text('real')),
       );
 
       expect(find.byType(Shimmer), findsNothing);
@@ -72,7 +72,7 @@ void main() {
         Builder(
           builder: (context) => MediaQuery(
             data: MediaQuery.of(context).copyWith(disableAnimations: true),
-            child: const AppShimmer(child: AppShimmerText()),
+            child: const SkeletonLoader(child: SkeletonText()),
           ),
         ),
       );
@@ -90,7 +90,7 @@ void main() {
       );
 
       await tester.pumpApp(
-        const AppShimmer(child: AppShimmerText()),
+        const SkeletonLoader(child: SkeletonText()),
         settle: false,
       );
 
@@ -106,35 +106,35 @@ void main() {
     });
   });
 
-  group('AppShimmer shapes', () {
+  group('SkeletonLoader shapes', () {
     double? boxHeight(WidgetTester tester) =>
-        tester.widget<AppShimmerBox>(find.byType(AppShimmerBox)).height;
+        tester.widget<SkeletonBox>(find.byType(SkeletonBox)).height;
 
-    testWidgets('AppShimmerBox is a rounded shimmerBase box', (tester) async {
+    testWidgets('SkeletonBox is a rounded shimmerBase box', (tester) async {
       await tester.pumpApp(
-        const Center(child: AppShimmerBox(width: 100, height: 20)),
+        const Center(child: SkeletonBox(width: 100, height: 20)),
       );
 
-      final decoration = decorationOf(tester, AppShimmerBox);
+      final decoration = decorationOf(tester, SkeletonBox);
 
       expect(decoration.color, theme.shimmerBase);
       expect(decoration.borderRadius, BorderRadius.circular(AppRadii.md));
     });
 
-    testWidgets('AppShimmerCircle is a shimmerBase circle', (tester) async {
-      await tester.pumpApp(const Center(child: AppShimmerCircle(size: 40)));
+    testWidgets('SkeletonCircle is a shimmerBase circle', (tester) async {
+      await tester.pumpApp(const Center(child: SkeletonCircle(size: 40)));
 
-      final decoration = decorationOf(tester, AppShimmerCircle);
+      final decoration = decorationOf(tester, SkeletonCircle);
 
       expect(decoration.color, theme.shimmerBase);
       expect(decoration.shape, BoxShape.circle);
     });
 
-    testWidgets('AppShimmerText uses height, or the line height of style', (
+    testWidgets('SkeletonText uses height, or the line height of style', (
       tester,
     ) async {
       await tester.pumpApp(
-        const Center(child: AppShimmerText(width: 120, height: 14)),
+        const Center(child: SkeletonText(width: 120, height: 14)),
       );
 
       expect(boxHeight(tester), 14);
@@ -142,7 +142,7 @@ void main() {
       final style = AppTextStyles(theme).regularBody16;
 
       await tester.pumpApp(
-        Center(child: AppShimmerText(width: 300, style: style)),
+        Center(child: SkeletonText(width: 300, style: style)),
       );
 
       expect(boxHeight(tester), closeTo(style.fontSize! * style.height!, 0.5));

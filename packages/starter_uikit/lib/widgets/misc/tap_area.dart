@@ -4,8 +4,8 @@ import 'package:starter_uikit/theme/app_colors.dart';
 /// Makes [child] tappable the accessible way: a focusable [InkWell] announced
 /// as a button, with [semanticLabel] for an icon. Use it instead of a bare
 /// `GestureDetector`; flat, so only a keyboard focus is drawn.
-class AppTapArea extends StatelessWidget {
-  const AppTapArea({
+class TapArea extends StatelessWidget {
+  const TapArea({
     required this.child,
     this.onTap,
     this.semanticLabel,

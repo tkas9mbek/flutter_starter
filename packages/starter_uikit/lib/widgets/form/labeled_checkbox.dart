@@ -1,5 +1,3 @@
-// ignore_for_file: match_file_name_to_class — public widget path; renaming it would break package imports
-
 import 'package:flutter/material.dart';
 import 'package:starter_uikit/theme/app_colors.dart';
 import 'package:starter_uikit/theme/app_radii.dart';
@@ -8,8 +6,8 @@ import 'package:starter_uikit/theme/theme_provider.dart';
 /// Themed 22x22 checkbox square: outlined when unchecked, primary-filled
 /// with a check when [selected], muted when not [enabled]; an optional
 /// [label] expands to the right.
-class AppCheckBox extends StatelessWidget {
-  const AppCheckBox({
+class LabeledCheckbox extends StatelessWidget {
+  const LabeledCheckbox({
     required this.selected,
     required this.enabled,
     this.label,

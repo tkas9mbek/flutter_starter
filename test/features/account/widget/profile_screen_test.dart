@@ -12,7 +12,7 @@ import 'package:starter/l10n/generated/l10n.dart';
 import 'package:starter_toolkit/data/exceptions/app_exception.dart';
 import 'package:starter_uikit/l10n/generated/l10n.dart';
 import 'package:starter_uikit/widgets/dialogs/dropdown_bottom_sheet.dart';
-import 'package:starter_uikit/widgets/misc/app_list_tile.dart';
+import 'package:starter_uikit/widgets/misc/grouped_row.dart';
 import 'package:starter_uikit/widgets/misc/grouped_rows_card.dart';
 
 import '../../../support/environment.dart';
@@ -36,7 +36,7 @@ void main() {
     return (harness, Localizer.of(tester.element(find.byType(ProfileScreen))));
   }
 
-  Finder tile(String title) => find.widgetWithText(AppListTile, title);
+  Finder tile(String title) => find.widgetWithText(GroupedRow, title);
 
   testWidgets('a loaded user shows the header and the personal info block', (
     tester,
@@ -93,7 +93,7 @@ void main() {
 
     expect(tops, orderedEquals([...tops]..sort()));
     expect(
-      tester.widgetList<AppListTile>(find.byType(AppListTile)).last.title,
+      tester.widgetList<GroupedRow>(find.byType(GroupedRow)).last.title,
       localizer.toLogout,
     );
   });

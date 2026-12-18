@@ -3,8 +3,8 @@ import 'package:shimmer/shimmer.dart';
 import 'package:starter_uikit/theme/app_radii.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
 
-/// How an [AppShimmer] group renders.
-enum AppShimmerMode {
+/// How an [SkeletonLoader] group renders.
+enum SkeletonMode {
   /// Animated shimmer sweep (default), paused in background and when the
   /// platform disables animations.
   animated,
@@ -17,23 +17,24 @@ enum AppShimmerMode {
 }
 
 /// One shimmer animation for a whole loading area: fill it with static
-/// [AppShimmerBox]/[AppShimmerCircle]/[AppShimmerText] shapes. Anything else
+/// [SkeletonBox]/[SkeletonCircle]/[SkeletonText] shapes. Anything else
 /// painted inside is masked into the skeleton, so keep real surfaces outside.
-class AppShimmer extends StatefulWidget {
-  const AppShimmer({
+class SkeletonLoader extends StatefulWidget {
+  const SkeletonLoader({
     required this.child,
-    this.mode = AppShimmerMode.animated,
+    this.mode = SkeletonMode.animated,
     super.key,
   });
 
   final Widget child;
-  final AppShimmerMode mode;
+  final SkeletonMode mode;
 
   @override
-  State<AppShimmer> createState() => _AppShimmerState();
+  State<SkeletonLoader> createState() => _SkeletonLoaderState();
 }
 
-class _AppShimmerState extends State<AppShimmer> with WidgetsBindingObserver {
+class _SkeletonLoaderState extends State<SkeletonLoader>
+    with WidgetsBindingObserver {
   bool _foreground = true;
 
   @override
@@ -58,13 +59,13 @@ class _AppShimmerState extends State<AppShimmer> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    if (widget.mode == AppShimmerMode.disabled) {
+    if (widget.mode == SkeletonMode.disabled) {
       return widget.child;
     }
 
     final theme = ThemeProvider.of(context).theme;
     final animate =
-        widget.mode == AppShimmerMode.animated &&
+        widget.mode == SkeletonMode.animated &&
         _foreground &&
         !MediaQuery.disableAnimationsOf(context);
 
@@ -78,10 +79,10 @@ class _AppShimmerState extends State<AppShimmer> with WidgetsBindingObserver {
   }
 }
 
-/// Static rounded placeholder shape for use inside an [AppShimmer]. Has no
-/// animation of its own — the surrounding [AppShimmer] drives the shimmer.
-class AppShimmerBox extends StatelessWidget {
-  const AppShimmerBox({
+/// Static rounded placeholder shape for use inside an [SkeletonLoader]. Has no
+/// animation of its own — the surrounding [SkeletonLoader] drives the shimmer.
+class SkeletonBox extends StatelessWidget {
+  const SkeletonBox({
     this.radius = AppRadii.md,
     this.width,
     this.height,
@@ -107,9 +108,9 @@ class AppShimmerBox extends StatelessWidget {
   }
 }
 
-/// Static circular placeholder (avatar/icon) for use inside an [AppShimmer].
-class AppShimmerCircle extends StatelessWidget {
-  const AppShimmerCircle({required this.size, super.key});
+/// Static circular placeholder (avatar/icon) for use inside an [SkeletonLoader].
+class SkeletonCircle extends StatelessWidget {
+  const SkeletonCircle({required this.size, super.key});
 
   final double size;
 
@@ -128,11 +129,11 @@ class AppShimmerCircle extends StatelessWidget {
   }
 }
 
-/// Static single-line text placeholder for use inside an [AppShimmer].
+/// Static single-line text placeholder for use inside an [SkeletonLoader].
 /// Pass [style] to derive the placeholder height from the real text style it
 /// stands in for, so the skeleton matches the loaded layout.
-class AppShimmerText extends StatelessWidget {
-  const AppShimmerText({
+class SkeletonText extends StatelessWidget {
+  const SkeletonText({
     this.height = 12,
     this.radius = AppRadii.xs,
     this.sampleText = 'Lorem ipsum dolor',
@@ -149,7 +150,7 @@ class AppShimmerText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppShimmerBox(
+    return SkeletonBox(
       width: width,
       height: resolveHeight(context),
       radius: radius,

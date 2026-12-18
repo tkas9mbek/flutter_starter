@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:starter_uikit/widgets/form/app_checkbox_field.dart';
+import 'package:starter_uikit/widgets/form/checkbox_field.dart';
 
 import '../../support/pump_app.dart';
 
@@ -17,7 +17,7 @@ void main() {
     bool hideErrorText = true,
   }) => FormBuilder(
     key: formKey,
-    child: AppCheckboxField(
+    child: CheckboxField(
       name: fieldName,
       label: 'Accept terms',
       onChanged: onChanged,
@@ -28,7 +28,7 @@ void main() {
     ),
   );
 
-  group('AppCheckboxField', () {
+  group('CheckboxField', () {
     testWidgets('tapping toggles the value and reports onChanged', (
       tester,
     ) async {

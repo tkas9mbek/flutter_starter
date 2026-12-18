@@ -4,7 +4,7 @@ import 'package:starter_uikit/example/widgets/example_section.dart';
 import 'package:starter_uikit/l10n/generated/l10n.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
 import 'package:starter_uikit/widgets/app_bar/title_app_bar.dart';
-import 'package:starter_uikit/widgets/button/app_add_button.dart';
+import 'package:starter_uikit/widgets/button/add_button.dart';
 import 'package:starter_uikit/widgets/button/app_elevated_button.dart';
 import 'package:starter_uikit/widgets/button/app_outlined_button.dart';
 import 'package:starter_uikit/widgets/status/notification_snack_bar.dart';
@@ -139,7 +139,7 @@ class _ButtonsExampleScreenState extends State<ButtonsExampleScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             title: 'Add button',
             children: [
-              AppAddButton(tooltip: 'Add item', onPressed: _showNotification),
+              AddButton(tooltip: 'Add item', onPressed: _showNotification),
             ],
           ),
         ],

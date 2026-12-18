@@ -15,7 +15,7 @@ import 'package:request_logger/strings/request_logger_strings.dart';
 import 'package:request_logger/widget/request_logger_button.dart';
 import 'package:starter_uikit/l10n/generated/l10n.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
-import 'package:starter_uikit/widgets/misc/app_tap_area.dart';
+import 'package:starter_uikit/widgets/misc/tap_area.dart';
 
 const _home = Key('home');
 const _envLabel = 'mock';
@@ -23,7 +23,7 @@ const _envLabel = 'mock';
 final _fixedPill = find.text(_envLabel);
 final _draggablePill = find.descendant(
   of: find.byType(RequestLoggerDraggablePill),
-  matching: find.byType(AppTapArea),
+  matching: find.byType(TapArea),
 );
 
 RequestLogEntry _entry() => RequestLogEntry(

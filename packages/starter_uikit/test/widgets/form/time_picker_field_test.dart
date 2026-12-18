@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:starter_uikit/widgets/dialogs/time_picker_bottom_sheet.dart';
-import 'package:starter_uikit/widgets/form/app_time_picker_field.dart';
+import 'package:starter_uikit/widgets/form/time_picker_field.dart';
 
 import '../../support/pump_app.dart';
 
@@ -23,7 +23,7 @@ void main() {
       FormBuilder(
         key: formKey,
         initialValue: {fieldName: ?initialValue},
-        child: AppTimePickerField(
+        child: TimePickerField(
           name: fieldName,
           label: 'Remind at',
           required: required,
@@ -36,7 +36,7 @@ void main() {
     return formKey;
   }
 
-  group('AppTimePickerField', () {
+  group('TimePickerField', () {
     testWidgets('shows the initial form value as a formatted time', (
       tester,
     ) async {
@@ -113,7 +113,7 @@ void main() {
           child: ValueListenableBuilder(
             valueListenable: showField,
             builder: (context, visible, _) => visible
-                ? const AppTimePickerField(name: fieldName, label: 'Remind at')
+                ? const TimePickerField(name: fieldName, label: 'Remind at')
                 : const SizedBox.shrink(),
           ),
         ),

@@ -4,7 +4,7 @@ import 'package:starter/features/note/ui/common/model/note_kind_ui_model.dart';
 import 'package:starter/l10n/generated/l10n.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
 import 'package:starter_uikit/widgets/media/svg_icon.dart';
-import 'package:starter_uikit/widgets/misc/app_card.dart';
+import 'package:starter_uikit/widgets/misc/bordered_card.dart';
 
 // "All" first, then one chip per kind; [selected] null means no filter.
 class NoteKindFilterChips extends StatelessWidget {
@@ -70,7 +70,7 @@ class _KindChip extends StatelessWidget {
     final textStyles = ThemeProvider.of(context).textStyles;
     final color = selected ? theme.accent : theme.textSecondary;
 
-    return AppCard(
+    return BorderedCard(
       selected: selected,
       onTap: onTap,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),

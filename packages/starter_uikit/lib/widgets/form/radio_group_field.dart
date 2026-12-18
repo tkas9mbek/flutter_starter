@@ -5,13 +5,13 @@ import 'package:starter_uikit/theme/app_colors.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
 import 'package:starter_uikit/utils/form/option_label_builders.dart';
 import 'package:starter_uikit/widgets/form/decoration/field_error_text.dart';
-import 'package:starter_uikit/widgets/misc/app_card.dart';
+import 'package:starter_uikit/widgets/misc/bordered_card.dart';
 import 'package:starter_uikit/widgets/misc/thin_horizontal_divider.dart';
 
 /// FormBuilder-backed single-select list of bordered radio rows (the chosen
 /// one tinted), storing the chosen option of [options] as the form value.
-class AppRadioGroup<T extends Object> extends StatelessWidget {
-  const AppRadioGroup({
+class RadioGroupField<T extends Object> extends StatelessWidget {
+  const RadioGroupField({
     required this.name,
     required this.options,
     this.optionLabelBuilder = defaultOptionLabelBuilder,
@@ -49,7 +49,7 @@ class AppRadioGroup<T extends Object> extends StatelessWidget {
 
             return Padding(
               padding: EdgeInsets.only(top: index == 0 ? 0 : 8),
-              child: AppCard(
+              child: BorderedCard(
                 selected: selected,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,

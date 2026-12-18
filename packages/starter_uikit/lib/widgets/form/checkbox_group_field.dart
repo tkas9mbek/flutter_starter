@@ -2,15 +2,15 @@ import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:starter_uikit/utils/form/option_label_builders.dart';
-import 'package:starter_uikit/widgets/form/app_checkbox.dart';
 import 'package:starter_uikit/widgets/form/decoration/field_error_text.dart';
-import 'package:starter_uikit/widgets/misc/app_card.dart';
+import 'package:starter_uikit/widgets/form/labeled_checkbox.dart';
+import 'package:starter_uikit/widgets/misc/bordered_card.dart';
 import 'package:starter_uikit/widgets/misc/thin_horizontal_divider.dart';
 
-/// FormBuilder-backed multi-select list of bordered [AppCheckBox] rows (the
+/// FormBuilder-backed multi-select list of bordered [LabeledCheckbox] rows (the
 /// checked ones tinted), storing the chosen [options] as a `Set<T>` value.
-class AppCheckboxGroup<T extends Object> extends StatelessWidget {
-  const AppCheckboxGroup({
+class CheckboxGroupField<T extends Object> extends StatelessWidget {
+  const CheckboxGroupField({
     required this.name,
     required this.options,
     this.optionLabelBuilder = defaultOptionLabelBuilder,
@@ -63,11 +63,11 @@ class AppCheckboxGroup<T extends Object> extends StatelessWidget {
 
             return Padding(
               padding: EdgeInsets.only(top: index == 0 ? 0 : 8),
-              child: AppCard(
+              child: BorderedCard(
                 selected: selected && enabled,
                 padding: _rowPadding,
                 onTap: enabled ? toggle : null,
-                child: AppCheckBox(
+                child: LabeledCheckbox(
                   selected: selected,
                   enabled: enabled,
                   label: optionLabelBuilder(option),

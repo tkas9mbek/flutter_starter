@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
-import 'package:starter_uikit/widgets/misc/app_card.dart';
+import 'package:starter_uikit/widgets/misc/bordered_card.dart';
 
 import '../../support/pump_app.dart';
 
@@ -11,7 +11,7 @@ void main() {
               .widget<DecoratedBox>(
                 find
                     .descendant(
-                      of: find.byType(AppCard),
+                      of: find.byType(BorderedCard),
                       matching: find.byType(DecoratedBox),
                     )
                     .first,
@@ -19,12 +19,12 @@ void main() {
               .decoration
           as BoxDecoration;
 
-  group('AppCard', () {
+  group('BorderedCard', () {
     testWidgets('shows its child and fires onTap', (tester) async {
       var taps = 0;
 
       await tester.pumpApp(
-        AppCard(onTap: () => taps++, child: const Text('Card')),
+        BorderedCard(onTap: () => taps++, child: const Text('Card')),
       );
       await tester.tap(find.text('Card'));
 
@@ -33,7 +33,7 @@ void main() {
     });
 
     testWidgets('is inert without onTap', (tester) async {
-      await tester.pumpApp(const AppCard(child: Text('Card')));
+      await tester.pumpApp(const BorderedCard(child: Text('Card')));
       await tester.tap(find.text('Card'));
 
       expect(tester.takeException(), isNull);
@@ -41,13 +41,15 @@ void main() {
 
     testWidgets('selected switches to the selected surface and accent '
         'outline', (tester) async {
-      await tester.pumpApp(const AppCard(child: Text('Card')));
+      await tester.pumpApp(const BorderedCard(child: Text('Card')));
 
       final theme = ThemeProvider.of(tester.element(find.text('Card'))).theme;
 
       expect(decorationOf(tester).color, theme.surface);
 
-      await tester.pumpApp(const AppCard(selected: true, child: Text('Card')));
+      await tester.pumpApp(
+        const BorderedCard(selected: true, child: Text('Card')),
+      );
 
       final decoration = decorationOf(tester);
 

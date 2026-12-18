@@ -3,14 +3,14 @@ import 'package:starter_uikit/resources/resources.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
 import 'package:starter_uikit/utils/text/text_scale_context.dart';
 import 'package:starter_uikit/widgets/media/svg_icon.dart';
-import 'package:starter_uikit/widgets/misc/app_tap_area.dart';
+import 'package:starter_uikit/widgets/misc/tap_area.dart';
 import 'package:starter_uikit/widgets/status/custom_circular_progress_indicator.dart';
 
 /// `GroupedRowsCard` row: [icon], [title]/[subtitle] and a [value] label. A
 /// tappable non-[danger] row ends in a chevron unless [trailing] is set;
 /// [loading] swaps it for a spinner and ignores taps.
-class AppListTile extends StatelessWidget {
-  const AppListTile({
+class GroupedRow extends StatelessWidget {
+  const GroupedRow({
     required this.title,
     this.danger = false,
     this.loading = false,
@@ -39,7 +39,7 @@ class AppListTile extends StatelessWidget {
     final tint = danger ? theme.errorText : theme.accent;
     final showChevron = onTap != null && trailing == null && !danger;
 
-    return AppTapArea(
+    return TapArea(
       onTap: loading ? null : onTap,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 56),

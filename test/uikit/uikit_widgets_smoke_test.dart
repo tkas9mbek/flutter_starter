@@ -15,14 +15,14 @@ import 'package:starter_uikit/widgets/app_bar/title_app_bar.dart';
 import 'package:starter_uikit/widgets/button/app_elevated_button.dart';
 import 'package:starter_uikit/widgets/button/app_outlined_button.dart';
 import 'package:starter_uikit/widgets/dialogs/app_cupertino_date_picker.dart';
-import 'package:starter_uikit/widgets/form/app_date_picker_field.dart';
-import 'package:starter_uikit/widgets/form/app_dropdown_field.dart';
-import 'package:starter_uikit/widgets/form/app_time_picker_field.dart';
 import 'package:starter_uikit/widgets/form/country/country_code.dart';
 import 'package:starter_uikit/widgets/form/country/country_code_field.dart';
+import 'package:starter_uikit/widgets/form/date_picker_field.dart';
+import 'package:starter_uikit/widgets/form/dropdown_field.dart';
 import 'package:starter_uikit/widgets/form/otp_code_field.dart';
-import 'package:starter_uikit/widgets/misc/app_card.dart';
-import 'package:starter_uikit/widgets/misc/app_list_tile.dart';
+import 'package:starter_uikit/widgets/form/time_picker_field.dart';
+import 'package:starter_uikit/widgets/misc/bordered_card.dart';
+import 'package:starter_uikit/widgets/misc/grouped_row.dart';
 import 'package:starter_uikit/widgets/misc/grouped_rows_card.dart';
 import 'package:starter_uikit/widgets/misc/input_accessory_view_wrapper.dart';
 import 'package:starter_uikit/widgets/misc/status_pill.dart';
@@ -33,11 +33,11 @@ import 'package:starter_uikit/widgets/screen/paginated_list_view.dart';
 import 'package:starter_uikit/widgets/screen/stack_animated_switcher.dart';
 import 'package:starter_uikit/widgets/size/fill_remaining_scroll_view.dart';
 import 'package:starter_uikit/widgets/size/safe_vertical_box.dart';
-import 'package:starter_uikit/widgets/status/app_shimmer.dart';
-import 'package:starter_uikit/widgets/status/app_status_screen.dart';
 import 'package:starter_uikit/widgets/status/custom_circular_progress_indicator.dart';
 import 'package:starter_uikit/widgets/status/empty_information_body.dart';
 import 'package:starter_uikit/widgets/status/failure_widget.dart';
+import 'package:starter_uikit/widgets/status/skeleton_loader.dart';
+import 'package:starter_uikit/widgets/status/status_screen.dart';
 import 'package:starter_uikit/widgets/text/auto_formatted_text.dart';
 import 'package:starter_uikit/widgets/text/bulleted_text_list.dart';
 import 'package:starter_uikit/widgets/text/title_subtitle.dart';
@@ -82,24 +82,24 @@ void main() {
         FailureWidget.large(exception: _exception, onRetry: () {}),
     'FailureWidget.small': () =>
         FailureWidget.small(exception: _exception, onRetry: () {}),
-    'AppShimmer': () => const AppShimmer(
-      mode: AppShimmerMode.static,
-      child: AppShimmerBox(width: 100, height: 20),
+    'SkeletonLoader': () => const SkeletonLoader(
+      mode: SkeletonMode.static,
+      child: SkeletonBox(width: 100, height: 20),
     ),
-    'AppShimmerCircle': () => const AppShimmer(
-      mode: AppShimmerMode.static,
-      child: AppShimmerCircle(size: 40),
+    'SkeletonCircle': () => const SkeletonLoader(
+      mode: SkeletonMode.static,
+      child: SkeletonCircle(size: 40),
     ),
-    'AppShimmerText': () =>
-        const AppShimmer(mode: AppShimmerMode.static, child: AppShimmerText()),
-    'AppStatusScreen (primary only)': () => AppStatusScreen(
+    'SkeletonText': () =>
+        const SkeletonLoader(mode: SkeletonMode.static, child: SkeletonText()),
+    'StatusScreen (primary only)': () => StatusScreen(
       icon: const Icon(Icons.check),
       title: 'Title',
       subtitle: 'Subtitle',
       primaryButtonLabel: 'Continue',
       onPrimaryPressed: () {},
     ),
-    'AppStatusScreen (primary + secondary)': () => AppStatusScreen(
+    'StatusScreen (primary + secondary)': () => StatusScreen(
       icon: const Icon(Icons.error),
       title: 'Title',
       subtitle: 'Subtitle',
@@ -118,11 +118,11 @@ void main() {
         const TitleSubtitle(title: 'Title', subtitle: 'Subtitle'),
     'UnfocusArea': () => const UnfocusArea(child: Text('child')),
     'ThinHorizontalDivider': () => const ThinHorizontalDivider(),
-    'AppCard': () => AppCard(onTap: () {}, child: const Text('card')),
-    'GroupedRowsCard + AppListTile': () => GroupedRowsCard(
+    'BorderedCard': () => BorderedCard(onTap: () {}, child: const Text('card')),
+    'GroupedRowsCard + GroupedRow': () => GroupedRowsCard(
       children: [
-        AppListTile(title: 'Row', subtitle: 'Sub', value: 'v', onTap: () {}),
-        const AppListTile(title: 'Danger', danger: true),
+        GroupedRow(title: 'Row', subtitle: 'Sub', value: 'v', onTap: () {}),
+        const GroupedRow(title: 'Danger', danger: true),
       ],
     ),
     'StatusPill': () => Builder(
@@ -174,19 +174,19 @@ void main() {
         onSelectedItemChanged: (_) {},
       ),
     ),
-    'AppDropdownField': () => const FormBuilder(
-      child: AppDropdownField<String>(
+    'DropdownField': () => const FormBuilder(
+      child: DropdownField<String>(
         name: 'fruit',
         label: 'Fruit',
         options: ['Apple', 'Pear'],
         initialValue: 'Pear',
       ),
     ),
-    'AppDatePickerField': () => const FormBuilder(
-      child: AppDatePickerField(name: 'date', label: 'Date'),
+    'DatePickerField': () => const FormBuilder(
+      child: DatePickerField(name: 'date', label: 'Date'),
     ),
-    'AppTimePickerField': () => const FormBuilder(
-      child: AppTimePickerField(name: 'time', label: 'Time'),
+    'TimePickerField': () => const FormBuilder(
+      child: TimePickerField(name: 'time', label: 'Time'),
     ),
     'MultiBlocRefreshIndicator': () => MultiBlocRefreshIndicator(
       blocs: [_FakeRefreshableBloc()],

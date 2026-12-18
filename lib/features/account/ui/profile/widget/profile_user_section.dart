@@ -5,7 +5,7 @@ import 'package:starter/features/account/ui/profile/widget/profile_header.dart';
 import 'package:starter/l10n/generated/l10n.dart';
 import 'package:starter_toolkit/utils/date/date_time_functions.dart';
 import 'package:starter_uikit/resources/resources.dart';
-import 'package:starter_uikit/widgets/misc/app_list_tile.dart';
+import 'package:starter_uikit/widgets/misc/grouped_row.dart';
 import 'package:starter_uikit/widgets/misc/grouped_rows_card.dart';
 import 'package:starter_uikit/widgets/status/custom_circular_progress_indicator.dart';
 import 'package:starter_uikit/widgets/status/failure_widget.dart';
@@ -32,12 +32,12 @@ class ProfileUserSection extends StatelessWidget {
             ),
             GroupedRowsCard(
               children: [
-                AppListTile(
+                GroupedRow(
                   icon: UiSvgIcons.calendarDates,
                   title: localizer.birthday,
                   value: getTextualDayMonthYear(user.birthday, context),
                 ),
-                AppListTile(
+                GroupedRow(
                   icon: UiSvgIcons.personProfile,
                   title: localizer.age,
                   value: localizer.yearsOld(user.ageOn(DateTime.now())),

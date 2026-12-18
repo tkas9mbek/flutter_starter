@@ -4,7 +4,7 @@ import 'package:request_logger/controller/request_logger.dart';
 import 'package:starter/core/dev_tools/ui/dev_menu/widget/dev_menu_section.dart';
 import 'package:starter/core/environment/model/app_environment.dart';
 import 'package:starter/core/environment/ui/switcher/bloc/environment_cubit.dart';
-import 'package:starter_uikit/widgets/misc/app_list_tile.dart';
+import 'package:starter_uikit/widgets/misc/grouped_row.dart';
 
 // Toggles the request log's floating pill; only where requests are captured, as the banner tells.
 class DevMenuLogPillSection extends StatelessWidget {
@@ -49,7 +49,7 @@ class _LogPillTileState extends State<_LogPillTile> {
   Widget build(BuildContext context) {
     final shown = _overlay.isShown;
 
-    return AppListTile(
+    return GroupedRow(
       title: 'Floating log pill',
       onTap: () => setShown(!shown),
       trailing: Switch(value: shown, onChanged: setShown),

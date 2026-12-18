@@ -6,7 +6,7 @@ import 'package:starter/l10n/generated/l10n.dart';
 import 'package:starter_toolkit/utils/date/date_time_functions.dart';
 import 'package:starter_uikit/resources/resources.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
-import 'package:starter_uikit/widgets/misc/app_list_tile.dart';
+import 'package:starter_uikit/widgets/misc/grouped_row.dart';
 import 'package:starter_uikit/widgets/misc/status_pill.dart';
 
 class NoteFeedTile extends StatelessWidget {
@@ -80,7 +80,7 @@ class NoteFeedTile extends StatelessWidget {
       UnknownNoteRowUiModel() => (subtitle: text, value: null, pill: null),
     };
 
-    return AppListTile(
+    return GroupedRow(
       icon: icon,
       title: note.title,
       subtitle: subtitle,

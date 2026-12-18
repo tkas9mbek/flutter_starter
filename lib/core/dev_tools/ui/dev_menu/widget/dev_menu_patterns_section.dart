@@ -7,7 +7,7 @@ import 'package:starter/core/dev_tools/ui/dev_menu/widget/dev_menu_section.dart'
 import 'package:starter/core/environment/model/app_environment.dart';
 import 'package:starter/core/environment/ui/switcher/bloc/environment_cubit.dart';
 import 'package:starter/core/router/app_router.dart';
-import 'package:starter_uikit/widgets/misc/app_list_tile.dart';
+import 'package:starter_uikit/widgets/misc/grouped_row.dart';
 
 class DevMenuPatternsSection extends StatelessWidget {
   const DevMenuPatternsSection({super.key});
@@ -24,7 +24,7 @@ class DevMenuPatternsSection extends StatelessWidget {
         return DevMenuSection(
           title: 'Learn',
           children: [
-            AppListTile(
+            GroupedRow(
               title: 'Patterns',
               // PatternsRoute sits on the root stack, so it opens before sign-in.
               onTap: () =>

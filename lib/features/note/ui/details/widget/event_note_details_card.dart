@@ -3,7 +3,7 @@ import 'package:starter/features/note/model/note.dart';
 import 'package:starter/l10n/generated/l10n.dart';
 import 'package:starter_toolkit/utils/date/date_time_functions.dart';
 import 'package:starter_uikit/resources/resources.dart';
-import 'package:starter_uikit/widgets/misc/app_list_tile.dart';
+import 'package:starter_uikit/widgets/misc/grouped_row.dart';
 import 'package:starter_uikit/widgets/misc/grouped_rows_card.dart';
 
 class EventNoteDetailsCard extends StatelessWidget {
@@ -17,18 +17,18 @@ class EventNoteDetailsCard extends StatelessWidget {
 
     return GroupedRowsCard(
       children: [
-        AppListTile(
+        GroupedRow(
           icon: UiSvgIcons.calendarDates,
           title: localizer.date,
           value: getLocalizedDateLabel(context, note.startsAt),
         ),
-        AppListTile(
+        GroupedRow(
           icon: UiSvgIcons.clockTime,
           title: localizer.noteTime,
           value: getFormattedTimeRange(note.startsAt, note.endsAt),
         ),
         if (note.location case final location?) ...[
-          AppListTile(
+          GroupedRow(
             icon: UiSvgIcons.globeLanguage,
             title: localizer.noteLocation,
             value: location,

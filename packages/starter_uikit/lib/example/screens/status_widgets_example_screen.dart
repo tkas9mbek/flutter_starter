@@ -10,13 +10,13 @@ import 'package:starter_uikit/theme/theme_provider.dart';
 import 'package:starter_uikit/widgets/app_bar/title_app_bar.dart';
 import 'package:starter_uikit/widgets/button/app_outlined_button.dart';
 import 'package:starter_uikit/widgets/media/svg_icon.dart';
-import 'package:starter_uikit/widgets/misc/app_card.dart';
-import 'package:starter_uikit/widgets/status/app_shimmer.dart';
-import 'package:starter_uikit/widgets/status/app_status_screen.dart';
+import 'package:starter_uikit/widgets/misc/bordered_card.dart';
 import 'package:starter_uikit/widgets/status/custom_circular_progress_indicator.dart';
 import 'package:starter_uikit/widgets/status/empty_information_body.dart';
 import 'package:starter_uikit/widgets/status/failure_widget.dart';
 import 'package:starter_uikit/widgets/status/notification_snack_bar.dart';
+import 'package:starter_uikit/widgets/status/skeleton_loader.dart';
+import 'package:starter_uikit/widgets/status/status_screen.dart';
 
 /// **INTERNAL USE ONLY**: This screen is for UIKit testing and demonstration.
 @visibleForTesting
@@ -48,7 +48,7 @@ class StatusWidgetsExampleScreen extends StatelessWidget {
             ExampleSection(
               title: localizer.emptyState,
               children: [
-                AppCard(
+                BorderedCard(
                   child: EmptyInformationBody(
                     text: localizer.noDataAvailable,
                     onRetry: () {},
@@ -59,7 +59,7 @@ class StatusWidgetsExampleScreen extends StatelessWidget {
             ExampleSection(
               title: localizer.failureState,
               children: [
-                AppCard(
+                BorderedCard(
                   child: SizedBox(
                     height: 260,
                     child: FailureWidget.large(
@@ -68,7 +68,7 @@ class StatusWidgetsExampleScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                AppCard(
+                BorderedCard(
                   child: FailureWidget.small(
                     exception: const NoInternetException(),
                     onRetry: () {},
@@ -92,24 +92,24 @@ class _ShimmerDemo extends StatelessWidget {
   Widget build(BuildContext context) {
     final textStyles = ThemeProvider.of(context).textStyles;
 
-    return AppCard(
+    return BorderedCard(
       padding: const EdgeInsets.all(16),
-      child: AppShimmer(
+      child: SkeletonLoader(
         child: Row(
           children: [
-            const AppShimmerCircle(size: 40),
+            const SkeletonCircle(size: 40),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  AppShimmerText(width: 160, style: textStyles.mediumBody16),
+                  SkeletonText(width: 160, style: textStyles.mediumBody16),
                   const SizedBox(height: 8),
-                  AppShimmerText(width: 96, style: textStyles.regularBody13),
+                  SkeletonText(width: 96, style: textStyles.regularBody13),
                 ],
               ),
             ),
-            const AppShimmerBox(width: 56, height: 24),
+            const SkeletonBox(width: 56, height: 24),
           ],
         ),
       ),
@@ -162,7 +162,7 @@ class _StatusScreenDemo extends StatelessWidget {
       MaterialPageRoute<void>(
         builder: (routeContext) => Scaffold(
           appBar: const TitleAppBar(title: 'Success'),
-          body: AppStatusScreen(
+          body: StatusScreen(
             icon: SvgIcon(UiSvgIcons.checkMark, size: 48, color: iconColor),
             title: 'All done',
             subtitle: 'Your changes were saved successfully.',
@@ -179,7 +179,7 @@ class _StatusScreenDemo extends StatelessWidget {
       MaterialPageRoute<void>(
         builder: (routeContext) => Scaffold(
           appBar: const TitleAppBar(title: 'Error'),
-          body: AppStatusScreen(
+          body: StatusScreen(
             icon: SvgIcon(UiSvgIcons.closeMark, size: 48, color: iconColor),
             title: 'Something went wrong',
             subtitle: "We couldn't complete this action. Please try again.",
@@ -198,7 +198,7 @@ class _StatusScreenDemo extends StatelessWidget {
     final theme = ThemeProvider.of(context).theme;
 
     return ExampleSection(
-      title: 'Full-screen status (AppStatusScreen)',
+      title: 'Full-screen status (StatusScreen)',
       children: [
         AppOutlinedButton.medium(
           context: context,

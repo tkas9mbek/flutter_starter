@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:starter_uikit/widgets/status/app_status_screen.dart';
+import 'package:starter_uikit/widgets/status/status_screen.dart';
 
 import '../../support/pump_app.dart';
 
@@ -9,7 +9,7 @@ void main() {
     VoidCallback? onPrimary,
     String? secondaryLabel,
     VoidCallback? onSecondary,
-  }) => AppStatusScreen(
+  }) => StatusScreen(
     icon: const SizedBox.shrink(key: Key('icon')),
     title: 'Done',
     subtitle: 'All set',
@@ -19,7 +19,7 @@ void main() {
     onSecondaryPressed: onSecondary,
   );
 
-  group('AppStatusScreen', () {
+  group('StatusScreen', () {
     testWidgets('renders the injected content and fires the primary action', (
       tester,
     ) async {

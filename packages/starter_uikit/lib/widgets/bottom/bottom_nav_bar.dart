@@ -4,8 +4,8 @@ import 'package:starter_uikit/theme/theme_provider.dart';
 /// Flat surface-colored bottom navigation bar, separated from the page by a
 /// top hairline, laying out its [children] (typically [BottomNavItem]
 /// widgets, which expand to share the width evenly) in a row.
-class AppBottomNavBar extends StatelessWidget {
-  const AppBottomNavBar({required this.children, super.key});
+class BottomNavBar extends StatelessWidget {
+  const BottomNavBar({required this.children, super.key});
 
   final List<Widget> children;
 

@@ -10,7 +10,7 @@ import 'package:starter_toolkit/data/exceptions/app_exception.dart';
 import 'package:starter_toolkit/utils/bloc/bloc_load_state.dart';
 import 'package:starter_toolkit/utils/bloc/paginated_data.dart';
 import 'package:starter_toolkit/utils/date/date_time_extension.dart';
-import 'package:starter_uikit/widgets/misc/app_card.dart';
+import 'package:starter_uikit/widgets/misc/bordered_card.dart';
 import 'package:starter_uikit/widgets/screen/paginated_list_view.dart';
 
 class NotesFeedList extends StatelessWidget {
@@ -46,7 +46,7 @@ class NotesFeedList extends StatelessWidget {
           ],
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: AppCard(
+            child: BorderedCard(
               onTap: () => context.router.push(NoteDetailsRoute(note: note)),
               child: NoteFeedTile(note: note, now: now),
             ),

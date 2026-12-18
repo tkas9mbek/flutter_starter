@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:starter_uikit/resources/resources.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
 import 'package:starter_uikit/widgets/media/svg_icon.dart';
-import 'package:starter_uikit/widgets/misc/app_list_tile.dart';
+import 'package:starter_uikit/widgets/misc/grouped_row.dart';
 import 'package:starter_uikit/widgets/status/custom_circular_progress_indicator.dart';
 
 import '../../support/pump_app.dart';
@@ -14,10 +14,10 @@ void main() {
   );
   final spinner = find.byType(CustomCircularProgressIndicator);
 
-  group('AppListTile', () {
+  group('GroupedRow', () {
     testWidgets('shows title, subtitle and value', (tester) async {
       await tester.pumpApp(
-        const AppListTile(
+        const GroupedRow(
           icon: UiSvgIcons.globeLanguage,
           title: 'Language',
           subtitle: 'App language',
@@ -35,7 +35,7 @@ void main() {
     ) async {
       var taps = 0;
 
-      await tester.pumpApp(AppListTile(title: 'Row', onTap: () => taps++));
+      await tester.pumpApp(GroupedRow(title: 'Row', onTap: () => taps++));
       await tester.tap(find.text('Row'));
 
       expect(taps, 1);
@@ -43,7 +43,7 @@ void main() {
     });
 
     testWidgets('a row without onTap has no chevron', (tester) async {
-      await tester.pumpApp(const AppListTile(title: 'Row'));
+      await tester.pumpApp(const GroupedRow(title: 'Row'));
       await tester.tap(find.text('Row'));
 
       expect(chevron, findsNothing);
@@ -55,7 +55,7 @@ void main() {
       var taps = 0;
 
       await tester.pumpApp(
-        AppListTile(title: 'Row', loading: true, onTap: () => taps++),
+        GroupedRow(title: 'Row', loading: true, onTap: () => taps++),
         settle: false,
       );
       await tester.tap(find.text('Row'));
@@ -70,7 +70,7 @@ void main() {
       var taps = 0;
 
       await tester.pumpApp(
-        AppListTile(title: 'Delete', danger: true, onTap: () => taps++),
+        GroupedRow(title: 'Delete', danger: true, onTap: () => taps++),
       );
       await tester.tap(find.text('Delete'));
 
@@ -86,7 +86,7 @@ void main() {
 
     testWidgets('a custom trailing replaces the chevron', (tester) async {
       await tester.pumpApp(
-        AppListTile(
+        GroupedRow(
           title: 'Row',
           trailing: const Text('Trailing'),
           onTap: () {},
@@ -103,7 +103,7 @@ void main() {
       await tester.pumpApp(
         const MediaQuery(
           data: MediaQueryData(textScaler: TextScaler.linear(3)),
-          child: AppListTile(title: 'Theme', value: 'System'),
+          child: GroupedRow(title: 'Theme', value: 'System'),
         ),
       );
 

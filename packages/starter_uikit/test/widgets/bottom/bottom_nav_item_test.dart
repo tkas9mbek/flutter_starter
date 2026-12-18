@@ -3,14 +3,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:starter_uikit/configs/ui_consts.dart';
 import 'package:starter_uikit/resources/resources.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
-import 'package:starter_uikit/widgets/bottom/app_bottom_nav_bar.dart';
+import 'package:starter_uikit/widgets/bottom/bottom_nav_bar.dart';
 import 'package:starter_uikit/widgets/bottom/bottom_nav_item.dart';
 
 import '../../support/pump_app.dart';
 
 void main() {
   Widget buildBar({required int active, required ValueChanged<int> onTap}) =>
-      AppBottomNavBar(
+      BottomNavBar(
         children: [
           for (final (index, title) in ['Home', 'Profile'].indexed) ...[
             BottomNavItem(
@@ -27,7 +27,7 @@ void main() {
   Color? colorOf(WidgetTester tester, String title) =>
       tester.widget<Text>(find.text(title)).style?.color;
 
-  group('AppBottomNavBar / BottomNavItem', () {
+  group('BottomNavBar / BottomNavItem', () {
     testWidgets('shows every title and reports the tapped item', (
       tester,
     ) async {

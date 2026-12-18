@@ -18,8 +18,8 @@ import 'package:starter_toolkit/data/interceptor/app_error_interceptor.dart';
 import 'package:starter_uikit/l10n/generated/l10n.dart';
 import 'package:starter_uikit/theme/app_theme.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
-import 'package:starter_uikit/widgets/misc/app_tap_area.dart';
 import 'package:starter_uikit/widgets/misc/status_pill.dart';
+import 'package:starter_uikit/widgets/misc/tap_area.dart';
 
 Widget _app(Widget home, {GlobalKey<NavigatorState>? navigatorKey}) =>
     ThemeProvider(
@@ -342,7 +342,7 @@ void main() {
     expect(find.text('Requests'), findsNothing);
   });
 
-  testWidgets('the environment pill is an AppTapArea with a semantics label', (
+  testWidgets('the environment pill is a TapArea with a semantics label', (
     tester,
   ) async {
     final semantics = tester.ensureSemantics();
@@ -359,7 +359,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byType(RequestLoggerButton),
-        matching: find.byType(AppTapArea),
+        matching: find.byType(TapArea),
       ),
       findsOneWidget,
     );

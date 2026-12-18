@@ -7,11 +7,11 @@ import 'package:starter_uikit/theme/theme_provider.dart';
 import 'package:starter_uikit/widgets/app_bar/title_app_bar.dart';
 import 'package:starter_uikit/widgets/media/network_image_avatar.dart';
 import 'package:starter_uikit/widgets/media/svg_icon.dart';
-import 'package:starter_uikit/widgets/misc/app_card.dart';
-import 'package:starter_uikit/widgets/misc/app_list_tile.dart';
-import 'package:starter_uikit/widgets/misc/app_tap_area.dart';
+import 'package:starter_uikit/widgets/misc/bordered_card.dart';
+import 'package:starter_uikit/widgets/misc/grouped_row.dart';
 import 'package:starter_uikit/widgets/misc/grouped_rows_card.dart';
 import 'package:starter_uikit/widgets/misc/status_pill.dart';
+import 'package:starter_uikit/widgets/misc/tap_area.dart';
 import 'package:starter_uikit/widgets/misc/thin_horizontal_divider.dart';
 import 'package:starter_uikit/widgets/status/custom_circular_progress_indicator.dart';
 
@@ -31,12 +31,12 @@ class MiscWidgetsExampleScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const ExampleSection(title: 'AppCard', children: [_CardsDemo()]),
+          const ExampleSection(title: 'BorderedCard', children: [_CardsDemo()]),
           const ExampleSection(
-            title: 'GroupedRowsCard · AppListTile',
+            title: 'GroupedRowsCard · GroupedRow',
             children: [_ListTilesDemo()],
           ),
-          const ExampleSection(title: 'AppTapArea', children: [_TapAreaDemo()]),
+          const ExampleSection(title: 'TapArea', children: [_TapAreaDemo()]),
           const ExampleSection(
             title: 'StatusPill',
             children: [_StatusPillsDemo()],
@@ -48,7 +48,7 @@ class MiscWidgetsExampleScreen extends StatelessWidget {
           ExampleSection(
             title: localizer.thinDivider,
             children: [
-              AppCard(
+              BorderedCard(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -105,18 +105,18 @@ class _CardsDemoState extends State<_CardsDemo> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AppCard(
+        BorderedCard(
           padding: const EdgeInsets.all(16),
           child: Text('Plain card', style: textStyles.mediumBody16),
         ),
         const SizedBox(height: 8),
-        AppCard(
+        BorderedCard(
           padding: const EdgeInsets.all(16),
           onTap: () => setState(() => _taps++),
           child: Text('Tappable card · tapped $_taps×', style: caption),
         ),
         const SizedBox(height: 8),
-        AppCard(
+        BorderedCard(
           padding: const EdgeInsets.all(16),
           selected: _selected,
           onTap: () => setState(() => _selected = !_selected),
@@ -155,26 +155,26 @@ class _ListTilesDemoState extends State<_ListTilesDemo> {
   Widget build(BuildContext context) {
     return GroupedRowsCard(
       children: [
-        AppListTile(
+        GroupedRow(
           icon: UiSvgIcons.personProfile,
           title: 'Profile',
           subtitle: 'Icon, subtitle and chevron',
           onTap: () {},
         ),
-        AppListTile(
+        GroupedRow(
           icon: UiSvgIcons.globeLanguage,
           title: 'Language',
           value: 'English',
           onTap: () {},
         ),
-        AppListTile(
+        GroupedRow(
           icon: UiSvgIcons.refreshArrow,
           title: 'Sync now',
           subtitle: 'Tap to show the loading state',
           loading: _loading,
           onTap: _sync,
         ),
-        AppListTile(
+        GroupedRow(
           icon: UiSvgIcons.notificationBell,
           title: 'Notifications',
           trailing: Switch(
@@ -182,8 +182,8 @@ class _ListTilesDemoState extends State<_ListTilesDemo> {
             onChanged: (value) => setState(() => _notifications = value),
           ),
         ),
-        const AppListTile(title: 'Version', value: '3.1.0'),
-        AppListTile(
+        const GroupedRow(title: 'Version', value: '3.1.0'),
+        GroupedRow(
           icon: UiSvgIcons.trashDelete,
           title: 'Delete account',
           danger: true,
@@ -214,7 +214,7 @@ class _TapAreaDemoState extends State<_TapAreaDemo> {
 
     return Row(
       children: [
-        AppTapArea(
+        TapArea(
           onTap: () => setState(() => _taps++),
           semanticLabel: 'Add',
           child: Padding(
@@ -229,7 +229,7 @@ class _TapAreaDemoState extends State<_TapAreaDemo> {
             style: caption,
           ),
         ),
-        const AppTapArea(
+        const TapArea(
           child: Padding(padding: EdgeInsets.all(12), child: Text('Inert')),
         ),
       ],

@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:starter/core/teaching/model/teaching.dart';
 import 'package:starter/core/teaching/ui/sheet/widget/teaching_sheet.dart';
-import 'package:starter_uikit/widgets/misc/app_list_tile.dart';
+import 'package:starter_uikit/widgets/misc/grouped_row.dart';
 
 class PatternTile extends StatelessWidget {
   const PatternTile({required this.teaching, super.key});
@@ -16,7 +16,7 @@ class PatternTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppListTile(
+    return GroupedRow(
       title: teaching.pattern,
       subtitle: teaching.ruleIds.join(' · '),
       onTap: () => openSheet(context),

@@ -9,7 +9,7 @@ import 'package:starter/l10n/generated/l10n.dart';
 import 'package:starter_uikit/resources/resources.dart';
 import 'package:starter_uikit/widgets/dialogs/bottom_sheet_screen.dart';
 import 'package:starter_uikit/widgets/dialogs/dropdown_bottom_sheet.dart';
-import 'package:starter_uikit/widgets/misc/app_list_tile.dart';
+import 'package:starter_uikit/widgets/misc/grouped_row.dart';
 import 'package:starter_uikit/widgets/misc/grouped_rows_card.dart';
 import 'package:starter_uikit/widgets/status/notification_snack_bar.dart';
 import 'package:starter_uikit/widgets/text/section_label.dart';
@@ -72,7 +72,7 @@ class NoteAttachmentsSection extends StatelessWidget {
                         bloc.add(NoteAttachmentsEvent.removed(upload.id)),
                   ),
                 ],
-                AppListTile(
+                GroupedRow(
                   icon: UiSvgIcons.plusSign,
                   title: localizer.noteAttachmentAdd,
                   subtitle: state.canAddMore

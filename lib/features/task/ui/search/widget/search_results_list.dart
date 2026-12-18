@@ -7,7 +7,7 @@ import 'package:starter/l10n/generated/l10n.dart';
 import 'package:starter_toolkit/data/exceptions/app_exception.dart';
 import 'package:starter_toolkit/utils/bloc/bloc_load_state.dart';
 import 'package:starter_toolkit/utils/bloc/paginated_data.dart';
-import 'package:starter_uikit/widgets/misc/app_card.dart';
+import 'package:starter_uikit/widgets/misc/bordered_card.dart';
 import 'package:starter_uikit/widgets/screen/paginated_list_view.dart';
 import 'package:starter_uikit/widgets/status/empty_information_body.dart';
 
@@ -39,7 +39,7 @@ class SearchResultsList extends StatelessWidget {
       ),
       exception: loadMoreException,
       itemBuilder: (context, task, index) =>
-          AppCard(child: TaskListItemTile(task: task)),
+          BorderedCard(child: TaskListItemTile(task: task)),
     );
   }
 }

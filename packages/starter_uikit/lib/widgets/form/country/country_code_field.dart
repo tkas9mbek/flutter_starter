@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
 import 'package:starter_uikit/widgets/dialogs/bottom_sheet_screen.dart';
 import 'package:starter_uikit/widgets/form/country/country_code.dart';
-import 'package:starter_uikit/widgets/misc/app_card.dart';
-import 'package:starter_uikit/widgets/misc/app_tap_area.dart';
+import 'package:starter_uikit/widgets/misc/bordered_card.dart';
 import 'package:starter_uikit/widgets/misc/grouped_rows_card.dart';
+import 'package:starter_uikit/widgets/misc/tap_area.dart';
 
 /// Flag and dial-code prefix for phone inputs; tapping opens a bottom sheet
 /// listing [countries] and reports the picked one via [onChanged].
@@ -37,7 +37,7 @@ class CountryCodeField extends StatelessWidget {
     final theme = ThemeProvider.of(context).theme;
     final textStyles = ThemeProvider.of(context).textStyles;
 
-    return AppTapArea(
+    return TapArea(
       onTap: () => _pick(context),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -73,7 +73,7 @@ class _CountryCodeSheet extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AppCard(
+          BorderedCard(
             selected: true,
             child: _CountryRow(
               country: selected,
@@ -114,7 +114,7 @@ class _CountryRow extends StatelessWidget {
     final theme = ThemeProvider.of(context).theme;
     final textStyles = ThemeProvider.of(context).textStyles;
 
-    return AppTapArea(
+    return TapArea(
       onTap: onTap,
       selected: isSelected,
       child: ConstrainedBox(

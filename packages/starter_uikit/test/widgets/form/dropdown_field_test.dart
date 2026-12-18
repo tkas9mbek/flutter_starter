@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:starter_uikit/widgets/dialogs/dropdown_bottom_sheet.dart';
-import 'package:starter_uikit/widgets/form/app_dropdown_field.dart';
+import 'package:starter_uikit/widgets/form/dropdown_field.dart';
 
 import '../../support/pump_app.dart';
 
@@ -24,7 +24,7 @@ void main() {
     await tester.pumpApp(
       FormBuilder(
         key: formKey,
-        child: AppDropdownField<String>(
+        child: DropdownField<String>(
           name: fieldName,
           label: 'Fruit',
           options: options,
@@ -40,7 +40,7 @@ void main() {
     return formKey;
   }
 
-  group('AppDropdownField', () {
+  group('DropdownField', () {
     testWidgets('opens the sheet and stores the picked option', (tester) async {
       final formKey = await pumpField(tester);
 
@@ -88,7 +88,7 @@ void main() {
           child: ValueListenableBuilder(
             valueListenable: showField,
             builder: (context, visible, _) => visible
-                ? AppDropdownField<String>(
+                ? DropdownField<String>(
                     name: fieldName,
                     options: options,
                     optionLabelBuilder: labelOf,

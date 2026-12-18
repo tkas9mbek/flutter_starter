@@ -7,8 +7,8 @@ import 'package:starter_uikit/widgets/size/safe_vertical_box.dart';
 /// Full-screen one-shot outcome (success, error): a bordered icon circle,
 /// title/subtitle and one or two actions. All content is injected, with no DI,
 /// routing or localizer lookups, so it renders even when app setup failed.
-class AppStatusScreen extends StatelessWidget {
-  const AppStatusScreen({
+class StatusScreen extends StatelessWidget {
+  const StatusScreen({
     required this.icon,
     required this.title,
     required this.subtitle,

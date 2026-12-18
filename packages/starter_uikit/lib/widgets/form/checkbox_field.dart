@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
-import 'package:starter_uikit/widgets/form/app_checkbox.dart';
 import 'package:starter_uikit/widgets/form/decoration/field_error_text.dart';
-import 'package:starter_uikit/widgets/misc/app_tap_area.dart';
+import 'package:starter_uikit/widgets/form/labeled_checkbox.dart';
+import 'package:starter_uikit/widgets/misc/tap_area.dart';
 
-/// FormBuilder-backed boolean field rendered as an [AppCheckBox] with a
+/// FormBuilder-backed boolean field rendered as an [LabeledCheckbox] with a
 /// label; tapping toggles the value unless [onPressed] takes over.
-class AppCheckboxField extends StatelessWidget {
-  const AppCheckboxField({
+class CheckboxField extends StatelessWidget {
+  const CheckboxField({
     required this.name,
     required this.label,
     this.hideErrorText = true,
@@ -38,7 +38,7 @@ class AppCheckboxField extends StatelessWidget {
         children: [
           Semantics(
             checked: field.value ?? false,
-            child: AppTapArea(
+            child: TapArea(
               onTap: enabled
                   ? () {
                       if (onPressed == null) {
@@ -48,7 +48,7 @@ class AppCheckboxField extends StatelessWidget {
                       }
                     }
                   : null,
-              child: AppCheckBox(
+              child: LabeledCheckbox(
                 selected: field.value ?? false,
                 enabled: enabled,
                 label: label,

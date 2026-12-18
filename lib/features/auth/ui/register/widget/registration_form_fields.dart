@@ -3,8 +3,8 @@ import 'package:starter/features/auth/ui/register/model/registration_form.dart';
 import 'package:starter/l10n/generated/l10n.dart';
 import 'package:starter_toolkit/utils/form/form_input_formatters.dart';
 import 'package:starter_toolkit/utils/form/form_validators.dart';
-import 'package:starter_uikit/widgets/form/app_date_picker_field.dart';
 import 'package:starter_uikit/widgets/form/app_text_field.dart';
+import 'package:starter_uikit/widgets/form/date_picker_field.dart';
 
 class RegistrationFormFields extends StatelessWidget {
   const RegistrationFormFields({super.key});
@@ -21,7 +21,7 @@ class RegistrationFormFields extends StatelessWidget {
           required: true,
         ),
         const SizedBox(height: 16),
-        AppDatePickerField(
+        DatePickerField(
           name: RegistrationForm.birthdayField,
           label: Localizer.of(context).birthday,
           hint: Localizer.of(context).selectYourBirthday,

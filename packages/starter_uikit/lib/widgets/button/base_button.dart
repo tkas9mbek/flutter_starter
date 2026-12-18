@@ -5,8 +5,8 @@ import 'package:starter_uikit/widgets/status/custom_circular_progress_indicator.
 
 /// Flat base for the uikit buttons (no elevation, overlay or splash). Shows a
 /// spinner while [loading], which outranks [enabled] for both look and taps.
-class AppBaseButton extends StatelessWidget {
-  const AppBaseButton({
+class BaseButton extends StatelessWidget {
+  const BaseButton({
     required this.text,
     required this.backgroundColor,
     required this.textColor,

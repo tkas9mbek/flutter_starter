@@ -15,8 +15,8 @@ import 'package:starter_uikit/widgets/form/decoration/text_field_decoration.dart
 /// FormBuilder-backed date field shown as a read-only [AppTextField];
 /// tapping opens a [DateTimePickerBottomSheet] limited to [minDate]/[maxDate]
 /// and displays the picked `DateTime` as `dd.MM.yyyy`.
-class AppDatePickerField extends StatefulWidget {
-  const AppDatePickerField({
+class DatePickerField extends StatefulWidget {
+  const DatePickerField({
     required this.name,
     this.decoration = const FilledTextFieldDecoration(),
     this.enabled = true,
@@ -57,10 +57,10 @@ class AppDatePickerField extends StatefulWidget {
   final bool enabled;
 
   @override
-  State<AppDatePickerField> createState() => _AppDatePickerFieldState();
+  State<DatePickerField> createState() => _DatePickerFieldState();
 }
 
-class _AppDatePickerFieldState extends State<AppDatePickerField> {
+class _DatePickerFieldState extends State<DatePickerField> {
   late final childName = '_${widget.name}';
 
   FormBuilderFieldState<FormBuilderField, dynamic>? textController;

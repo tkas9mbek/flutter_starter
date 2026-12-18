@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:starter_uikit/theme/app_radii.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
-import 'package:starter_uikit/widgets/misc/app_tap_area.dart';
+import 'package:starter_uikit/widgets/misc/tap_area.dart';
 
 /// Flat rounded surface separated from the background by a hairline border,
 /// tappable when [onTap] is set. [selected] tints the surface and outlines it
 /// in the accent color — for picker rows.
-class AppCard extends StatelessWidget {
-  const AppCard({
+class BorderedCard extends StatelessWidget {
+  const BorderedCard({
     required this.child,
     this.selected = false,
     this.padding,
@@ -33,7 +33,7 @@ class AppCard extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: borderRadius,
-        child: AppTapArea(
+        child: TapArea(
           onTap: onTap,
           selected: onTap == null ? null : selected,
           child: padding == null

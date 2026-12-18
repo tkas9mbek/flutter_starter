@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:starter_uikit/widgets/form/app_checkbox.dart';
-import 'package:starter_uikit/widgets/form/app_checkbox_group.dart';
+import 'package:starter_uikit/widgets/form/checkbox_group_field.dart';
+import 'package:starter_uikit/widgets/form/labeled_checkbox.dart';
 
 import '../../support/pump_app.dart';
 
@@ -15,7 +15,7 @@ void main() {
     bool enabled = true,
   }) => FormBuilder(
     key: formKey,
-    child: AppCheckboxGroup<String>(
+    child: CheckboxGroupField<String>(
       name: fieldName,
       options: const {'a', 'b'},
       enabled: enabled,
@@ -24,12 +24,15 @@ void main() {
   );
 
   bool isChecked(WidgetTester tester, String label) => tester
-      .widget<AppCheckBox>(
-        find.ancestor(of: find.text(label), matching: find.byType(AppCheckBox)),
+      .widget<LabeledCheckbox>(
+        find.ancestor(
+          of: find.text(label),
+          matching: find.byType(LabeledCheckbox),
+        ),
       )
       .selected;
 
-  group('AppCheckboxGroup', () {
+  group('CheckboxGroupField', () {
     testWidgets('tapping rows toggles them in the set value', (tester) async {
       final formKey = GlobalKey<FormBuilderState>();
       final changes = <Set<String>>[];

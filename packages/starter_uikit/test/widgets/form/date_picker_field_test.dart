@@ -3,7 +3,7 @@ import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:starter_uikit/resources/resources.dart';
 import 'package:starter_uikit/widgets/dialogs/date_time_picker_bottom_sheet.dart';
-import 'package:starter_uikit/widgets/form/app_date_picker_field.dart';
+import 'package:starter_uikit/widgets/form/date_picker_field.dart';
 import 'package:starter_uikit/widgets/media/svg_icon.dart';
 
 import '../../support/pump_app.dart';
@@ -25,7 +25,7 @@ void main() {
     await tester.pumpApp(
       FormBuilder(
         key: formKey,
-        child: AppDatePickerField(
+        child: DatePickerField(
           name: fieldName,
           label: 'Due date',
           minDate: pinned,
@@ -48,7 +48,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  group('AppDatePickerField', () {
+  group('DatePickerField', () {
     testWidgets('picking a date stores it, shows it and reports onChanged', (
       tester,
     ) async {
@@ -114,7 +114,7 @@ void main() {
           child: ValueListenableBuilder(
             valueListenable: showField,
             builder: (context, visible, _) => visible
-                ? AppDatePickerField(
+                ? DatePickerField(
                     name: fieldName,
                     minDate: pinned,
                     maxDate: pinned,

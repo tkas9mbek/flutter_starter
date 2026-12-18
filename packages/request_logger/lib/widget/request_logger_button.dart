@@ -4,7 +4,7 @@ import 'package:starter_uikit/resources/resources.dart';
 import 'package:starter_uikit/theme/app_radii.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
 import 'package:starter_uikit/widgets/media/svg_icon.dart';
-import 'package:starter_uikit/widgets/misc/app_tap_area.dart';
+import 'package:starter_uikit/widgets/misc/tap_area.dart';
 
 /// Compact flat pill, filled with [color] (`theme.warning` by default), that toggles the request log.
 /// It shares the open log with the overlay pill, so either one closes it.
@@ -38,7 +38,7 @@ class RequestLoggerButton extends StatelessWidget {
       valueListenable: navigation.isOpen,
       builder: (context, isLogOpen, _) => ClipRRect(
         borderRadius: borderRadius,
-        child: AppTapArea(
+        child: TapArea(
           onTap: () => navigation.toggle(navigatorKey),
           semanticLabel: isLogOpen ? strings.closeLog : strings.openLog,
           child: DecoratedBox(

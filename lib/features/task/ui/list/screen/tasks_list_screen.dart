@@ -13,7 +13,7 @@ import 'package:starter/l10n/generated/l10n.dart';
 import 'package:starter_uikit/resources/resources.dart';
 import 'package:starter_uikit/theme/theme_provider.dart';
 import 'package:starter_uikit/widgets/app_bar/title_app_bar.dart';
-import 'package:starter_uikit/widgets/button/app_add_button.dart';
+import 'package:starter_uikit/widgets/button/add_button.dart';
 import 'package:starter_uikit/widgets/media/svg_icon.dart';
 import 'package:starter_uikit/widgets/screen/multi_bloc_refresh_indicator.dart';
 
@@ -57,7 +57,7 @@ class _TasksListView extends StatelessWidget {
             const TeachingButton(screen: TeachingScreen.tasksList),
           ],
         ),
-        floatingActionButton: AppAddButton(
+        floatingActionButton: AddButton(
           tooltip: localizer.createTask,
           onPressed: () => context.router.push(const TaskCreateRoute()),
         ),
