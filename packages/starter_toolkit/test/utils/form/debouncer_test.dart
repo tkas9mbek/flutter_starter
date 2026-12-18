@@ -1,6 +1,6 @@
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:starter_toolkit/utils/debouncer.dart';
+import 'package:starter_toolkit/utils/form/debouncer.dart';
 
 void main() {
   test(
