@@ -24,7 +24,7 @@ class OtpScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider<OtpBloc>(
-      create: (context) => getIt<OtpBloc>()..add(OtpEvent.resent(phone: phone)),
+      create: (context) => sl<OtpBloc>()..add(OtpEvent.resent(phone: phone)),
       child: _OtpView(phone: phone),
     );
   }

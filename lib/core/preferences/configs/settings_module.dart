@@ -8,12 +8,14 @@ import 'package:starter/core/preferences/domain/settings_repository.dart';
 class SettingsModule extends AppModule {
   @override
   void register() {
-    getIt
-      ..registerLazySingleton<SettingsDataSource>(
-        () => LocalSettingsDataSource(getIt<SharedPreferences>()),
+    sl
+      ..registerSingleton<SettingsDataSource>(
+        () => LocalSettingsDataSource(sl<SharedPreferences>()),
+        lazy: true,
       )
-      ..registerLazySingleton(
-        () => SettingsRepository(getIt<SettingsDataSource>()),
+      ..registerSingleton(
+        () => SettingsRepository(sl<SettingsDataSource>()),
+        lazy: true,
       );
   }
 }

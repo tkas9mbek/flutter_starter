@@ -22,7 +22,7 @@ import '../support/profile_screen_harness.dart';
 void main() {
   setUp(() => useEnvironment(AppEnvironment.prod()));
 
-  tearDown(() => getIt.unregister<AppEnvironment>());
+  tearDown(() => sl.unregister<AppEnvironment>());
 
   Future<(ProfileScreenHarness, Localizer)> pumpProfile(
     WidgetTester tester, {

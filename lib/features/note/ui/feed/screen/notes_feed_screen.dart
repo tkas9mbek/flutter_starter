@@ -23,7 +23,7 @@ class NotesFeedScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) =>
-          getIt<NotesFeedBloc>()..add(const NotesFeedEvent.requested()),
+          sl<NotesFeedBloc>()..add(const NotesFeedEvent.requested()),
       child: const _NotesFeedView(),
     );
   }

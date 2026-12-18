@@ -15,7 +15,7 @@ import '../../support/pump.dart';
 void main() {
   setUp(() => useEnvironment(AppEnvironment.mock()));
 
-  tearDown(() => getIt.unregister<AppEnvironment>());
+  tearDown(() => sl.unregister<AppEnvironment>());
 
   Future<void> pump(WidgetTester tester, Widget child) =>
       tester.pumpTall(wrapWidget(child));

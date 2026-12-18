@@ -35,7 +35,7 @@ void main() {
   });
 
   group('ProfileScreen Why button', () {
-    tearDown(() => getIt.unregister<AppEnvironment>());
+    tearDown(() => sl.unregister<AppEnvironment>());
 
     for (final (environment, matcher) in [
       (AppEnvironment.prod(), findsNothing),

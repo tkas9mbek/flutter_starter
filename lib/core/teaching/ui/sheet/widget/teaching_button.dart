@@ -26,7 +26,7 @@ class TeachingButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!getIt<AppEnvironment>().showBanner) {
+    if (!sl<AppEnvironment>().showBanner) {
       return const SizedBox.shrink();
     }
 

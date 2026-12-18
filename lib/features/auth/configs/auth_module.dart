@@ -27,52 +27,53 @@ class AuthModule extends AppModule {
 
   @override
   List<Unregister> get unregisterCallbacks => [
-    unregisterIfRegistered<LoginBloc>,
-    unregisterIfRegistered<RegistrationBloc>,
-    unregisterIfRegistered<OtpBloc>,
-    () => unregisterIfRegistered<AuthRepository>(
-      disposingFunction: (repository) => repository.dispose(),
-    ),
-    unregisterIfRegistered<AuthLocalDataSource>,
-    unregisterIfRegistered<AuthUnauthorizedDataSource>,
-    unregisterIfRegistered<AuthAuthorizedDataSource>,
+    sl.unregisterIfRegistered<LoginBloc>,
+    sl.unregisterIfRegistered<RegistrationBloc>,
+    sl.unregisterIfRegistered<OtpBloc>,
+    sl.unregisterIfRegistered<AuthRepository>,
+    sl.unregisterIfRegistered<AuthLocalDataSource>,
+    sl.unregisterIfRegistered<AuthUnauthorizedDataSource>,
+    sl.unregisterIfRegistered<AuthAuthorizedDataSource>,
   ];
 
   @override
   void register() {
-    getIt
-      ..registerLazySingleton<AuthAuthorizedDataSource>(
+    sl
+      ..registerSingleton<AuthAuthorizedDataSource>(
         mockOrProd(
-          mock: () =>
-              MockAuthAuthorizedDataSource(getIt<MockNetworkBehavior>()),
-          prod: () => ApiAuthAuthorizedDataSource(getIt<ApiClient>()),
+          mock: () => MockAuthAuthorizedDataSource(sl<MockNetworkBehavior>()),
+          prod: () => ApiAuthAuthorizedDataSource(sl<ApiClient>()),
         ),
+        lazy: true,
       )
-      ..registerLazySingleton<AuthUnauthorizedDataSource>(
+      ..registerSingleton<AuthUnauthorizedDataSource>(
         mockOrProd(
-          mock: () =>
-              MockAuthUnauthorizedDataSource(getIt<MockNetworkBehavior>()),
+          mock: () => MockAuthUnauthorizedDataSource(sl<MockNetworkBehavior>()),
           prod: () => ApiAuthUnauthorizedDataSource(
-            getIt<ApiClient>(instanceName: InstanceNames.unauthorized),
+            sl<ApiClient>(instanceName: InstanceNames.unauthorized),
           ),
         ),
+        lazy: true,
       )
-      ..registerLazySingleton<AuthLocalDataSource>(
+      ..registerSingleton<AuthLocalDataSource>(
         () => SecureAuthLocalDataSource(
-          getIt<FlutterSecureStorage>(),
-          getIt<SharedPreferences>(),
+          sl<FlutterSecureStorage>(),
+          sl<SharedPreferences>(),
         ),
+        lazy: true,
       )
-      ..registerLazySingleton<AuthRepository>(
+      ..registerSingleton<AuthRepository>(
         () => AuthRepository(
           const RawRepositoryExecutor().withErrorHandling(),
-          getIt<AuthAuthorizedDataSource>(),
-          getIt<AuthUnauthorizedDataSource>(),
-          getIt<AuthLocalDataSource>(),
+          sl<AuthAuthorizedDataSource>(),
+          sl<AuthUnauthorizedDataSource>(),
+          sl<AuthLocalDataSource>(),
         ),
+        lazy: true,
+        dispose: (repository) => repository.dispose(),
       )
-      ..registerFactory(() => LoginBloc(getIt<AuthRepository>()))
-      ..registerFactory(() => RegistrationBloc(getIt<AuthRepository>()))
-      ..registerFactory(() => OtpBloc(getIt<AuthRepository>()));
+      ..registerFactory(() => LoginBloc(sl<AuthRepository>()))
+      ..registerFactory(() => RegistrationBloc(sl<AuthRepository>()))
+      ..registerFactory(() => OtpBloc(sl<AuthRepository>()));
   }
 }

@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:starter/core/global/global_variables.dart';
 
 typedef Unregister = Future<void> Function();
 
@@ -10,7 +9,7 @@ abstract class AppModule {
 
   bool get requiresReconfiguration => false;
 
-  // One tear-off like `unregisterIfRegistered<TaskRepository>` per type this module registers.
+  // One tear-off like `sl.unregisterIfRegistered<TaskRepository>` per type this module registers.
   List<Unregister> get unregisterCallbacks => const [];
 
   @nonVirtual
@@ -23,18 +22,4 @@ abstract class AppModule {
   }
 
   FutureOr<void> register();
-
-  Future<void> unregisterIfRegistered<T extends Object>({
-    String? instanceName,
-    FutureOr<void> Function(T instance)? disposingFunction,
-  }) async {
-    if (!getIt.isRegistered<T>(instanceName: instanceName)) {
-      return;
-    }
-
-    await getIt.unregister<T>(
-      instanceName: instanceName,
-      disposingFunction: disposingFunction,
-    );
-  }
 }

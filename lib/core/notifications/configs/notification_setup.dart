@@ -101,8 +101,8 @@ void _onLocalNotificationTapped(NotificationResponse response) {
 
   final data = jsonDecode(payload) as Map<String, dynamic>;
 
-  if (getIt.isRegistered<PushNavigationResolver>()) {
-    getIt<PushNavigationResolver>().resolve(
+  if (sl.isRegistered<PushNavigationResolver>()) {
+    sl<PushNavigationResolver>().resolve(
       PushMessage(data: data, wasOpened: true),
     );
   }

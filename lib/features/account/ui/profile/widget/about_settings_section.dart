@@ -45,7 +45,7 @@ class AboutSettingsSection extends StatelessWidget {
           ),
         ),
         // Dev-only, so the label stays English like the dev menu.
-        if (getIt<AppEnvironment>().showBanner) ...[
+        if (sl<AppEnvironment>().showBanner) ...[
           GroupedRow(
             icon: UiSvgIcons.documentGlyph,
             title: 'Patterns',

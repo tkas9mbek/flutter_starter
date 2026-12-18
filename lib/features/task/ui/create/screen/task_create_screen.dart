@@ -24,7 +24,7 @@ class TaskCreateScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider<TaskCreationBloc>(
-      create: (context) => getIt<TaskCreationBloc>(),
+      create: (context) => sl<TaskCreationBloc>(),
       child: const _TaskCreateView(),
     );
   }

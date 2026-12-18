@@ -28,8 +28,8 @@ class TasksSearchScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider(create: (context) => getIt<TasksSearchBloc>()),
-        BlocProvider(create: (context) => getIt<TaskDeleteBloc>()),
+        BlocProvider(create: (context) => sl<TasksSearchBloc>()),
+        BlocProvider(create: (context) => sl<TaskDeleteBloc>()),
       ],
       child: const _TasksSearchView(),
     );

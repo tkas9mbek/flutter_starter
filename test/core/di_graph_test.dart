@@ -75,54 +75,51 @@ void main() {
         },
       );
 
-    await getIt.reset();
+    await sl.reset();
     await AppConfigurator.configure();
   });
 
-  tearDown(() async => getIt.reset());
+  tearDown(() async => sl.reset());
 
   test('core and feature repositories resolve', () {
-    expect(getIt<AuthRepository>(), isA<AuthRepository>());
-    expect(getIt<SettingsRepository>(), isA<SettingsRepository>());
-    expect(getIt<ProfileRepository>(), isA<ProfileRepository>());
-    expect(getIt<TaskRepository>(), isA<TaskRepository>());
-    expect(getIt<NoteRepository>(), isA<NoteRepository>());
-    expect(getIt<RemoteConfigRepository>(), isA<RemoteConfigRepository>());
-    expect(
-      getIt<PushNotificationRepository>(),
-      isA<PushNotificationRepository>(),
-    );
-    expect(getIt<PushTokenRepository>(), isA<PushTokenRepository>());
-    expect(getIt<EnvironmentRepository>(), isA<EnvironmentRepository>());
-    expect(getIt<ConnectivityRepository>(), isA<ConnectivityRepository>());
+    expect(sl<AuthRepository>(), isA<AuthRepository>());
+    expect(sl<SettingsRepository>(), isA<SettingsRepository>());
+    expect(sl<ProfileRepository>(), isA<ProfileRepository>());
+    expect(sl<TaskRepository>(), isA<TaskRepository>());
+    expect(sl<NoteRepository>(), isA<NoteRepository>());
+    expect(sl<RemoteConfigRepository>(), isA<RemoteConfigRepository>());
+    expect(sl<PushNotificationRepository>(), isA<PushNotificationRepository>());
+    expect(sl<PushTokenRepository>(), isA<PushTokenRepository>());
+    expect(sl<EnvironmentRepository>(), isA<EnvironmentRepository>());
+    expect(sl<ConnectivityRepository>(), isA<ConnectivityRepository>());
   });
 
   test('notification and remote-config services resolve to mock twins', () {
-    expect(getIt<PushNavigationResolver>(), isA<PushNavigationResolver>());
-    expect(getIt<MessagingDataSource>(), isA<MockMessagingDataSource>());
-    expect(getIt<PushTokenDataSource>(), isA<MockPushTokenDataSource>());
-    expect(getIt<RemoteConfigRegistry>(), isA<RemoteConfigRegistry>());
-    expect(getIt<RemoteConfigDataSource>(), isA<MockRemoteConfigDataSource>());
-    expect(getIt<ConnectivityDataSource>(), isA<MockConnectivityDataSource>());
+    expect(sl<PushNavigationResolver>(), isA<PushNavigationResolver>());
+    expect(sl<MessagingDataSource>(), isA<MockMessagingDataSource>());
+    expect(sl<PushTokenDataSource>(), isA<MockPushTokenDataSource>());
+    expect(sl<RemoteConfigRegistry>(), isA<RemoteConfigRegistry>());
+    expect(sl<RemoteConfigDataSource>(), isA<MockRemoteConfigDataSource>());
+    expect(sl<ConnectivityDataSource>(), isA<MockConnectivityDataSource>());
   });
 
   test('note data source is the mock twin; the cache resolves', () {
-    expect(getIt<NoteDataSource>(), isA<MockNoteDataSource>());
+    expect(sl<NoteDataSource>(), isA<MockNoteDataSource>());
     expect(
-      getIt<AttachmentPickerDataSource>(),
+      sl<AttachmentPickerDataSource>(),
       isA<MockAttachmentPickerDataSource>(),
     );
-    expect(getIt<RepositoryCache>(), isA<RepositoryCache>());
+    expect(sl<RepositoryCache>(), isA<RepositoryCache>());
   });
 
   bool hasRequestLogger(Dio dio) =>
       dio.interceptors.whereType<DioLogInterceptor>().isNotEmpty;
 
   test('request logger is on both Dio clients when showBanner', () {
-    expect(getIt<AppEnvironment>().showBanner, isTrue);
-    expect(hasRequestLogger(getIt<Dio>()), isTrue);
+    expect(sl<AppEnvironment>().showBanner, isTrue);
+    expect(hasRequestLogger(sl<Dio>()), isTrue);
     expect(
-      hasRequestLogger(getIt<Dio>(instanceName: InstanceNames.unauthorized)),
+      hasRequestLogger(sl<Dio>(instanceName: InstanceNames.unauthorized)),
       isTrue,
     );
   });
@@ -145,52 +142,52 @@ void main() {
 
     await AppConfigurator.reconfigure(qa);
 
-    expect(getIt<AppEnvironment>(), qa);
-    expect(getIt<PushTokenDataSource>(), isA<ApiPushTokenDataSource>());
-    expect(getIt<ConnectivityDataSource>(), isA<PlusConnectivityDataSource>());
-    expect(getIt<NoteDataSource>(), isA<ApiNoteDataSource>());
+    expect(sl<AppEnvironment>(), qa);
+    expect(sl<PushTokenDataSource>(), isA<ApiPushTokenDataSource>());
+    expect(sl<ConnectivityDataSource>(), isA<PlusConnectivityDataSource>());
+    expect(sl<NoteDataSource>(), isA<ApiNoteDataSource>());
     expect(
-      getIt<AttachmentPickerDataSource>(),
+      sl<AttachmentPickerDataSource>(),
       isA<DeviceAttachmentPickerDataSource>(),
     );
-    expect(getIt<NoteRepository>(), isA<NoteRepository>());
-    expect(hasRequestLogger(getIt<Dio>()), isFalse);
+    expect(sl<NoteRepository>(), isA<NoteRepository>());
+    expect(hasRequestLogger(sl<Dio>()), isFalse);
     expect(
-      hasRequestLogger(getIt<Dio>(instanceName: InstanceNames.unauthorized)),
+      hasRequestLogger(sl<Dio>(instanceName: InstanceNames.unauthorized)),
       isFalse,
     );
     expect(RequestLogger.instance.onSettings, isNull);
   });
 
   test('reconfigure to the current environment keeps registrations', () async {
-    final dio = getIt<Dio>();
+    final dio = sl<Dio>();
 
-    await AppConfigurator.reconfigure(getIt<AppEnvironment>());
+    await AppConfigurator.reconfigure(sl<AppEnvironment>());
 
-    expect(getIt<Dio>(), same(dio));
+    expect(sl<Dio>(), same(dio));
   });
 
   test('GetIt-registered blocs resolve', () {
-    expect(getIt<CalendarBloc>(), isA<CalendarBloc>());
-    expect(getIt<TasksListBloc>(), isA<TasksListBloc>());
-    expect(getIt<TasksSearchBloc>(), isA<TasksSearchBloc>());
-    expect(getIt<TaskCreationBloc>(), isA<TaskCreationBloc>());
-    expect(getIt<TaskDeleteBloc>(), isA<TaskDeleteBloc>());
-    expect(getIt<NotesFeedBloc>(), isA<NotesFeedBloc>());
-    expect(getIt<NoteDetailsBloc>(), isA<NoteDetailsBloc>());
-    expect(getIt<NoteEditorBloc>(), isA<NoteEditorBloc>());
-    expect(getIt<LinkPreviewBloc>(), isA<LinkPreviewBloc>());
-    expect(getIt<NoteAttachmentsBloc>(), isA<NoteAttachmentsBloc>());
-    expect(getIt<LoginBloc>(), isA<LoginBloc>());
-    expect(getIt<RegistrationBloc>(), isA<RegistrationBloc>());
-    expect(getIt<OtpBloc>(), isA<OtpBloc>());
-    expect(getIt<UserBloc>(), isA<UserBloc>());
+    expect(sl<CalendarBloc>(), isA<CalendarBloc>());
+    expect(sl<TasksListBloc>(), isA<TasksListBloc>());
+    expect(sl<TasksSearchBloc>(), isA<TasksSearchBloc>());
+    expect(sl<TaskCreationBloc>(), isA<TaskCreationBloc>());
+    expect(sl<TaskDeleteBloc>(), isA<TaskDeleteBloc>());
+    expect(sl<NotesFeedBloc>(), isA<NotesFeedBloc>());
+    expect(sl<NoteDetailsBloc>(), isA<NoteDetailsBloc>());
+    expect(sl<NoteEditorBloc>(), isA<NoteEditorBloc>());
+    expect(sl<LinkPreviewBloc>(), isA<LinkPreviewBloc>());
+    expect(sl<NoteAttachmentsBloc>(), isA<NoteAttachmentsBloc>());
+    expect(sl<LoginBloc>(), isA<LoginBloc>());
+    expect(sl<RegistrationBloc>(), isA<RegistrationBloc>());
+    expect(sl<OtpBloc>(), isA<OtpBloc>());
+    expect(sl<UserBloc>(), isA<UserBloc>());
     expect(
-      getIt<RemoteConfigsBloc<RemoteGeneralSettings>>(),
+      sl<RemoteConfigsBloc<RemoteGeneralSettings>>(),
       isA<RemoteConfigsBloc<RemoteGeneralSettings>>(),
     );
     expect(
-      getIt<RemoteConfigsBloc<RemotePhoneCodes>>(),
+      sl<RemoteConfigsBloc<RemotePhoneCodes>>(),
       isA<RemoteConfigsBloc<RemotePhoneCodes>>(),
     );
   });

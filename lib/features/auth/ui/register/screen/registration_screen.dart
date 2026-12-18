@@ -33,7 +33,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
   @override
   Widget build(BuildContext context) {
     return BlocProvider<RegistrationBloc>(
-      create: (context) => getIt<RegistrationBloc>(),
+      create: (context) => sl<RegistrationBloc>(),
       child: BlocConsumer<RegistrationBloc, RegistrationState>(
         listener: (context, state) {
           if (state case FailureRegistrationState(:final exception)) {

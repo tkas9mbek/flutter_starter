@@ -27,9 +27,9 @@ class TasksListScreen extends StatelessWidget {
       providers: [
         BlocProvider(
           create: (context) =>
-              getIt<TasksListBloc>()..add(const TasksListEvent.requested()),
+              sl<TasksListBloc>()..add(const TasksListEvent.requested()),
         ),
-        BlocProvider(create: (context) => getIt<TaskDeleteBloc>()),
+        BlocProvider(create: (context) => sl<TaskDeleteBloc>()),
       ],
       child: const _TasksListView(),
     );

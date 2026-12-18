@@ -12,7 +12,7 @@ class AuthenticatedWrapper extends StatelessWidget {
   Widget build(BuildContext context) {
     // The tabs never wait for the user; only the profile block shows its loading and failure.
     return BlocProvider<UserBloc>(
-      create: (context) => getIt<UserBloc>()..add(const UserEvent.requested()),
+      create: (context) => sl<UserBloc>()..add(const UserEvent.requested()),
       child: const AutoRouter(),
     );
   }

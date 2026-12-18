@@ -7,4 +7,7 @@ class TaskCubit extends Cubit<int> {
 
   // expect_lint: avoid_getit_outside_ui
   void reload() => emit(getIt<int>());
+
+  // expect_lint: avoid_getit_outside_ui
+  void reloadViaSl() => emit(sl<int>());
 }

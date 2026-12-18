@@ -26,51 +26,55 @@ class NoteModule extends AppModule {
 
   @override
   List<Unregister> get unregisterCallbacks => [
-    unregisterIfRegistered<NotesFeedBloc>,
-    unregisterIfRegistered<NoteDetailsBloc>,
-    unregisterIfRegistered<NoteEditorBloc>,
-    unregisterIfRegistered<LinkPreviewBloc>,
-    unregisterIfRegistered<NoteAttachmentsBloc>,
-    () => unregisterIfRegistered<NoteRepository>(
-      disposingFunction: (repository) => repository.dispose(),
-    ),
-    unregisterIfRegistered<NoteDataSource>,
-    unregisterIfRegistered<AttachmentPickerDataSource>,
+    sl.unregisterIfRegistered<NotesFeedBloc>,
+    sl.unregisterIfRegistered<NoteDetailsBloc>,
+    sl.unregisterIfRegistered<NoteEditorBloc>,
+    sl.unregisterIfRegistered<LinkPreviewBloc>,
+    sl.unregisterIfRegistered<NoteAttachmentsBloc>,
+    sl.unregisterIfRegistered<NoteRepository>,
+    sl.unregisterIfRegistered<NoteDataSource>,
+    sl.unregisterIfRegistered<AttachmentPickerDataSource>,
   ];
 
   @override
   void register() {
-    getIt
-      ..registerLazySingleton<NoteDataSource>(
+    sl
+      ..registerSingleton<NoteDataSource>(
         mockOrProd(
-          mock: () => MockNoteDataSource(getIt<MockNetworkBehavior>()),
-          prod: () => ApiNoteDataSource(getIt<ApiClient>()),
+          mock: () => MockNoteDataSource(sl<MockNetworkBehavior>()),
+          prod: () => ApiNoteDataSource(sl<ApiClient>()),
         ),
+        lazy: true,
       )
-      ..registerLazySingleton<AttachmentPickerDataSource>(
+      ..registerSingleton<AttachmentPickerDataSource>(
         mockOrProd(
           mock: MockAttachmentPickerDataSource.new,
           prod: () => DeviceAttachmentPickerDataSource(ImagePicker()),
         ),
+        lazy: true,
       )
-      ..registerLazySingleton(() {
-        final base = const RawRepositoryExecutor().withErrorHandling();
+      ..registerSingleton(
+        () {
+          final base = const RawRepositoryExecutor().withErrorHandling();
 
-        return NoteRepository(
-          readExecutor: base.withRetry(
-            maxAttempts: 3,
-            retryDelay: const Duration(seconds: 2),
-          ),
-          writeExecutor: base,
-          cache: getIt<RepositoryCache>(),
-          dataSource: getIt<NoteDataSource>(),
-          attachmentPicker: getIt<AttachmentPickerDataSource>(),
-        );
-      })
-      ..registerFactory(() => NotesFeedBloc(getIt<NoteRepository>()))
-      ..registerFactory(() => NoteDetailsBloc(getIt<NoteRepository>()))
-      ..registerFactory(() => NoteEditorBloc(getIt<NoteRepository>()))
-      ..registerFactory(() => LinkPreviewBloc(getIt<NoteRepository>()))
-      ..registerFactory(() => NoteAttachmentsBloc(getIt<NoteRepository>()));
+          return NoteRepository(
+            readExecutor: base.withRetry(
+              maxAttempts: 3,
+              retryDelay: const Duration(seconds: 2),
+            ),
+            writeExecutor: base,
+            cache: sl<RepositoryCache>(),
+            dataSource: sl<NoteDataSource>(),
+            attachmentPicker: sl<AttachmentPickerDataSource>(),
+          );
+        },
+        lazy: true,
+        dispose: (repository) => repository.dispose(),
+      )
+      ..registerFactory(() => NotesFeedBloc(sl<NoteRepository>()))
+      ..registerFactory(() => NoteDetailsBloc(sl<NoteRepository>()))
+      ..registerFactory(() => NoteEditorBloc(sl<NoteRepository>()))
+      ..registerFactory(() => LinkPreviewBloc(sl<NoteRepository>()))
+      ..registerFactory(() => NoteAttachmentsBloc(sl<NoteRepository>()));
   }
 }

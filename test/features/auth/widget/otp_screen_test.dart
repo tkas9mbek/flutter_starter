@@ -23,14 +23,14 @@ void main() {
 
   setUp(() {
     bloc = _MockOtpBloc();
-    getIt
-      ..registerSingleton<AppEnvironment>(AppEnvironment.prod())
+    sl
+      ..registerSingleton<AppEnvironment>(AppEnvironment.prod)
       ..registerFactory<OtpBloc>(() => bloc);
   });
 
   tearDown(() async {
-    await getIt.unregister<AppEnvironment>();
-    await getIt.unregister<OtpBloc>();
+    await sl.unregister<AppEnvironment>();
+    await sl.unregister<OtpBloc>();
   });
 
   // The countdown and the spinner never settle, so frames are pumped by hand.

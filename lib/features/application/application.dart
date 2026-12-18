@@ -28,13 +28,13 @@ class Application extends StatelessWidget {
     return Nested(
       children: [
         BlocProvider<EnvironmentCubit>(
-          create: (context) => EnvironmentCubit(getIt<EnvironmentRepository>()),
+          create: (context) => EnvironmentCubit(sl<EnvironmentRepository>()),
         ),
         BlocProvider<LanguageCubit>(
-          create: (context) => LanguageCubit(getIt<SettingsRepository>()),
+          create: (context) => LanguageCubit(sl<SettingsRepository>()),
         ),
         BlocProvider<ThemeCubit>(
-          create: (context) => ThemeCubit(getIt<SettingsRepository>()),
+          create: (context) => ThemeCubit(sl<SettingsRepository>()),
         ),
         BlocProvider<DevTextScaleCubit>(
           create: (context) => DevTextScaleCubit(),
@@ -48,12 +48,11 @@ class Application extends StatelessWidget {
         ),
         BlocProvider<AuthBloc>(
           create: (context) =>
-              AuthBloc(getIt<AuthRepository>())
+              AuthBloc(sl<AuthRepository>())
                 ..add(const AuthEvent.initialized()),
         ),
         BlocProvider<ConnectivityCubit>(
-          create: (context) =>
-              ConnectivityCubit(getIt<ConnectivityRepository>()),
+          create: (context) => ConnectivityCubit(sl<ConnectivityRepository>()),
         ),
       ],
       child: BlocBuilder<LanguageCubit, LanguageOption>(

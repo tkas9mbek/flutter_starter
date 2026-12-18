@@ -23,53 +23,58 @@ class NotificationsModule extends AppModule {
 
   @override
   List<Unregister> get unregisterCallbacks => [
-    () => unregisterIfRegistered<PushTokenRepository>(
-      disposingFunction: (repo) => repo.dispose(),
-    ),
-    unregisterIfRegistered<PushNotificationRepository>,
-    unregisterIfRegistered<PushTokenDataSource>,
-    () => unregisterIfRegistered<MessagingDataSource>(
-      disposingFunction: (dataSource) => dataSource.dispose(),
-    ),
-    unregisterIfRegistered<PushNavigationResolver>,
+    sl.unregisterIfRegistered<PushTokenRepository>,
+    sl.unregisterIfRegistered<PushNotificationRepository>,
+    sl.unregisterIfRegistered<PushTokenDataSource>,
+    sl.unregisterIfRegistered<MessagingDataSource>,
+    sl.unregisterIfRegistered<PushNavigationResolver>,
   ];
 
   @override
   void register() {
-    getIt
-      ..registerLazySingleton<PushNavigationResolver>(
+    sl
+      ..registerSingleton<PushNavigationResolver>(
         PushNavigationResolver.new,
+        lazy: true,
       )
-      ..registerLazySingleton<MessagingDataSource>(() {
-        // Firebase path is an example — see FirebaseConfig.
-        if (useMock || !FirebaseConfig.enabled) {
-          return const MockMessagingDataSource();
-        }
+      ..registerSingleton<MessagingDataSource>(
+        () {
+          // Firebase path is an example — see FirebaseConfig.
+          if (useMock || !FirebaseConfig.enabled) {
+            return const MockMessagingDataSource();
+          }
 
-        return FirebaseMessagingDataSource(FirebaseMessaging.instance);
-      })
-      ..registerLazySingleton<PushTokenDataSource>(
+          return FirebaseMessagingDataSource(FirebaseMessaging.instance);
+        },
+        lazy: true,
+        dispose: (dataSource) => dataSource.dispose(),
+      )
+      ..registerSingleton<PushTokenDataSource>(
         mockOrProd(
           mock: () => const MockPushTokenDataSource(),
-          prod: () => ApiPushTokenDataSource(getIt<ApiClient>()),
+          prod: () => ApiPushTokenDataSource(sl<ApiClient>()),
         ),
+        lazy: true,
       )
-      ..registerLazySingleton<PushNotificationRepository>(
+      ..registerSingleton<PushNotificationRepository>(
         () => PushNotificationRepository(
           const RawRepositoryExecutor().withErrorHandling(),
-          getIt<MessagingDataSource>(),
+          sl<MessagingDataSource>(),
         ),
+        lazy: true,
       )
-      ..registerLazySingleton<PushTokenRepository>(
+      ..registerSingleton<PushTokenRepository>(
         () => PushTokenRepository(
           const RawRepositoryExecutor().withErrorHandling().withRetry(
             maxAttempts: 3,
             retryDelay: const Duration(seconds: 2),
           ),
-          getIt<MessagingDataSource>(),
-          getIt<PushTokenDataSource>(),
-          getIt<FlutterSecureStorage>(),
+          sl<MessagingDataSource>(),
+          sl<PushTokenDataSource>(),
+          sl<FlutterSecureStorage>(),
         ),
+        lazy: true,
+        dispose: (repo) => repo.dispose(),
       );
   }
 }

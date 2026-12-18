@@ -31,9 +31,9 @@ class NoteEditorScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider(create: (context) => getIt<NoteEditorBloc>()),
-        BlocProvider(create: (context) => getIt<LinkPreviewBloc>()),
-        BlocProvider(create: (context) => getIt<NoteAttachmentsBloc>()),
+        BlocProvider(create: (context) => sl<NoteEditorBloc>()),
+        BlocProvider(create: (context) => sl<LinkPreviewBloc>()),
+        BlocProvider(create: (context) => sl<NoteAttachmentsBloc>()),
       ],
       child: _NoteEditorView(kind: kind),
     );

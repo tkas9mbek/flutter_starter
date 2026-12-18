@@ -31,7 +31,7 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
     final localizer = Localizer.of(context);
 
     return BlocProvider(
-      create: (context) => getIt<TaskDeleteBloc>(),
+      create: (context) => sl<TaskDeleteBloc>(),
       child: TaskDeleteListener(
         onDeleted: () => unawaited(context.router.maybePop()),
         child: Scaffold(
