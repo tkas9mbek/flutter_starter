@@ -9,29 +9,7 @@ import 'package:starter_toolkit/utils/bloc/refreshable_bloc.dart';
 import 'package:starter_toolkit/utils/date/date_time_extension.dart';
 
 part 'tasks_list_bloc.freezed.dart';
-
-@freezed
-sealed class TasksListEvent with _$TasksListEvent {
-  const factory TasksListEvent.requested() = _RequestedTasksListEvent;
-
-  const factory TasksListEvent.refreshed() = _RefreshedTasksListEvent;
-}
-
-@freezed
-sealed class TasksListState with _$TasksListState {
-  const TasksListState._();
-
-  const factory TasksListState.initial() = InitialTasksListState;
-  const factory TasksListState.loading() = LoadingTasksListState;
-  const factory TasksListState.success({
-    required List<Task> tasks,
-    required Map<DateTime, List<Task>> groupedTasks,
-  }) = SuccessTasksListState;
-  const factory TasksListState.failure(AppException exception) =
-      FailureTasksListState;
-
-  bool get isLoading => this is LoadingTasksListState;
-}
+part 'tasks_list_event_state.dart';
 
 class TasksListBloc extends Bloc<TasksListEvent, TasksListState>
     with RefreshableBloc {

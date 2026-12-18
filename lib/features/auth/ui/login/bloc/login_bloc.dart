@@ -6,26 +6,7 @@ import 'package:starter/features/auth/ui/login/model/login_form.dart';
 import 'package:starter_toolkit/data/exceptions/app_exception.dart';
 
 part 'login_bloc.freezed.dart';
-
-@freezed
-sealed class LoginEvent with _$LoginEvent {
-  const factory LoginEvent.submitted(LoginForm form) = _SubmittedLoginEvent;
-}
-
-@freezed
-sealed class LoginState with _$LoginState {
-  const LoginState._();
-
-  const factory LoginState.initial() = InitialLoginState;
-
-  const factory LoginState.loading() = LoadingLoginState;
-
-  const factory LoginState.success() = SuccessLoginState;
-
-  const factory LoginState.failure(AppException exception) = FailureLoginState;
-
-  bool get isLoading => this is LoadingLoginState;
-}
+part 'login_event_state.dart';
 
 class LoginBloc extends Bloc<LoginEvent, LoginState> {
   LoginBloc(this.authRepository) : super(const LoginState.initial()) {
